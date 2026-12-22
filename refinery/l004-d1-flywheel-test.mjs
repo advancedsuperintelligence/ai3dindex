@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const BUILD_ROOT = path.resolve(__dirname, "..");
 const PUBLIC_DIR = path.join(BUILD_ROOT, "public");
-const MIGRATION_PATH = "C:\\Users\\harle\\My Drive\\AI3DIndex - Agent-Native 3D Capability & Asset Registry\\migrations\\0001_self_improving_inbox.sql";
+const MIGRATION_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "migrations", "0001_self_improving_inbox.sql");
 
 const workerMod = await import(pathToFileURL(path.join(PUBLIC_DIR, "_worker.js")).href);
 const worker = workerMod.default;
