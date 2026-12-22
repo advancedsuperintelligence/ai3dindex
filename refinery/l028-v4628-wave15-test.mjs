@@ -133,8 +133,8 @@ check(
   "PBR Surface Library is in vfx_shaders_and_audio (not cc0), runtime web_catalog, spdx: null with license pitfall"
 );
 
-// Verify preservation of all 370 preceding IDs (353 from v4.6.26 snapshot + 17 Wave 14 IDs)
-const snap26 = JSON.parse(fs.readFileSync(path.join(ROOT, "rollback-v4626-prod-snapshot", "public", "v1", "index.min.json"), "utf8"));
+// Verify preservation of all 370 preceding IDs (when local rollback snapshot is present; always verify Wave 14 IDs on CI)
+const snap26Path = path.join(ROOT, "rollback-v4626-prod-snapshot", "public", "v1", "index.min.json");
 const wave14Ids = [
   "iancadle-gelatin-webgpu-engine", "iancadle-gelatin-ultra-water-native", "patch-gg-pixelfx-pixel-vfx",
   "depthanything-depth-anything-v2", "nexu-io-opengame-agent-studio", "coding-solo-godot-mcp",
@@ -143,9 +143,15 @@ const wave14Ids = [
   "simon8425-bacuch-1565-village", "maxliebscher-fachwerk3d-houses", "newzil-3dworldbuilding-blender-skill",
   "hamsterjiang23-reseam-uv-skill", "lucas-martinic-polyfork-catalog"
 ];
-const prior370 = new Set([...snap26.map(c => c.id), ...wave14Ids]);
-const missingPrior = [...prior370].filter(id => !byId.has(id));
-check(prior370.size === 370 && missingPrior.length === 0, `all 370 preceding IDs preserved (missing: ${missingPrior.join(", ")})`);
+if (fs.existsSync(snap26Path)) {
+  const snap26 = JSON.parse(fs.readFileSync(snap26Path, "utf8"));
+  const prior370 = new Set([...snap26.map(c => c.id), ...wave14Ids]);
+  const missingPrior = [...prior370].filter(id => !byId.has(id));
+  check(prior370.size === 370 && missingPrior.length === 0, `all 370 preceding IDs preserved (missing: ${missingPrior.join(", ")})`);
+} else {
+  const missingW14 = wave14Ids.filter(id => !byId.has(id));
+  check(missingW14.length === 0, `all 17 Wave 14 IDs preserved on CI (missing: ${missingW14.join(", ")})`);
+}
 
 // 4. Exact counts, byte budgets, LF-only skill.md, zero em dashes
 const mapRaw = fs.readFileSync(path.join(PUBLIC_DIR, "v1", "map.json"), "utf8");
