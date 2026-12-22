@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Grand Flooded Steampunk Clockwork Observatory &amp; Botanical Conservatory at Twilight</title>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;background:#060a18;font-family:Georgia,'Times New Roman',serif;}
+  #ui{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:10;flex-wrap:wrap;justify-content:center;}
+  .btn{
+    cursor:pointer;padding:10px 16px;border-radius:22px;font-size:13px;letter-spacing:1px;
+    color:#2a1c05;font-weight:bold;font-family:Georgia,serif;
+    background:linear-gradient(180deg,#f5d78a 0%,#c9992f 45%,#8a6118 100%);
+    border:1px solid #6b4a10;box-shadow:0 0 12px rgba(255,190,80,.35), inset 0 1px 0 rgba(255,255,255,.6);
+    transition:all .25s ease; user-select:none;
+  }
+  .btn:hover{box-shadow:0 0 22px rgba(255,200,90,.75), inset 0 1px 0 rgba(255,255,255,.7);transform:translateY(-2px);}
+  .btn.active{background:linear-gradient(180deg,#fff0c0 0%,#e8b84a 50%,#a5761f 100%);}
+  #title{position:fixed;top:14px;left:50%;transform:translateX(-50%);color:#e8c87a;font-size:15px;letter-spacing:3px;
+    text-shadow:0 0 12px rgba(255,180,60,.5);z-index:10;text-align:center;opacity:.85;pointer-events:none;}
+</style>
+</head>
+<body>
+<div id="title">THE GRAND FLOODED CLOCKWORK OBSERVATORY &amp; BOTANICAL CONSERVATORY</div>
+<div id="ui">
+  <div class="btn active" data-view="grand">Grand Interior</div>
+  <div class="btn" data-view="gears">Gear Train &amp; Orrery</div>
+  <div class="btn" data-view="scope">Balcony Telescope</div>
+  <div class="btn" data-view="dome">High Dome</div>
+  <div class="btn" id="audioBtn">🔇 Audio: Off</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/output/OutputPass.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* ============================================================
+   RENDERER / SCENE / CAMERA
+============================================================ */
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x0a1226, 0.0085);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 300);
+camera.position.set(0, 3.6, 12.4);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0, 3.2, 0);
+controls.minDistance = 1.2;
+controls.maxDistance = 26;
+controls.maxPolarAngle = 1.62;
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.45, 0.6, 0.82);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ============================================================
+   SHARED MATERIALS
+============================================================ */
+const brassMat = new THREE.MeshStandardMaterial({ color:0xb98a3e, metalness:0.92, roughness:0.32 });
+const brassDark = new THREE.MeshStandardMaterial({ color:0x8a6428, metalness:0.9, roughness:0.42 });
+const copperMat = new THREE.MeshStandardMaterial({ color:0xb46a42, metalness:0.9, roughness:0.38 });
+const steelMat  = new THREE.MeshStandardMaterial({ color:0x6f7a85, metalness:0.95, roughness:0.3 });
+const stoneMat  = new THREE.MeshStandardMaterial({ color:0x5c6068, metalness:0.05, roughness:0.92 });
+const stoneDark = new THREE.MeshStandardMaterial({ color:0x3c414b, metalness:0.05, roughness:0.95 });
+const barkMat   = new THREE.MeshStandardMaterial({ color:0x4a3626, metalness:0.0, roughness:1.0 });
+
+// Procedural veined marble
+function makeMarbleTexture(){
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0,0,512,512);
+  g.addColorStop(0,'#efe9df'); g.addColorStop(0.5,'#e4dccb'); g.addColorStop(1,'#ece5d8');
+  ctx.fillStyle = g; ctx.fillRect(0,0,512,512);
+  for(let i=0;i<55;i++){
+    const shade = 90 + Math.random()*80;
+    ctx.strokeStyle = `rgba(${shade},${shade*0.92|0},${shade*0.8|0},${0.10+Math.random()*0.28})`;
+    ctx.lineWidth = 0.6 + Math.random()*2.6;
+    ctx.beginPath();
+    let x = Math.random()*512, y = Math.random()*512;
+    ctx.moveTo(x,y);
+    for(let j=0;j<7;j++){
+      const nx = x + (Math.random()-0.5)*170, ny = y + (Math.random()-0.5)*170;
+      ctx.quadraticCurveTo(x+(Math.random()-0.5)*60, y+(Math.random()-0.5)*60, nx, ny);
+      x = nx; y = ny;
+    }
+    ctx.stroke();
+  }
+  // faint gold veins
+  for(let i=0;i<12;i++){
+    ctx.strokeStyle = `rgba(190,150,70,${0.08+Math.random()*0.12})`;
+    ctx.lineWidth = 0.8 + Math.random()*1.4;
+    ctx.beginPath();
+    let x = Math.random()*512, y = Math.random()*512;
+    ctx.moveTo(x,y);
+    for(let j=0;j<6;j++){ x += (Math.random()-0.5)*200; y += (Math.random()-0.5)*200; ctx.lineTo(x,y); }
+    ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+const marbleMat = new THREE.MeshStandardMaterial({ map:makeMarbleTexture(), metalness:0.05, roughness:0.35 });
+
+/* ============================================================
+   1. SKY DOME — twilight gradient + twinkling starfield
+============================================================ */
+const skyUniforms = { uTime:{ value:0 } };
+const skyMat = new THREE.ShaderMaterial({
+  uniforms: skyUniforms, side: THREE.BackSide, depthWrite:false, fog:false,
+  vertexShader:`
+    varying vec3 vDir;
+    void main(){ vDir = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader:`
+    uniform float uTime;
+    varying vec3 vDir;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+    void main(){
+      vec3 d = normalize(vDir);
+      float h = d.y;
+      vec3 top = vec3(0.015,0.03,0.11);
+      vec3 mid = vec3(0.10,0.13,0.34);
+      vec3 hor = vec3(0.95,0.42,0.22);
+      vec3 col = mix(hor, mid, smoothstep(-0.02, 0.28, h));
+      col = mix(col, top, smoothstep(0.22, 0.75, h));
+      col = mix(col, vec3(0.02,0.03,0.07), smoothstep(0.0,-0.4,h));
+      // stars
+      vec2 g = vec2(atan(d.z,d.x)*90.0, d.y*170.0);
+      vec2 id = floor(g); vec2 f = fract(g)-0.5;
+      float rnd = hash(id);
+      float tw = 0.55 + 0.45*sin(uTime*2.2 + rnd*60.0);
+      float star = smoothstep(0

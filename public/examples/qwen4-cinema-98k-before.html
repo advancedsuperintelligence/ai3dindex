@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Midnight Flooded Clockwork Rotunda &amp; Starlight Conservatory</title>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;background:#040a18;font-family:Georgia,'Times New Roman',serif;}
+  #ui{position:fixed;left:16px;bottom:16px;z-index:10;display:flex;flex-direction:column;gap:8px;
+      background:linear-gradient(160deg,rgba(10,14,26,0.88),rgba(4,8,18,0.92));
+      border:1px solid rgba(255,180,84,0.35);border-radius:10px;padding:14px 16px;
+      box-shadow:0 0 24px rgba(0,0,0,0.7), inset 0 0 18px rgba(255,180,84,0.05);}
+  #ui .title{color:#ffb454;font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;
+      text-shadow:0 0 8px rgba(255,180,84,0.5);}
+  .row{display:flex;gap:6px;flex-wrap:wrap;}
+  button.brass{cursor:pointer;background:linear-gradient(180deg,#3a2c14,#1c1408);color:#ffcf8a;
+      border:1px solid #b8853a;border-radius:6px;padding:7px 11px;font-family:inherit;font-size:12px;
+      letter-spacing:0.5px;transition:all .2s;}
+  button.brass:hover{background:linear-gradient(180deg,#5a4218,#2c2010);color:#ffe0b0;
+      box-shadow:0 0 10px rgba(255,180,84,0.35);}
+  .sliderRow{display:flex;align-items:center;gap:8px;color:#d9a86a;font-size:12px;}
+  input[type=range]{accent-color:#ffb454;width:150px;}
+  #hint{position:fixed;top:14px;left:50%;transform:translateX(-50%);color:rgba(217,168,106,0.75);
+      font-size:12px;letter-spacing:1px;z-index:10;text-shadow:0 0 6px #000;pointer-events:none;}
+</style>
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="hint">drag to orbit &nbsp;·&nbsp; scroll to zoom &nbsp;·&nbsp; brass buttons below for cinematic vistas</div>
+<div id="ui">
+  <div class="title">✦ Midnight Clockwork Rotunda ✦</div>
+  <div class="row">
+    <button class="brass" data-view="vista">Mirror Court Vista</button>
+    <button class="brass" data-view="clock">Clockwork &amp; Armillary</button>
+  </div>
+  <div class="row">
+    <button class="brass" data-view="pier">Pier Telescope</button>
+    <button class="brass" data-view="mezz">Mezzanine &amp; Stairs</button>
+  </div>
+  <div class="sliderRow"><span>Clockwork Speed</span>
+    <input id="speed" type="range" min="0" max="3" step="0.05" value="1">
+  </div>
+  <div class="row">
+    <button class="brass" id="muteBtn">🔇 Ambient Sound: OFF</button>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { SSAOPass } from 'three/addons/postprocessing/SSAOPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
+/* ============================================================
+   COLOR SCRIPT — strict two-tone night palette
+   ============================================================ */
+const PAL = {
+  night:   new THREE.Color(0x040a18),  // midnight sapphire-indigo twilight
+  water:   new THREE.Color(0x010812),  // obsidian mirror water
+  brass:   0xc08a3e,                   // burnished antique brass (~2700K)
+  amber:   0xffb454,                   // candlelight
+  copper:  0x9c6533,                   // hammered bronze-copper
+  gun:     0x4b5361,                   // dark gunmetal steel
+  stone:   0x121722                    // dark veined marble / masonry
+};
+
+/* ---------- renderer ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = PAL.night.clone();
+scene.fog = new THREE.Fog(0x040a18, 42, 160);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 600);
+camera.position.set(0, 3.6, 13.8);          // spec start: inside rotunda
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 3.0, 0);
+controls.enableDamping = true; controls.dampingFactor = 0.06;
+controls.minDistance = 1.5; controls.maxDistance = 23;
+controls.maxPolarAngle = 1.53;
+
+/* ---------- restrained night environment reflections (~0.34) ---------- */
+{
+  const env = new THREE.Scene();
+  env.background = new THREE.Color(0x040a18);
+  const glow = (r,g,b,w,h,x,y,z,ry)=>{
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+      new THREE.MeshBasicMaterial({ color:new THREE.Color(r,g,b), side:THREE.DoubleSide }));
+    m.position.set(x,y,z); m.rotation.y = ry; env.add(m);
+  };
+  glow(1.6,0.9,0.35, 14,4,   0,-2,-14, 0);          // warm brass horizon band
+  glow(0.25,0.4,0.85, 20,8,  0, 8, 14, Math.PI);    // twilight dome wash
+  glow(0.9,0.55,0.2,   6,3, -12, 1, 4, Math.PI/2);  // lantern glints
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(env, 0.05).texture;
+}
+
+/* ---------- subtle night fill (never daytime!) ---------- */
+scene.add(new THREE.HemisphereLight(0x24365e, 0x04060c, 0.38));
+const moonShaft = new THREE.DirectionalLight(0x6a8ad0, 0.45);
+moonShaft.position.set(0, 40, 6); scene.add(moonShaft);
+const sunCoreLight = new THREE.PointLight(PAL.amber, 95, 70, 2);   // blazing hero core
+sunCoreLight.position.set(0, 3.6, 0); scene.add(sunCoreLight);
+const gearGlow = new THREE.PointLight(PAL.amber, 18, 14, 2);
+gearGlow.position.set(0, 1.8, 2.4); scene.add(gearGlow);
+
+/* ---------- shared materials ---------- */
+function marbleTex(){
+  const c=document.createElement('canvas'); c.width=c.height=256;
+  const g=c.getContext('2d'); g.fillStyle='#10141d'; g.fillRect(0,0,256,256);
+  for(let i=0;i<16;i++){
+    g.strokeStyle=`rgba(${110+Math.random()*60|0},${130+Math.random()*50|0},185,${0.08+Math.random()*0.16})`;
+    g.lineWidth=Math.random()*1.6+0.3; g.beginPath();
+    let x=Math.random()*256,y=Math.random()*256; g.moveTo(x,y);
+    for(let j=0;j<4;j++){ x+=(Math.random()-0.5)*150; y+=(Math.random()-0.5)*150; g.lineTo(x,y); }
+    g.stroke();
+  }
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t;
+}
+const mtex = marbleTex();
+const MAT = {
+  brass: new THREE.MeshStandardMaterial({ color:PAL.brass, metalness:0.92, roughness:0.34, envMapIntensity:0.34 }),
+  copper:new THREE.MeshStandardMaterial({ color:PAL.copper,metalness:0.9,  roughness:0.42, envMapIntensity:0.34 }),
+  gun:  new THREE.MeshStandardMaterial({ color:PAL.gun,   metalness:0.85, roughness:0.5,  envMapIntensity:0.34 }),
+  iron: new THREE.MeshStandardMaterial({ color:0x1a1f2a,  metalness:0.8,  roughness:0.55, envMapIntensity:0.34 }),
+  stone:new THREE.MeshStandardMaterial({ map:mtex, color:0xbfc6d6, metalness:0.12, roughness:0.4, envMapIntensity:0.34 }),
+  wood: new THREE.MeshStandardMaterial({ color:0x5a4028, metalness:0.05, roughness:0.72, envMapIntensity:0.34 }),
+  amberGlass: new THREE.MeshStandardMaterial({ color:0x2a1a08, emissive:PAL.amber, emissiveIntensity:1.9, roughness:0.4 }),
+  leaf: new THREE.MeshStandardMaterial({ color:0x14301f, metalness:0.05, roughness:0.85, envMapIntensity:0.34 })
+};
+
+/* ============================================================
+   OBSIDIAN MIRROR WATER COURT — planar reflector w/ liquid ripples
+   ============================================================ */
+const waterShader = {
+  uniforms:{ color:{value:new THREE.Color(0x9fb6d8)}, tDiffuse:{value:null},
+             textureMatrix:{value:new THREE.Matrix4()}, time:{value:0} },
+  vertexShader:`
+    uniform mat4 textureMatrix; varying vec4 vRuv; varying vec3 vPos;
+    void main(){ vPos=position; vRuv=textureMatrix*vec4(position,1.0);
+      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+  fragmentShader:`
+    uniform sampler2D tDiffuse; uniform vec3 color; uniform float time;
+    varying vec4 vRuv; varying vec3 vPos;
+    void main(){
+      vec2 uv=vRuv.xy/vRuv.w;
+      float x=vPos.x,y=vPos.y,t=time;
+      float r1=sin(x*2.1+t*1.1)*0.5+sin((x+y)*3.2-t*0.9)*0.3+sin(y*4.4+t*0.7)*0.2;
+      float r2=sin(x*5.2-t*1.6)*0.5+sin((x-y)*6.1+t*1.2)*0.5;
+      uv+=vec2(r1,r2)*0.0065;
+      vec3 refl=texture2D(tDiffuse,uv).rgb;
+      gl_FragColor=vec4(refl*color*1.9+vec3(0.0,0.008,0.028),1.0);
+    }`
+};
+const water = new Reflector(new THREE.CircleGeometry(23.6, 96), {
+  shader: waterShader, textureWidth:1024, textureHeight:1024, clipBias:0.003
+});
+water.rotation.x = -Math.PI/2; water.position.y = 0.0; scene.add(water);
+
+/* ---------- outer promenade ring (central 14m radius kept WIDE OPEN) ---------- */
+const prom = new THREE.Mesh(new THREE.RingGeometry(15, 23.6, 96), MAT.stone.clone());
+prom.material.color.set(0x8a93a8); prom.rotation.x=-Math.PI/2; prom.position.y=0.06; scene.add(prom);
+const trim = new THREE.Mesh(new THREE.TorusGeometry(15, 0.06, 8, 128), MAT.brass);
+trim.rotation.x=Math.PI/2; trim.position.y=0.07; scene.add(trim);
+
+/* ---------- central hero island ---------- */
+const island = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.7, 0.62, 64), MAT.stone);
+island.position.y = 0.0; scene.add(island);
+const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.3, 0.5, 32), MAT.stone);
+pier.position.set(-5.5, -0.02, 6.5); scene.add(pier);   // stone pier for the water's-edge telescope
+
+/* ============================================================
+   24-METER VICTORIAN GLASS CONSERVATORY DOME
+   ============================================================ */
+{
+  const glass = new THREE.Mesh(
+    new THREE.SphereGeometry(23.9, 72, 36, 0, Math.PI*2, 0.18, Math.PI/2 - 0.18),
+    new THREE.MeshPhysicalMaterial({ color:0x0a1830, transparent:true, opacity:0.16,
+      roughness:0.15, metalness:0.1, envMapIntensity:0.34, side:THREE.DoubleSide, depthWrite:false }));
+  scene.add(glass);
+
+  // weathered-brass meridian arch ribs (16 meridians via 8 full half-arches)
+  for(let k=0;k<8;k++){
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(23.85, 0.1, 8, 72, Math.PI*0.97), MAT.brass);
+    rib.rotation.y = k*Math.PI/8; scene.add(rib);
+  }
+  // horizontal compression rings
+  for(const y of [4.5, 9.5, 14.5, 18.5, 21.5]){
+    const r = Math.sqrt(23.85*23.85 - y*y);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.07, 8, 96), MAT.brass);
+    ring.rotation.x = Math.PI/2; ring.position.y = y; scene.add(ring);
+  }
+  // open apex oculus rim framing the starfield
+  const oculusR = 23.85*Math.sin(0.18), oculusY = 23.85*Math.cos(0.18);
+  const oculus = new THREE.Mesh(new THREE.TorusGeometry(oculusR, 0.16, 10, 64), MAT.brass);
+  oculus.rotation.x = Math.PI/2; oculus.position.y = oculusY; scene.add(oculus);
+
+  // soft twilight shafts descending from the oculus
+  for(const [rt,rb,op] of [[oculusR, 7.5, 0.045],[oculusR*0.6, 4.5, 0.06]]){
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, oculusY-0.5, 32, 1, true),
+      new THREE.MeshBasicMaterial({ color:0x4a6ea8, transparent:true, opacity:op,
+        blending:THREE.AdditiveBlending, side:THREE.DoubleSide, depthWrite:false, fog:false }));
+    shaft.position.y = (oculusY+0.5)/2; scene.add(shaft);
+  }
+}
+
+/* ---------- deep midnight starfield sky ---------- */
+{
+  const N=1600, pos=new Float32Array(N*3), col=new Float32Array(N*3);
+  for(let i=0;i<N;i++){
+    const r=140+Math.random()*160, th=Math.random()*Math.PI*2, ph=Math.acos(Math.random()*0.95);
+    pos[i*3]=r*Math.sin(ph)*Math.cos(th); pos[i*3+1]=Math.abs(r*Math.cos(ph))*0.9+4; pos[i*3+2]=r*Math.sin(ph)*Math.sin(th);
+    const w=Math.random(); col[i*3]=0.55+w*0.4; col[i*3+1]=0.65+w*0.3; col[i*3+2]=1.0;
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  g.setAttribute('color', new THREE.BufferAttribute(col,3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ size:1.15, vertexColors:true,
+    transparent:true, opacity:0.9, fog:false, sizeAttenuation:true })));
+}
+
+/* ============================================================
+   OUTER PERIMETER RING (radius 16.5m → 20.5m) — columns, alcoves, trees
+   central hero vista stays completely unblocked
+   ============================================================ */
+for(let k=0;k<12;k++){                                   // 12 classical dark-marble mezzanine columns
+  const a = k*Math.PI/6;
+  if(Math.abs(((a+Math.PI)%(Math.PI*2))-Math.PI) < 0.01) continue;
+  const x=Math.cos(a)*18.5, z=Math.sin(a)*18.5;
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 5.2, 20), MAT.stone);
+  col.position.set(x, 2.6, z); scene.add(col);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.22, 1.0), MAT.stone);
+  cap.position.set(x, 5.3, z); cap.rotation.y=-a; scene.add(cap);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.56, 0.3, 20), MAT.stone);
+  base.position.set(x, 0.2, z); scene.add(base);
+}
+for(let k=0;k<6;k++){                                      // carved stone archway alcoves on the wall
+  const a = (k+0.5)*Math.PI/3;
+  const grp = new THREE.Group(); grp.position.set(Math.cos(a)*22.2, 0, Math.sin(a)*22.2);
+  grp.rotation.y = -a + Math.PI/2;
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.28, 10, 32, Math.PI), MAT.stone);
+  arch.position.y = 2.6; grp.add(arch);
+  for(const s of [-1,1]){
+    const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 2.6, 0.55), MAT.stone);
+    jamb.position.set(s*1.5, 1.3, 0); grp.add(jamb);
+  }
+  scene.add(grp);
+}
+for(let k=0;k<6;k++){                                        // 6 deciduous conservatory trees
+  const a = (k*2+0.9)*Math.PI/6;
+  const t = new THREE.Group(); t.position.set(Math.cos(a)*17, 0, Math.sin(a)*17);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 1.8, 8), MAT.wood);
+  trunk.position.y = 0.9; t.add(trunk);
+  for(const [ox,oy,oz,s] of [[0,2.5,0,1.05],[0.55,2.1,0.3,0.7],[-0.5,2.2,-0.25,0.65],[0.1,2.95,0.15,0.6]]){
+    const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 1), MAT.leaf);
+    blob.position.set(ox,oy,oz); t.add(blob);
+  }
+  scene.add(t);
+}
+
+/* ---------- 5.2m circular mezzanine balcony ring + brass railing ---------- */
+{
+  const floor = new THREE.Mesh(new THREE.RingGeometry(17.3, 20.6, 96), MAT.stone.clone());
+  floor.material.color.set(0x7e8798); floor.rotation.x=-Math.PI/2; floor.position.y=5.2; scene.add(floor);
+  const rail = new THREE.Mesh(new THREE.TorusGeometry(17.42, 0.045, 8, 128), MAT.brass);
+  rail.rotation.x=Math.PI/2; rail.position.y=6.3; scene.add(rail);
+  for(let k=0;k<40;k++){
+    const a=k*Math.PI/20;
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,1.1,6), MAT.brass);
+    post.position.set(Math.cos(a)*17.42, 5.75, Math.sin(a)*17.42); scene.add(post);
+  }
+}
+
+/* ============================================================
+   STRUCTURALLY SOUND ARCHED BRIDGES — East/West only (+Z court left open)
+   ============================================================ */
+function makeBridge(sign){
+  const g = new THREE.Group();
+  const N=16, x0=sign*4.2, x1=sign*15.3, rise=1.35;
+  for(let i=0;i<N;i++){
+    const t=(i+0.5)/N, x=x0+(x1-x0)*t, y=0.28+Math.sin(t*Math.PI)*rise;
+    const slope=Math.cos(t*Math.PI)*rise*Math.PI/(x1-x0);
+    const seg=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0)/N*1.25, 0.22, 2.1), MAT.stone);
+    seg.position.set(x,y,0); seg.rotation.z=Math.atan(slope)*sign; g.add(seg);
+    for(const s of [-1,1]){
+      const wall=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0)/N*1.25, 0.5, 0.16), MAT.stone);
+      wall.position.set(x,y+0.35,s*0.98); wall.rotation.z=Math.atan(slope)*sign; g.add(wall);
+      const cap=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0)/N*1.25, 0.07, 0.24), MAT.brass);
+      cap.position.set(x,y+0.63,s*0.98); cap.rotation.z=Math.atan(slope)*sign; g.add(cap);
+    }
+  }
+  scene.add(g);
+}
+makeBridge(1); makeBridge(-1);
+
+/* ============================================================
+   HELICAL STAIRCASE — continuous swept iron spine + stanchions (no floaters)
+   ============================================================ */
+{
+  const C=new THREE.Vector3(Math.cos(3.927)*19, 0, Math.sin(3.927)*19); // ~225°, between columns
+  const TURNS=2, N=28;
+  const helix=(off,r,yOff)=>{ const pts=[]; for(let i=0;i<=120;i++){ const t=i/120;
+      const th=t*Math.PI*2*TURNS, y=0.12+t*5.05+yOff;
+      pts.push(new THREE.Vector3(C.x+Math.cos(th)*r, y, C.z+Math.sin(th)*r)); } return pts; };
+  const spine=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helix(0,0.78,-0.1)),240,0.11,8), MAT.iron);
+  scene.add(spine);
+  const railPts=helix(0,1.38,0.95);
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts),240,0.035,6), MAT.brass));
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,6.4,10), MAT.iron);
+  pole.position.set(C.x,3.2,C.z); scene.add(pole);
+  for(let i=0;i<N;i++){
+    const t=i/(N-1), th=t*Math.PI*2*TURNS+0.6, y=0.12+t*5.05;
+    const tread=new THREE.Mesh(new THREE.BoxGeometry(1.35,0.07,0.46), MAT.stone);
+    tread.position.set(C.x+Math.cos(th)*0.78, y, C.z+Math.sin(th)*0.78);
+    tread.rotation.y=-th; scene.add(tread);
+    if(i%2===0){ // vertical support stanchion up to the handrail
+      const b=new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.016,0.95,6), MAT.iron);
+      b.position.set(C.x+Math.cos(th)*1.38, y+0.475, C.z+Math.sin(th)*1.38); scene.add(b);
+    }
+  }
+}
+
+/* ============================================================
+   BRASS REFRACTOR TELESCOPES — tripod feet flat & level, only yoke/tube tilt up
+   ============================================================ */
+function makeTelescope(x,y,z,yaw){
+  const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=yaw;
+  const UP=new THREE.Vector3(0,1,0);
+  for(let i=0;i<3;i++){ // three wooden feet standing completely flat on the deck
+    const a=i*Math.PI*2/3+0.5, top=new THREE.Vector3(0,1.02,0), foot=new THREE.Vector3(Math.cos(a)*0.62,0,Math.sin(a)*0.62);
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.05,top.distanceTo(foot),8), MAT.wood);
+    leg.position.copy(top).add(foot).multiplyScalar(0.5);
+    leg.quaternion.setFromUnitVectors(UP, foot.clone().sub(top).normalize()); g.add(leg);
+    const shoe=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.07,0.03,8), MAT.brass);
+    shoe.position.copy(foot); shoe.position.y+=0.015; g.add(shoe);
+  }
+  const hub=new THREE.Mesh(new THREE.SphereGeometry(0.11,12,10), MAT.brass); hub.position.y=1.04; g.add(hub);
+  for(const s of [-1,1]){ // azimuth fork yoke
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.34,0.1), MAT.brass);
+    arm.position.set(s*0.15,1.22,0); g.add(arm);
+  }
+  const axle=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,0.36,8), MAT.gun);
+  axle.rotation.z=Math.PI/2; axle.position.y=1.3; g.add(axle);
+  const tilt=new THREE.Group(); tilt.position.y=1.3; tilt.rotation.x=-0.85; // ONLY the tube pivots skyward
+  const tube=new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.095,1.15,16), MAT.brass); tube.position.y=0.28; tilt.add(tube);
+  const hood=new THREE.Mesh(new THREE.CylinderGeometry(0.1,0.08,0.16,16), MAT.copper); hood.position.y=0.9; tilt.add(hood);
+  const eye=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.2,10), MAT.gun); eye.position.y=-0.38; tilt.add(eye);
+  g.add(tilt); scene.add(g);
+}
+makeTelescope(-5.5, 0.23, 6.5, Math.atan2(5.5,-6.5));                       // water's-edge pier
+makeTelescope(Math.cos(-1.05)*18.9, 5.2, Math.sin(-1.05)*18.9, Math.atan2(-Math.cos(-1.05),-Math.sin(-1.05))); // mezzanine
+
+/* ============================================================
+   HERO CENTERPIECE — pedestal, meshed gear train, armillary sphere, lanterns
+   ============================================================ */
+const clockwork=[];   // {mesh, speed}
+function gearGeometry(rOut, teeth){
+  const rTip=rOut, rRoot=rOut*0.8, s=Math.PI*2/teeth, sh=new THREE.Shape();
+  for(let i=0;i<teeth;i++){ const b=i*s;
+    const P=(a,r)=>i===0&&a===b?sh.moveTo(Math.cos(a)*r,Math.sin(a)*r):sh.lineTo(Math.cos(a)*r,Math.sin(a)*r);
+    P(b,rRoot); P(b+s*0.28,rTip); P(b+s*0.55,rTip); P(b+s*0.82,rRoot);
+  }
+  sh.closePath();
+  const hole=new THREE.Path(); hole.absarc(0,0,rOut*0.22,0,Math.PI*2,true); sh.holes.push(hole);
+  return new THREE.ExtrudeGeometry(sh,{depth:rOut*0.28,bevel:false});
+}
+function addGear(x,y,z,rOut,teeth,mat,speed){
+  const m=new THREE.Mesh(gearGeometry(rOut,teeth), mat);
+  m.position.set(x,y,z); scene.add(m); clockwork.push({mesh:m,speed});
+  const axle=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.5,8), MAT.gun);
+  axle.rotation.x=Math.PI/2; axle.position.set(x,y,z-0.26); scene.add(axle);
+}
+/* mathematically meshed NON-overlapping train: center distance = sum of pitch radii (≈0.91·rOut) */
+const P=r=>r*0.91;
+{
+  const g0={x:0,y:1.78,r:0.62,t:20}, g1a=2.53, g2a=0.44, g3a=-1.05, g4a=-0.35;
+  const place=(p,a,d)=>({x:p.x+Math.cos(a)*d, y:p.y+Math.sin(a)*d});
+  const g1={...place(g0,g1a,P(g0.r)+P(0.40)), r:0.40,t:12};
+  const g2={...place(g0,g2a,P(g0.r)+P(0.32)), r:0.32,t:9};
+  const g3={...place(g0,g3a,P(g0.r)+P(0.50)), r:0.50,t:15};
+  const g4={...place(g3,g4a,P(g3.r)+P(0.26)), r:0.26,t:8};
+  const Z=2.02;
+  addGear(g0.x,g0.y,Z,               g0.r,g0.t,MAT.brass, 1);
+  addGear(g1.x,g1.y,Z,               g1.r,g1.t,MAT.copper,-g0.t/g1.t);
+  addGear(g2.x,g2.y,Z+0.02,          g2.r,g2.t,MAT.gun,   g0.t/g2.t);
+  addGear(g3.x,g3.y,Z,               g3.r,g3.t,MAT.copper,-g0.t/g3.t);
+  addGear(g4.x,g4.y,Z+0.02,          g4.r,g4.t,MAT.brass,  g0.t/g4.t*1.6);
+}
+/* turned 64-segment dark-veined marble pedestal + brass cornices */
+{
+  const ped=new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.92,1.4,64), MAT.stone);
+  ped.position.y=1.0; scene.add(ped);
+  for(const [y,r] of [[0.38,1.95],[1.62,1.78]]){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.05,8,72), MAT.brass);
+    ring.rotation.x=Math.PI/2; ring.position.y=y; scene.add(ring);
+  }
+}
+/* rotating 3-ring armillary + blazing solar core + celestial spheres on brass arms */
+const armillary=new THREE.Group(); armillary.position.set(0,3.55,0); scene.add(armillary);
+let moonPivot, planetRing;
+{
+  for(const [r,rx,rz] of [[1.02,0.4,0],[0.86,1.2,0.5],[0.7,-0.5,1.1]]){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.035,10,72), MAT.brass);
+    ring.rotation.set(rx,0,rz); armillary.add(ring);
+  }
+  const meridian=new THREE.Mesh(new THREE.TorusGeometry(1.02,0.028,8,72), MAT.copper);
+  meridian.rotation.y=Math.PI/2; armillary.add(meridian);
+  const core=new THREE.Mesh(new THREE.SphereGeometry(0.34,32,24),
+    new THREE.MeshStandardMaterial({ color:0x1a0d02, emissive:PAL.amber, emissiveIntensity:3.2, roughness:1 }));
+  armillary.add(core);
+  const planetGroup=new THREE.Group(); armillary.add(planetGroup); planetRing=planetGroup;
+  const rod=(len,tilt,a)=>{ const r=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,len,6),MAT.brass);
+    r.position.set(Math.cos(a)*len/2,0,Math.sin(a)*len/2); r.rotation.z=tilt; r.rotation.y=-a; return r; };
+  const earth=new THREE.Group(); earth.position.set(1.45,0.18,0);
+  earth.add(new THREE.Mesh(new THREE.SphereGeometry(0.13,20,16),
+    new THREE.MeshStandardMaterial({color:0x2a5a8a,roughness:0.6,envMapIntensity:0.34})));
+  moonPivot=new THREE.Group(); earth.add(moonPivot);
+  const moon=new THREE.Mesh(new THREE.SphereGeometry(0.042,12,10),MAT.stone); moon.position.x=0.28; moonPivot.add(moon);
+  planetGroup.add(earth); planetGroup.add(rod(1.45,0.12,0));
+  const giant=new THREE.Group(); giant.position.set(-1.35,-0.1,0.5);
+  giant.add(new THREE.Mesh(new THREE.SphereGeometry(0.17,20,16),
+    new THREE.MeshStandardMaterial({color:0xc9a86a,roughness:0.55,envMapIntensity:0.34})));
+  const gr=new THREE.Mesh(new THREE.TorusGeometry(0.28,0.025,8,40),MAT.brass); gr.rotation.x=1.2; giant.add(gr);
+  planetGroup.add(giant); planetGroup.add(rod(1.44,-0.1,Math.atan2(0.5,-1.35)));
+  for(const [a,c] of [[2.3,0x8a8f9a],[4.1,0x6a4a3a]]){ // antique metallic & stone spheres
+    const s=new THREE.Mesh(new THREE.SphereGeometry(0.1,16,12),
+      new THREE.MeshStandardMaterial({color:c,metalness:0.85,roughness:0.35,envMapIntensity:0.34}));
+    s.position.set(Math.cos(a)*1.5,-0.22,Math.sin(a)*1.5); planetGroup.add(s);
+    planetGroup.add(rod(1.5,0.06,a));
+  }
+}
+/* 8 warm Victorian brass filigree lanterns ringing the pedestal */
+for(let k=0;k<8;k++){
+  const a=k*Math.PI/4+Math.PI/8;
+  const g=new THREE.Group(); g.position.set(Math.cos(a)*3.1,0,Math.sin(a)*3.1);
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.04,2.3,8),MAT.brass); post.position.y=1.15; g.add(post);
+  const cage=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.13,0.26,6,1,true),MAT.brass); cage.position.y=2.32; g.add(cage);
+  const flame=new THREE.Mesh(new THREE.SphereGeometry(0.085,12,10),MAT.amberGlass); flame.position.y=2.32; g.add(flame);
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(0.15,0.12,6),MAT.brass); cap.position.y=2.5; g.add(cap);
+  scene.add(g);
+}
+/* drifting golden dust motes */
+const motes=(()=>{ const N=380,pos=new Float32Array(N*3);
+  for(let i=0;i<N;i++){ const r=Math.random()*9+1,a=Math.random()*Math.PI*2;
+    pos[i*3]=Math.cos(a)*r; pos[i*3+1]=0.4+Math.random()*6.5; pos[i*3+2]=Math.sin(a)*r; }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const p=new THREE.Points(g,new THREE.PointsMaterial({color:PAL.amber,size:0.05,transparent:true,
+    opacity:0.75,blending:THREE.AdditiveBlending,depthWrite:false})); scene.add(p); return p; })();
+
+/* ============================================================
+   POST-PROCESSING — selective bloom + SSAO crevice occlusion
+   ============================================================ */
+const composer=new EffectComposer(renderer);
+const ssao=new SSAOPass(scene,camera,innerWidth,innerHeight);
+ssao.kernelRadius=0.45; ssao.minDistance=0.0015; ssao.maxDistance=0.09;
+composer.addPass(ssao);
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.55,0.45,0.82);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ============================================================
+   CAMERA CHOREOGRAPHY — brass preset buttons with smooth flights
+   ============================================================ */
+const VIEWS={
+  vista:[[0,3.6,13.8],[0,3.0,0]],
+  clock:[[3.4,3.3,5.9],[0,2.7,0]],
+  pier: [[-9.4,3.1,10.8],[-5.5,1.9,6.5]],
+  mezz: [[-2.5,7.4,-2.5],[-13.4,3.2,-13.4]]
+};
+let flight=null;
+document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
+  const v=VIEWS[b.dataset.view]; if(!v) return;
+  flight={p0:camera.position.clone(),t0:controls.target.clone(),
+          p1:new THREE.Vector3(...v[0]),t1:new THREE.Vector3(...v[1]),k:0};
+}));
+
+/* ============================================================
+   PROCEDURAL AMBIENT AUDIO — rain, water lap, clockwork ticks
+   ============================================================ */
+const audio={ctx:null,master:null,tickNext:0,tock:false};
+function noiseBuffer(ctx){ const b=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
+  const d=b.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1; return b; }
+function initAudio(){
+  const ctx=new AudioContext(); audio.ctx=ctx;
+  const master=ctx.createGain(); master.gain.value=0; master.connect(ctx.destination); audio.master=master;
+  const rain=ctx.createBufferSource(); rain.buffer=noiseBuffer(ctx); rain.loop=true;
+  const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=750; bp.Q.value=0.4;
+  const rg=ctx.createGain(); rg.gain.value=0.09; rain.connect(bp).connect(rg).connect(master); rain.start();
+  const lap=ctx.createBufferSource(); lap.buffer=noiseBuffer(ctx); lap.loop=true;
+  const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=320;
+  const lg=ctx.createGain(); lg.gain.value=0.14;
+  const lfo=ctx.createOscillator(); lfo.frequency.value=0.16;
+  const lfoG=ctx.createGain(); lfoG.gain.value=0.09;
+  lfo.connect(lfoG).connect(lg.gain); lfo.start();
+  lap.connect(lp).connect(lg).connect(master); lap.start();
+}
+function playTick(){
+  const ctx=audio.ctx, o=ctx.createOscillator(), g=ctx.createGain();
+  o.type='square'; o.frequency.value=audio.tock?1350:1900; audio.tock=!audio.tock;
+  g.gain.setValueAtTime(0.12,ctx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.05);
+  o.connect(g).connect(audio.master); o.start(); o.stop(ctx.currentTime+0.06);
+}
+const muteBtn=document.getElementById('muteBtn');
+muteBtn.addEventListener('click',()=>{
+  if(!audio.ctx) initAudio();
+  audio.ctx.resume();
+  const on=audio.master.gain.value<0.5;
+  audio.master.gain.linearRampToValueAtTime(on?0.55:0,audio.ctx.currentTime+0.4);
+  muteBtn.textContent=on?'🔊 Ambient Sound: ON':'🔇 Ambient Sound: OFF';
+});
+
+/* ---------- UI: clockwork speed slider ---------- */
+let clockSpeed=1;
+document.getElementById('speed').addEventListener('input',e=>clockSpeed=parseFloat(e.target.value));
+
+/* ============================================================
+   ANIMATION LOOP
+   ============================================================ */
+const clockT=new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clockT.getDelta(),0.05), t=clockT.elapsedTime;
+
+  water.material.uniforms.time.value=t;
+
+  const cw=clockSpeed*dt;
+  for(const g of clockwork) g.mesh.rotation.z+=g.speed*cw*0.9;
+  armillary.rotation.y+=cw*0.22;
+  armillary.children.forEach((c,i)=>{ if(c.geometry&&c.geometry.type==='TorusGeometry') c.rotation.z+=cw*0.05*(i%2?1:-1); });
+  if(planetRing) planetRing.rotation.y-=cw*0.12;
+  if(moonPivot) moonPivot.rotation.y+=cw*1.4;
+  motes.rotation.y+=dt*0.03;
+  motes.position.y=Math.sin(t*0.4)*0.15;
+  sunCoreLight.intensity=90+Math.sin(t*7.3)*6+Math.sin(t*13.1)*4;   // candle flicker
+
+  if(audio.ctx&&audio.master.gain.value>0.1&&audio.ctx.currentTime>=audio.tickNext){
+    playTick(); audio.tickNext=audio.ctx.currentTime+0.5/clockSpeed*(clockSpeed<0.05?4:1);
+  }
+
+  if(flight){
+    flight.k=Math.min(flight.k+dt/1.7,1);
+    const e=flight.k<0.5?4*flight.k**3:1-(-2*flight.k+2)**3/2;   // easeInOutCubic
+    camera.position.lerpVectors(flight.p0,flight.p1,e);
+    controls.target.lerpVectors(flight.t0,flight.t1,e);
+    if(flight.k>=1) flight=null;
+  }
+
+  controls.update();
+  composer.render();
+}
+animate();
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight); composer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>

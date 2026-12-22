@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flooded Steampunk Clockwork Observatory — Botanical Glass Dome</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0d14;font-family:Georgia,serif}
+canvas{display:block}
+#hud{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:10}
+#hud button{background:linear-gradient(180deg,#3a2c14,#1d1508);color:#e8c877;border:1px solid #a67c2e;border-radius:20px;padding:9px 18px;font-family:inherit;font-size:13px;letter-spacing:1px;cursor:pointer;box-shadow:0 0 12px rgba(232,200,119,.25);transition:all .2s}
+#hud button:hover{background:linear-gradient(180deg,#5a4520,#2d2010);box-shadow:0 0 20px rgba(232,200,119,.5)}
+#title{position:fixed;top:16px;left:50%;transform:translateX(-50%);color:#e8c877;font-size:15px;letter-spacing:3px;text-shadow:0 0 12px rgba(232,200,119,.5);z-index:10;pointer-events:none}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="title">⚙ FLOODED CLOCKWORK OBSERVATORY ⚙</div>
+<div id="hud">
+<button id="bOverview">Overview</button>
+<button id="bOrrery">Orrery Close-up</button>
+<button id="bBalcony">Balcony View</button>
+<button id="bAudio">🔇 Audio</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import * as AI3D from 'https://ai3dindex.advancedsuperintelligence.workers.dev/kit/v1.js';
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,500);
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enableDamping = true;
+controls.maxDistance = 60;
+controls.minDistance = 2;
+AI3D.applyLookDev(renderer,scene,'steampunk_observatory');
+
+const brass = AI3D.makePBRMaterial('weathered_brass',{repeat:[2,2]});
+const copper = AI3D.makePBRMaterial('aged_copper',{repeat:[2,2]});
+const stone = AI3D.makePBRMaterial('mossy_stone',{repeat:[3,3]});
+const wood = AI3D.makePBRMaterial('wood_bark',{repeat:[2,2]});
+const leafMat = AI3D.makePBRMaterial('foliage_leaf',{repeat:[1,1]});
+const wind = AI3D.patchMaterial(leafMat,'wind_foliage');
+
+// 1. Glass dome
+scene.add(AI3D.buildGlassDome({radius:14,meridianCount:16,ringCount:4,ribMaterial:brass}));
+
+// 2. Flooded water floor + stone walkway
+const water = AI3D.buildWaterPool({radius:13.8,y:0.08});
+scene.add(water.mesh);
+const stoneGeo = new THREE.CylinderGeometry(1,1.15,0.5,20);
+for(let i=0;i<10;i++){
+  const a=i/10*Math.PI*2;
+  const s=new THREE.Mesh(stoneGeo,stone);
+  s.position.set(Math.cos(a)*5.5,0.15,Math.sin(a)*5.5);
+  s.scale.setScalar(0.55+0.15*Math.sin(i*2.3));
+  scene.add(s);
+}
+
+// 3. Central orrery
+const orrery = new THREE.Group();
+const base = new THREE.Mesh(new THREE.CylinderGeometry(1.8,2.2,0.7,24),stone);
+base.position.y=0.35; orrery.add(base);
+const col = new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.45,6,16),brass);
+col.position.y=3.5; orrery.add(col);
+const gears=[];
+[[24,2.0,1.5,0.25],[18,1.4,2.6,-0.4],[14,1.0,3.5,0.6],[20,1.7,4.4,-0.3]].forEach(([teeth,r,y,sp],i)=>{
+  const g=AI3D.buildInvoluteGear({teeth,outerRadius:r,thickness:0.22,spokes:6,material:i%2?copper:brass});
+  g.position.y=y; orrery.add(g); gears.push({g,sp});
+});
+const orbits=[];
+[[2.2,4.9,0.28,0xffc46b],[3.2,5.3,0.42,0x8ecbff],[4.2,5.7,0.34,0xff8f6b]].forEach(([r,y,size,color])=>{
+  const pivot=new THREE.Group(); pivot.position.y=y;
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,r,8),brass);
+  arm.rotation.z=Math.PI/2; arm.position.x=r/2; pivot.add(arm);
+  const planet=new THREE.Mesh(new THREE.SphereGeometry(size,24,16),
+    new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.8,roughness:0.35}));
+  planet.position.x=r; pivot.add(planet);
+  orrery.add(pivot); orbits.push({pivot,sp:0.5/r});
+});
+const lantern=new THREE.PointLight(0xffb45e,60,18,1.8);
+lantern.position.set(0,5.4,0); orrery.add(lantern);
+scene.add(orrery);
+
+// 4. Balcony + columns + spiral stair
+const ringShape=new THREE.Shape(); ringShape.absarc(0,0,10.5,0,Math.PI*2);
+const hole=new THREE.Path(); hole.absarc(0,0,7.6,0,Math.PI*2); ringShape.holes.push(hole);
+const balcony=new THREE.Mesh(new THREE.ExtrudeGeometry(ringShape,{depth:0.3,bevelEnabled:false,curveSegments:48}),stone);
+balcony.rotation.x=-Math.PI/2; balcony.position.y=5; scene.add(balcony);
+const rail=new THREE.Mesh(new THREE.TorusGeometry(10.3,0.07,10,64),brass);
+rail.rotation.x=Math.PI/2; rail.position.y=6.1; scene.add(rail);
+scene.add(AI3D.supportWithColumns({radius:9.0,height:5.0,count:10,columnRadius:0.22,material:stone}));
+scene.add(AI3D.buildSpiralStair({radius:7.5,treadWidth:1.4,height:5.0,steps:26,turns:0.45,treadMaterial:wood,railMaterial:brass}));
+
+// 5. Botanicals
+[[11.5,0,4],[ -10.5,0,-6],[6,0,-11],[-5,0,11.5]].forEach(([x,,z],i)=>{
+  const t=AI3D.buildBranchingTree({height:4.6+0.6*(i%2),levels:3,seed:42+i*17,barkMaterial:wood,leafMaterial:wind.material});
+  t.position.set(x,0,z); AI3D.groundToY(t,0); scene.add(t);
+});
+const ferns=AI3D.buildFernCluster({count:16,scale:1.1,seed:77,leafMaterial:wind.material});
+ferns.position.set(-3,0,7); scene.add(ferns);
+const ferns2=AI3D.buildFernCluster({count:14,scale:0.9,seed:131,leafMaterial:wind.material});
+ferns2.position.set(8,0,-4); scene.add(ferns2);
+function catenaryVine(a,b,sag,mat){
+  const pts=[]; for(let i=0;i<=20;i++){const t=i/20;
+    pts.push(new THREE.Vector3().lerpVectors(a,b,t).add(new THREE.Vector3(0,-sag*Math.sin(Math.PI*t),0)));}
+  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,0.035,6),mat);
+}
+for(let i=0;i<8;i++){
+  const a=i/8*Math.PI*2, r=9.8;
+  scene.add(catenaryVine(
+    new THREE.Vector3(Math.cos(a)*r,6.0,Math.sin(a)*r),
+    new THREE.Vector3(Math.cos(a+0.8)*r,6.0,Math.sin(a+0.8)*r),
+    1.4+0.5*Math.sin(i*3), i%2?wood:brass));
+}
+const rays=AI3D.buildGodRayShafts({topRadius:2.8,bottomRadius:7.2,height:13.5,color:0x8cc8ff,opacity:0.16});
+scene.add(rays);
+const dust=AI3D.addAtmosphereParticles({type:'dust_motes',count:320});
+scene.add(dust.points);
+
+// 6. Camera presets + audio
+const presets={
+  overview:{pos:[19,11,19],tgt:[0,3,0]},
+  orrery:{pos:[4.2,5.4,4.2],tgt:[0,4.6,0]},
+  balcony:{pos:[9.2,6.8,0.5],tgt:[0,3.2,0]}
+};
+let camAnim=null;
+function flyTo(p){camAnim={t:0,fp:camera.position.clone(),ft:controls.target.clone(),
+  tp:new THREE.Vector3(...p.pos),tt:new THREE.Vector3(...p.tgt)};}
+bOverview.onclick=()=>flyTo(presets.overview);
+bOrrery.onclick=()=>flyTo(presets.orrery);
+bBalcony.onclick=()=>flyTo(presets.balcony);
+const audio=AI3D.createSoundscape(['clockwork_ticks','rain_on_glass','water_lap'],{volume:0.26});
+let audioOn=false;
+bAudio.onclick=()=>{audioOn=!audioOn; audioOn?audio.toggleMute():audio.toggleMute();
+  bAudio.textContent=audioOn?'🔊 Audio':'🔇 Audio';};
+AI3D.frameInterior(camera,controls,{radius:14,eyeHeight:3.8,lookAt:[0,3.0,0]});
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+
+let last=performance.now(), elapsed=0, audited=false;
+function loop(){
+  requestAnimationFrame(loop);
+  const now=performance.now(), dt=Math.min((now-last)*0.001,0.05); last=now; elapsed+=dt;
+  water.update(elapsed);
+  dust.update(dt,elapsed);
+  rays.update(elapsed);
+  wind.update(elapsed);
+  gears.forEach(({g,sp})=>g.rotation.y+=sp*dt);
+  orbits.forEach(({pivot,sp})=>pivot.rotation.y+=sp*dt);
+  lantern.intensity=60+8*Math.sin(elapsed*7.3)+4*Math.sin(elapsed*13.1);
+  if(camAnim){
+    camAnim.t=Math.min(camAnim.t+dt*0.9,1);
+    const e=1-Math.pow(1-camAnim.t,3);
+    camera.position.lerpVectors(camAnim.fp,camAnim.tp,e);
+    controls.target.lerpVectors(camAnim.ft,camAnim.tt,e);
+    if(camAnim.t>=1)camAnim=null;
+  }
+  controls.update();
+  renderer.render(scene,camera);
+  if(!audited){audited=true; console.log('AI3D audit:',AI3D.auditScene(scene,camera,renderer));}
+}
+loop();
+</script>
+</body>
+</html>

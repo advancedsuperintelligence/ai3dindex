@@ -1,0 +1,17 @@
+# Security & Local-PC Exclusions (added for remote handoff)
+.env
+.env.*
+*token*.json
+credentials*.json
+*cookie*
+telegram_config.json
+browser_data_*/
+*.gdoc
+*.gsheet
+*.pem
+*.key
+.wrangler/
+node_modules/
+__pycache__/
+*.pyc
+rollback-*/

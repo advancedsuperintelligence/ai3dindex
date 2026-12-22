@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Grand Flooded Steampunk Clockwork Observatory &amp; Botanical Conservatory</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#05080f;font-family:Georgia,serif}
+#c{display:block}
+#hud{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:10}
+#hud button{background:linear-gradient(180deg,#3a2c12,#1c1408);color:#ffd98a;border:1px solid #b8863b;border-radius:20px;
+padding:8px 16px;font-family:Georgia,serif;font-size:13px;cursor:pointer;letter-spacing:.5px;box-shadow:0 0 12px rgba(255,180,80,.25)}
+#hud button:hover{background:linear-gradient(180deg,#5a4318,#2c1f0c);box-shadow:0 0 18px rgba(255,190,90,.5)}
+#title{position:fixed;top:16px;left:50%;transform:translateX(-50%);color:#e8c87a;font-size:15px;letter-spacing:2px;
+text-shadow:0 0 14px rgba(255,180,80,.6);pointer-events:none;text-align:center;opacity:.9}
+</style>
+<script type="importmap">
+{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/",
+"ai3d":"https://ai3dindex.advancedsuperintelligence.workers.dev/kit/v1.js",
+"ai3d-sky":"https://ai3dindex.advancedsuperintelligence.workers.dev/kit/sky.js"}}
+</script>
+</head>
+<body>
+<div id="title">THE GRAND FLOODED CLOCKWORK OBSERVATORY &amp; BOTANICAL CONSERVATORY</div>
+<div id="hud">
+<button data-p="interior">Grand Interior</button>
+<button data-p="orrery">Gear Train &amp; Orrery</button>
+<button data-p="telescope">Balcony Telescope</button>
+<button data-p="high">High Dome</button>
+<button id="mute">🔊 Audio</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import * as AI3D from 'ai3d';
+
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.domElement.id='c';
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,600);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.dampingFactor=0.06;
+controls.maxDistance=26; controls.minDistance=1.2; controls.maxPolarAngle=Math.PI*0.52;
+
+AI3D.applyLookDev(renderer,scene,'steampunk_observatory');
+try{ const sky=await import('ai3d-sky'); const s=await sky.buildPhysicalSky(scene,{mode:'twilight'}); if(s&&(s.mesh||s.group)) scene.add(s.mesh||s.group); }catch(e){console.warn('sky',e);}
+
+const P=async(s,o)=>await Promise.resolve(AI3D.makePBRMaterial(s,o));
+const [brass,copper,steel,marble,stone,cobble,bark,leaf]=await Promise.all([
+ P('weathered_brass'),P('aged_copper'),P('brushed_steel'),P('marble'),
+ P('mossy_stone',{repeat:[6,6]}),P('cobblestone',{repeat:[3,3]}),P('wood_bark'),P('foliage_leaf')]);
+const add=x=>scene.add(x.group||x.mesh||x.points||x);
+const root=x=>x.group||x.mesh||x.points||x;
+
+/* ---- DOME, OCULUS RAYS ---- */
+add(AI3D.buildGlassDome({radius:14,meridianCount:16,ringCount:4,ribMaterial:brass}));
+const rays=AI3D.buildGodRayShafts({topRadius:2.8,bottomRadius:7.2,height:13.5,color:0x8cc8ff,opacity:0.16});
+root(rays).position.y=6.9; add(rays);
+
+/* ---- SUBMERGED FLOOR + WATER ---- */
+const floor=new THREE.Mesh(new THREE.CircleGeometry(14,96).rotateX(-Math.PI/2),cobble);
+floor.position.y=-0.55; floor.receiveShadow=true; scene.add(floor);
+const water=AI3D.buildWaterPool({radius:13.8,y:0.08}); add(water);
+const wind=await Promise.resolve(AI3D.patchMaterial(leaf,'wind_foliage'));
+const leafMat=wind.material||leaf;
+
+/* ---- CENTRAL HERO: PEDESTAL + MESHED GEAR TRAIN + ARMILLARY ORRERY ---- */
+const ped=AI3D.buildOrnatePedestal({radius:3.4,height:1.35,material:marble,trimMaterial:brass});
+AI3D.groundToY(root(ped),0); add(ped);
+const train=AI3D.buildMeshedGearTrain({brassMaterial:brass,copperMaterial:copper,steelMaterial:steel});
+root(train).position.y=1.45; add(train);
+
+function buildArmillary(){
+ const g=new THREE.Group(); const rings=[];
+ [[1.05,0],[1.05,Math.PI/2],[0.85,Math.PI/3]].forEach(([r,tilt],i)=>{
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(r,0.035,24,128),brass);
+  ring.rotation.set(tilt+i*0.5,i*0.8,i*0.35); g.add(ring); rings.push(ring);});
+ const sun=new THREE.Mesh(new THREE.SphereGeometry(0.34,48,48),
+  new THREE.MeshStandardMaterial({color:0xffc46b,emissive:0xff9a2e,emissiveIntensity:2.4,roughness:0.35}));
+ g.add(sun); g.add(new THREE.PointLight(0xffb054,26,22,2));
+ const planets=[];
+ [[0.55,0.08,0x9fb4c8],[0.72,0.11,0xd8a25a],[0.9,0.12,0x5aa2d8],[1.12,0.15,0xc87a4a],[1.38,0.19,0xd8b46b]].forEach(([r,s,c],i)=>{
+  const pivot=new THREE.Group();
+  const p=new THREE.Mesh(new THREE.SphereGeometry(s,32,32),new THREE.MeshStandardMaterial({color:c,roughness:0.5,metalness:0.15}));
+  p.position.x=r;
+  if(i===3){const pr=new THREE.Mesh(new THREE.TorusGeometry(s*1.75,s*0.3,16,64),brass);pr.rotation.x=Math.PI/2.4;p.add(pr);}
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(0.014,0.014,r,8),brass);
+  arm.rotation.z=Math.PI/2; arm.position.x=r/2;
+  pivot.add(p,arm); pivot.rotation.y=i*1.35; g.add(pivot); planets.push({pivot,sp:0.55/(i*0.6+1)});});
+ g.userData.update=(t,dt)=>{rings.forEach((r,i)=>{r.rotation.x+=dt*0.12*(i+1);r.rotation.y+=dt*0.08;});
+  planets.forEach(p=>p.pivot.rotation.y+=dt*p.sp); g.rotation.y+=dt*0.05;};
+ return g;
+}
+const orrery=buildArmillary(); orrery.position.y=3.6; scene.add(orrery);
+
+/* ---- MEZZANINE BALCONY, COLUMNS, BALUSTRADE, SPIRAL STAIR ---- */
+const shape=new THREE.Shape(); shape.absarc(0,0,11.5,0,Math.PI*2);
+const hole=new THREE.Path(); hole.absarc(0,0,8.2,0,Math.PI*2); shape.holes.push(hole);
+const mezz=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:0.35,bevelEnabled:false,curveSegments:96}).rotateX(-Math.PI/2),stone);
+mezz.position.y=4.65; mezz.receiveShadow=true; scene.add(mezz);
+add(AI3D.supportWithColumns({radius:9.0,height:5.0,count:12,columnRadius:0.22,material:marble}));
+const rail=new THREE.Mesh(new THREE.TorusGeometry(8.3,0.055,16,128),brass); rail.rotation.x=Math.PI/2; rail.position.y=6.1; scene.add(rail);
+const rail2=rail.clone(); rail2.position.y=5.55; scene.add(rail2);
+const balI=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.022,0.022,1.05,6),brass,72);
+{const m=new THREE.Matrix4();for(let i=0;i<72;i++){const a=i/72*Math.PI*2;m.makeTranslation(Math.cos(a)*8.3,5.55,Math.sin(a)*8.3);balI.setMatrixAt(i,m);}}
+scene.add(balI);
+add(AI3D.buildSpiralStair({radius:7.5,treadWidth:1.4,height:5.0,steps:26,turns:0.45,treadMaterial:stone,railMaterial:brass}));
+
+/* ---- BRASS REFRACTOR TELESCOPE ON BALCONY ---- */
+(function(){
+ const g=new THREE.Group();
+ for(let i=0;i<3;i++){const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.05,1.7,10),brass);
+  const a=i/3*Math.PI*2; leg.position.set(Math.cos(a)*0.35,0.8,Math.sin(a)*0.35);
+  leg.rotation.z=Math.cos(a)*0.32; leg.rotation.x=-Math.sin(a)*0.32; g.add(leg);}
+ const mount=new THREE.Mesh(new THREE.SphereGeometry(0.12,24,24),copper); mount.position.y=1.65; g.add(mount);
+ const tubeG=new THREE.Group();
+ const tube=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.15,1.9,32),brass); tubeG.add(tube);
+ const lip=new THREE.Mesh(new THREE.TorusGeometry(0.15,0.02,12,32),copper); lip.rotation.x=Math.PI/2; lip.position.y=0.95; tubeG.add(lip);
+ const eye=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.3,16),steel); eye.position.y=-1.05; tubeG.add(eye);
+ tubeG.position.y=2.1; tubeG.rotation.z=-0.9; tubeG.rotation.x=0.25; g.add(tubeG);
+ g.position.set(Math.cos(-0.7)*9.6,5,Math.sin(-0.7)*9.6); g.rotation.y=0.7; scene.add(g);
+})();
+
+/* ---- FOUR RADIAL ARCHED STONE WALKWAYS ---- */
+for(let k=0;k<4;k++){
+ const a=k*Math.PI/2+Math.PI/4;
+ const curve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3(3.2,0.15,0),new THREE.Vector3(5.5,0.85,0),new THREE.Vector3(7.8,1.05,0),
+  new THREE.Vector3(10,0.75,0),new THREE.Vector3(12.8,0.2,0)]);
+ const xs=new THREE.Shape(); xs.moveTo(-0.85,-0.11); xs.lineTo(0.85,-0.11); xs.lineTo(0.85,0.11); xs.lineTo(-0.85,0.11); xs.closePath();
+ const walk=new THREE.Mesh(new THREE.ExtrudeGeometry(xs,{extrudePath:curve,steps:64}),cobble);
+ walk.receiveShadow=true; walk.rotation.y=a; scene.add(walk);
+}
+
+/* ---- 8 VICTORIAN LANTERNS ---- */
+for(let i=0;i<8;i++){
+ const L=AI3D.buildVictorianLantern({scale:1.1,color:0xffb85c,intensity:4.5});
+ const r=root(L);
+ if(i<6){const a=i/6*Math.PI*2+0.26;r.position.set(Math.cos(a)*9.0,2.6,Math.sin(a)*9.0);}
+ else{const a=(i-6)*Math.PI+Math.PI/4;r.position.set(Math.cos(a)*6.2,1.35,Math.sin(a)*6.2);}
+ scene.add(r);
+}
+
+/* ---- BOTANICALS: 6 BRANCHING TREES + 12 FERN CLUSTERS ---- */
+for(let i=0;i<6;i++){
+ const T=AI3D.buildBranchingTree({height:5.2,levels:3,seed:42+i*17,barkMaterial:bark,leafMaterial:leafMat});
+ const a=i/6*Math.PI*2+0.5;
+ AI3D.groundToY(root(T),0); root(T).position.set(Math.cos(a)*12.3,0,Math.sin(a)*12.3); add(T);
+}
+for(let i=0;i<12;i++){
+ const F=AI3D.buildFernCluster({count:16,scale:1.1,seed:77+i*13,leafMaterial:leafMat});
+ const a=i/12*Math.PI*2;
+ AI3D.groundToY(root(F),0); root(F).position.set(Math.cos(a)*11.2,0,Math.sin(a)*11.2); add(F);
+}
+
+/* ---- HANGING CATENARY BRASS CABLES + IVY VINES BETWEEN COLUMNS ---- */
+function catenary(a,b,sag,r,mat){
+ const pts=[];for(let i=0;i<=20;i++){const t=i/20;const p=a.clone().lerp(b,t);p.y-=Math.sin(t*Math.PI)*sag;pts.push(p);}
+ return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,r,8),mat);
+}
+for(let i=0;i<12;i++){
+ const a1=i/12*Math.PI*2,a2=(i+1)/12*Math.PI*2;
+ const p1=new THREE.Vector3(Math.cos(a1)*9,4.4,Math.sin(a1)*9),p2=new THREE.Vector3(Math.cos(a2)*9,4.4,Math.sin(a2)*9);
+ scene.add(catenary(p1,p2,0.55,0.018,brass));
+ scene.add(catenary(p1,p2,0.85,0.05,leafMat));
+}
+
+/* ---- DUST MOTES + CAMERA ---- */
+const dust=AI3D.addAtmosphereParticles({type:'dust_motes',count:400}); add(dust);
+AI3D.frameInterior(camera,controls,{radius:14,eyeHeight:3.8,lookAt:[0,3.0,0]});
+
+const presets={
+ interior:{pos:[6.5,3.8,8.5],tgt:[0,2.6,0]},
+ orrery:{pos:[3.6,3.4,4.6],tgt:[0,2.9,0]},
+ telescope:{pos:[-7.2,7.2,5.6],tgt:[0,3.2,0]},
+ high:{pos:[0.2,11.5,0.4],tgt:[0,0.5,0]}};
+let tween=null;
+document.querySelectorAll('#hud button[data-p]').forEach(b=>b.onclick=()=>{
+ const p=presets[b.dataset.p];
+ tween={t:0,fp:camera.position.clone(),ft:controls.target.clone(),tp:new THREE.Vector3(...p.pos),tt:new THREE.Vector3(...p.tgt)};});
+const audio=AI3D.createSoundscape(['rain_on_glass','clockwork_ticks','water_lap'],{volume:0.26});
+document.getElementById('mute').onclick=e=>{const m=audio.toggleMute();e.target.textContent=m?'🔇 Audio':'🔊 Audio';};
+
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+
+let last=performance.now(),first=true;
+(function tick(){
+ requestAnimationFrame(tick);
+ const now=performance.now(),dt=Math.min((now-last)*0.001,0.05);last=now;const t=now*0.001;
+ water.update(t); rays.update(t); dust.update(dt,t); train.update(t); orrery.userData.update(t,dt);
+ if(wind.update)wind.update(t);
+ if(tween){tween.t=Math.min(tween.t+dt/1.4,1);const e=1-Math.pow(1-tween.t,3);
+  camera.position.lerpVectors(tween.fp,tween.tp,e);controls.target.lerpVectors(tween.ft,tween.tt,e);
+  if(tween.t>=1)tween=null;}
+ controls.update();
+ renderer.render(scene,camera);
+ if(first){first=false;try{console.log('AI3D audit:',AI3D.auditScene(scene,camera,renderer));}catch(e){}}
+})();
+</script>
+</body>
+</html>

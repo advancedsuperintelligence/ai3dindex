@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Midnight Neon Street-Racer Showroom</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #04050a;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #e8f1ff;
+    }
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .hud {
+      position: fixed;
+      top: 16px;
+      left: 18px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .hud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      background: rgba(6, 8, 16, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(0, 240, 255, 0.30);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    }
+    .hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #00f0ff;
+      box-shadow: 0 0 8px #00f0ff, 0 0 14px #ff1e9c;
+    }
+    .hud-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f4f8ff;
+    }
+    .controls {
+      position: fixed;
+      top: 16px;
+      right: 18px;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      cursor: pointer;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.20), rgba(255, 30, 156, 0.24));
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 9px 14px;
+      border-radius: 9px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 60, 180, 0.85);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6), 0 0 18px rgba(255, 30, 156, 0.35);
+    }
+    .btn:active { transform: translateY(0); }
+    .btn-secondary {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(8, 11, 22, 0.74);
+    }
+    .btn-secondary:hover {
+      border-color: rgba(0, 240, 255, 0.6);
+    }
+    .hint {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      pointer-events: none;
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: rgba(205, 224, 255, 0.58);
+      background: rgba(6, 8, 16, 0.62);
+      padding: 5px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div class="hud">
+    <div class="hud-badge">
+      <span class="hud-dot"></span>
+      <span class="hud-title">Midnight Neon // Street-Racer Showroom</span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btn-reset" class="btn btn-secondary" type="button">Reset Camera</button>
+    <button id="btn-download" class="btn" type="button">Download 1920x1080 PNG</button>
+  </div>
+
+  <div class="hint">Drag to Orbit &bull; Scroll to Zoom &bull; Right-Drag to Pan</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { Reflector } from 'three/addons/objects/Reflector.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // 1. RENDERER, SCENE, CAMERA & SELECTIVE-THRESHOLD BLOOM
+    // =========================================================================
+    const container = document.getElementById('canvas-wrap');
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x04060d);
+    scene.fog = new THREE.FogExp2(0x050814, 0.028);
+
+    // Cinematic low 3/4 hero camera framing the entire supercar + street-racer + neon reflections
+    const HERO_CAM_POS = new THREE.Vector3(-4.15, 1.22, 5.25);
+    const HERO_TARGET  = new THREE.Vector3(-0.05, 0.82, 0.15);
+
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.copy(HERO_CAM_POS);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(HERO_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.2;
+    controls.maxDistance = 16.0;
+    controls.maxPolarAngle = Math.PI * 0.492;
+    controls.minPolarAngle = 0.12;
+    controls.update();
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+
+    // High threshold (1.45) so ONLY emissive neon signs, tubes, and LEDs bloom — never skin or windshield glares!
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.34,  // strength
+      0.42,  // radius
+      1.45   // threshold
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // =========================================================================
+    // 2. PROCEDURAL NEON SHOWROOM ENVIRONMENT MAP (PMREM)
+    //    Clean, crisp cyan & magenta reflections across crimson clearcoat hood
+    // =========================================================================
+    function buildNeonEnvMap() {
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x050712);
+
+      // Overhead showroom neon strips (paint crisp cyan & magenta streaks along the hood)
+      const stripGeo = new THREE.PlaneGeometry(16, 0.9);
+      const cyanStrip = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(0x00f0ff).multiplyScalar(2.4), side: THREE.DoubleSide }));
+      cyanStrip.position.set(-4.0, 6.2, 3.2);
+      cyanStrip.rotation.set(Math.PI / 2.2, 0.18, 0.25);
+      envScene.add(cyanStrip);
+
+      const magStrip = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff1e9c).multiplyScalar(2.4), side: THREE.DoubleSide }));
+      magStrip.position.set(4.2, 6.0, -1.2);
+      magStrip.rotation.set(Math.PI / 2.1, -0.22, -0.25);
+      envScene.add(magStrip);
+
+      // Front-overhead twin accent bar for sleek hood reflection
+      const hoodCyan = new THREE.Mesh(new THREE.PlaneGeometry(10, 0.45), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x38f2ff).multiplyScalar(2.0), side: THREE.DoubleSide }));
+      hoodCyan.position.set(-1.5, 4.2, 8.2);
+      hoodCyan.rotation.set(0.55, 0, 0.12);
+      envScene.add(hoodCyan);
+
+      const hoodMag = new THREE.Mesh(new THREE.PlaneGeometry(10, 0.45), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff2aa8).multiplyScalar(2.0), side: THREE.DoubleSide }));
+      hoodMag.position.set(2.5, 4.4, 7.6);
+      hoodMag.rotation.set(0.55, 0, -0.14);
+      envScene.add(hoodMag);
+
+      // Side neon walls
+      const sideCyan = new THREE.Mesh(new THREE.PlaneGeometry(10, 3.5), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x00d8f5).multiplyScalar(1.5), side: THREE.DoubleSide }));
+      sideCyan.position.set(-12, 3.0, 0);
+      sideCyan.rotation.y = Math.PI / 2;
+      envScene.add(sideCyan);
+
+      const sideMag = new THREE.Mesh(new THREE.PlaneGeometry(10, 3.5), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xe61888).multiplyScalar(1.5), side: THREE.DoubleSide }));
+      sideMag.position.set(12, 3.0, 0);
+      sideMag.rotation.y = -Math.PI / 2;
+      envScene.add(sideMag);
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+      const rt = pmrem.fromScene(envScene, 0.04);
+      pmrem.dispose();
+      return rt.texture;
+    }
+
+    scene.environment = buildNeonEnvMap();
+
+    // =========================================================================
+    // 3. PROCEDURAL TEXTURES (ASPHALT, NEON SIGNS, PORTRAIT FACE, CARBON)
+    // =========================================================================
+    function createAsphaltTextures() {
+      const size = 1024;
+      const colCanvas = document.createElement('canvas');
+      colCanvas.width = colCanvas.height = size;
+      const cctx = colCanvas.getContext('2d');
+      cctx.fillStyle = '#0a0d14';
+      cctx.fillRect(0, 0, size, size);
+
+      const imgData = cctx.getImageData(0, 0, size, size);
+      const d = imgData.data;
+      let seed = 1337;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      for (let i = 0; i < d.length; i += 4) {
+        const n = (rand() - 0.5) * 24;
+        const v = Math.max(4, Math.min(42, 13 + n));
+        d[i] = v * 0.90;
+        d[i + 1] = v * 0.96;
+        d[i + 2] = v * 1.12;
+        d[i + 3] = 255;
+      }
+      cctx.putImageData(imgData, 0, 0);
+
+      for (let i = 0; i < 70; i++) {
+        const x = rand() * size;
+        const y = rand() * size;
+        const r = 35 + rand() * 130;
+        const g = cctx.createRadialGradient(x, y, 5, x, y, r);
+        g.addColorStop(0, 'rgba(2, 4, 9, 0.38)');
+        g.addColorStop(1, 'rgba(2, 4, 9, 0)');
+        cctx.fillStyle = g;
+        cctx.beginPath();
+        cctx.arc(x, y, r, 0, Math.PI * 2);
+        cctx.fill();
+      }
+
+      // Faint wet street lane lines
+      cctx.fillStyle = 'rgba(180, 195, 220, 0.12)';
+      cctx.fillRect(size * 0.16, 0, 10, size);
+      cctx.fillRect(size * 0.84, 0, 10, size);
+
+      // Puddle alpha mask (dark = wet reflective puddle revealing planar reflector)
+      const puddleCanvas = document.createElement('canvas');
+      puddleCanvas.width = puddleCanvas.height = size;
+      const pctx = puddleCanvas.getContext('2d');
+      pctx.fillStyle = '#dcdcdc';
+      pctx.fillRect(0, 0, size, size);
+
+      const puddles = [
+        { x: 0.42, y: 0.65, rx: 0.19, ry: 0.10, rot: -0.22, a: 0.88 },
+        { x: 0.64, y: 0.58, rx: 0.17, ry: 0.09, rot: 0.16, a: 0.85 },
+        { x: 0.24, y: 0.52, rx: 0.15, ry: 0.10, rot: 0.35, a: 0.82 },
+        { x: 0.52, y: 0.36, rx: 0.24, ry: 0.11, rot: -0.08, a: 0.88 },
+        { x: 0.76, y: 0.44, rx: 0.16, ry: 0.11, rot: 0.28, a: 0.82 },
+        { x: 0.34, y: 0.26, rx: 0.18, ry: 0.09, rot: -0.32, a: 0.84 },
+        { x: 0.54, y: 0.78, rx: 0.21, ry: 0.09, rot: 0.06, a: 0.84 }
+      ];
+      for (const p of puddles) {
+        pctx.save();
+        pctx.translate(p.x * size, p.y * size);
+        pctx.rotate(p.rot);
+        pctx.scale(1, p.ry / p.rx);
+        const rad = p.rx * size;
+        const grad = pctx.createRadialGradient(0, 0, rad * 0.12, 0, 0, rad);
+        grad.addColorStop(0, `rgba(14, 14, 14, ${p.a})`);
+        grad.addColorStop(0.65, `rgba(34, 34, 34, ${p.a * 0.82})`);
+        grad.addColorStop(1, 'rgba(220, 220, 220, 0)');
+        pctx.fillStyle = grad;
+        pctx.beginPath();
+        pctx.arc(0, 0, rad, 0, Math.PI * 2);
+        pctx.fill();
+        pctx.restore();
+      }
+
+      const roughCanvas = document.createElement('canvas');
+      roughCanvas.width = roughCanvas.height = size;
+      const rctx = roughCanvas.getContext('2d');
+      rctx.fillStyle = '#5c5c5c';
+      rctx.fillRect(0, 0, size, size);
+      rctx.drawImage(puddleCanvas, 0, 0);
+
+      const map = new THREE.CanvasTexture(colCanvas);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 8;
+
+      const alphaMap = new THREE.CanvasTexture(puddleCanvas);
+      alphaMap.anisotropy = 8;
+
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      roughnessMap.anisotropy = 8;
+
+      return { map, alphaMap, roughnessMap };
+    }
+
+    function createNeonSignTexture(lines, mainColor, accentColor, width = 1024, height = 384, vertical = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#050710';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+      ctx.lineWidth = 2;
+      for (let x = 0; x < width; x += 28) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = 0; y < height; y += 28) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+
+      const pad = 20;
+      ctx.save();
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 7;
+      ctx.shadowColor = accentColor;
+      ctx.shadowBlur = 20;
+      ctx.strokeRect(pad, pad, width - pad * 2, height - pad * 2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(pad, pad, width - pad * 2, height - pad * 2);
+      ctx.restore();
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (vertical) {
+        const chars = lines[0].split('');
+        const step = (height - 120) / Math.max(1, chars.length);
+        ctx.font = '900 84px "Segoe UI", "Yu Gothic", sans-serif';
+        chars.forEach((ch, idx) => {
+          const y = 78 + idx * step + step * 0.35;
+          ctx.save();
+          ctx.shadowColor = mainColor;
+          ctx.shadowBlur = 24;
+          ctx.fillStyle = mainColor;
+          ctx.fillText(ch, width / 2, y);
+          ctx.shadowBlur = 6;
+          ctx.fillStyle = '#fff5fb';
+          ctx.fillText(ch, width / 2, y);
+          ctx.restore();
+        });
+      } else {
+        lines.forEach((line, i) => {
+          const isMain = i === 0;
+          const color = isMain ? mainColor : accentColor;
+          const fontSize = isMain ? Math.floor(height * 0.32) : Math.floor(height * 0.16);
+          const y = lines.length === 1 ? height * 0.52 : (isMain ? height * 0.40 : height * 0.74);
+          ctx.font = `900 ${fontSize}px "Segoe UI", "Impact", sans-serif`;
+          ctx.save();
+          ctx.shadowColor = color;
+          ctx.shadowBlur = 22;
+          ctx.fillStyle = color;
+          ctx.fillText(line, width / 2, y);
+          ctx.shadowBlur = 5;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(line, width / 2, y);
+          ctx.restore();
+        });
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createFaceTexture() {
+      const w = 1024, h = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      // Rich natural warm skin base (calibrated so it never blows out under portrait lighting)
+      const skinGrad = ctx.createRadialGradient(w * 0.5, h * 0.47, 45, w * 0.5, h * 0.5, w * 0.52);
+      skinGrad.addColorStop(0, '#dba488');
+      skinGrad.addColorStop(0.55, '#c98e72');
+      skinGrad.addColorStop(1, '#a36b54');
+      ctx.fillStyle = skinGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      const addSoftBlob = (cx, cy, rx, ry, color) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(1, ry / rx);
+        const g = ctx.createRadialGradient(0, 0, 2, 0, 0, rx);
+        g.addColorStop(0, color);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      // Cheek warmth & contouring
+      addSoftBlob(w * 0.39, h * 0.545, 48, 30, 'rgba(195, 92, 96, 0.34)');
+      addSoftBlob(w * 0.61, h * 0.545, 48, 30, 'rgba(195, 92, 96, 0.34)');
+      // Nose bridge highlight & side contour
+      addSoftBlob(w * 0.50, h * 0.495, 12, 42, 'rgba(248, 212, 192, 0.42)');
+      addSoftBlob(w * 0.472, h * 0.50, 12, 36, 'rgba(128, 76, 60, 0.24)');
+      addSoftBlob(w * 0.528, h * 0.50, 12, 36, 'rgba(128, 76, 60, 0.24)');
+      // Eye socket depth
+      addSoftBlob(w * 0.425, h * 0.46, 38, 20, 'rgba(110, 64, 58, 0.30)');
+      addSoftBlob(w * 0.575, h * 0.46, 38, 20, 'rgba(110, 64, 58, 0.30)');
+      // Under-lip & jawline definition
+      addSoftBlob(w * 0.50, h * 0.665, 28, 12, 'rgba(115, 64, 56, 0.32)');
+      addSoftBlob(w * 0.50, h * 0.698, 24, 16, 'rgba(242, 204, 184, 0.28)');
+
+      // Eyes (centered around u=0.5, v=0.465)
+      const drawEye = (cx, cy, dir) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx - 28, cy + 2);
+        ctx.quadraticCurveTo(cx, cy - 17, cx + 28, cy + 1);
+        ctx.quadraticCurveTo(cx, cy + 13, cx - 28, cy + 2);
+        ctx.closePath();
+        ctx.fillStyle = '#ece8e4';
+        ctx.fill();
+        ctx.clip();
+
+        // Dark espresso-amber iris
+        const irisGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 13.5);
+        irisGrad.addColorStop(0, '#0c0705');
+        irisGrad.addColorStop(0.35, '#472816');
+        irisGrad.addColorStop(0.82, '#24130b');
+        irisGrad.addColorStop(1, '#0e0806');
+        ctx.fillStyle = irisGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 1, 13.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#050303';
+        ctx.beginPath();
+        ctx.arc(cx, cy - 1, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp catchlights
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx - 4.5, cy - 4.5, 3.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(110, 240, 255, 0.85)';
+        ctx.beginPath();
+        ctx.arc(cx + 4.5, cy + 3.2, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Winged eyeliner + upper lashes
+        ctx.save();
+        ctx.strokeStyle = '#120a0d';
+        ctx.lineWidth = 4.6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 29, cy + 2);
+        ctx.quadraticCurveTo(cx, cy - 19, cx + 29 + dir * 5, cy - 2);
+        ctx.stroke();
+
+        // Lower lash shadow
+        ctx.strokeStyle = 'rgba(42, 22, 24, 0.50)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, cy + 4);
+        ctx.quadraticCurveTo(cx, cy + 12, cx + 23, cy + 3);
+        ctx.stroke();
+
+        // Natural sculpted eyebrow
+        ctx.strokeStyle = '#1d1110';
+        ctx.lineWidth = 6.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 32, cy - 24 + (dir > 0 ? 2 : -1));
+        ctx.quadraticCurveTo(cx + dir * 4, cy - 36, cx + 33, cy - 23 + (dir > 0 ? -1 : 2));
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      drawEye(w * 0.422, h * 0.464, -1);
+      drawEye(w * 0.578, h * 0.464, 1);
+
+      // Subtle nostrils
+      ctx.fillStyle = 'rgba(98, 52, 42, 0.48)';
+      ctx.beginPath();
+      ctx.ellipse(w * 0.485, h * 0.556, 6.2, 3.4, -0.25, 0, Math.PI * 2);
+      ctx.ellipse(w * 0.515, h * 0.556, 6.2, 3.4, 0.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Natural confident rose-crimson lips
+      const lx = w * 0.5, ly = h * 0.624;
+      ctx.fillStyle = '#9e3644';
+      ctx.beginPath();
+      ctx.moveTo(lx - 34, ly + 2);
+      ctx.quadraticCurveTo(lx - 13, ly - 11, lx, ly - 5);
+      ctx.quadraticCurveTo(lx + 13, ly - 11, lx + 34, ly + 2);
+      ctx.quadraticCurveTo(lx, ly + 5, lx - 34, ly + 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#b84958';
+      ctx.beginPath();
+      ctx.moveTo(lx - 31, ly + 2);
+      ctx.quadraticCurveTo(lx, ly + 22, lx + 31, ly + 2);
+      ctx.quadraticCurveTo(lx, ly + 5, lx - 31, ly + 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 215, 224, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(lx, ly + 9, 13, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(68, 18, 26, 0.72)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(lx - 33, ly + 2);
+      ctx.quadraticCurveTo(lx, ly + 5, lx + 33, ly + 2);
+      ctx.stroke();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createCarbonFiberTexture() {
+      const s = 128;
+      const c = document.createElement('canvas');
+      c.width = c.height = s;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#101218';
+      ctx.fillRect(0, 0, s, s);
+      for (let y = 0; y < s; y += 8) {
+        for (let x = 0; x < s; x += 8) {
+          const alt = ((x + y) / 8) % 2 === 0;
+          ctx.fillStyle = alt ? '#1b1f29' : '#0c0e14';
+          ctx.fillRect(x, y, 7, 4);
+          ctx.fillStyle = alt ? '#0e1016' : '#212634';
+          ctx.fillRect(x, y + 4, 7, 4);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(16, 16);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createBuildingFacadeTexture(tint = '#080b14') {
+      const w = 512, h = 512;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = tint;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+      ctx.lineWidth = 2;
+      for (let y = 0; y < h; y += 64) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+      for (let x = 0; x < w; x += 128) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let row = 0; row < 4; row++) {
+        for (let col = 0; col < 4; col++) {
+          const lit = ((row * 7 + col * 3) % 5) === 0;
+          ctx.fillStyle = lit ? 'rgba(0, 185, 220, 0.16)' : 'rgba(5, 8, 16, 0.85)';
+          ctx.fillRect(22 + col * 124, 20 + row * 120, 84, 76);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    // =========================================================================
+    // 4. WET RAIN-SLICKED ASPHALT & PLANAR PUDDLE REFLECTIONS
+    // =========================================================================
+    const groundSize = 36;
+    const reflector = new Reflector(new THREE.PlaneGeometry(groundSize, groundSize), {
+      clipBias: 0.003,
+      textureWidth: 1024,
+      textureHeight: 1024,
+      color: 0x8ea0b8
+    });
+    reflector.rotation.x = -Math.PI / 2;
+    reflector.position.y = -0.004;
+    scene.add(reflector);
+
+    const asphaltTex = createAsphaltTextures();
+    const asphaltMat = new THREE.MeshStandardMaterial({
+      map: asphaltTex.map,
+      alphaMap: asphaltTex.alphaMap,
+      roughnessMap: asphaltTex.roughnessMap,
+      transparent: true,
+      roughness: 0.34,
+      metalness: 0.16,
+      envMapIntensity: 1.0
+    });
+    const asphaltPlane = new THREE.Mesh(new THREE.PlaneGeometry(groundSize, groundSize), asphaltMat);
+    asphaltPlane.rotation.x = -Math.PI / 2;
+    asphaltPlane.position.y = 0.0;
+    asphaltPlane.receiveShadow = true;
+    scene.add(asphaltPlane);
+
+    // =========================================================================
+    // 5. CRIMSON CLEARCOAT SPORTS SUPERCAR (SMOOTH LOFTED BODY + STRAIGHT WHEELS)
+    // =========================================================================
+    function buildSmoothLoftedBody(stations, radialSegs = 40) {
+      // Builds a 100% smooth, continuous aerodynamic supercar hull from nose (+Z) to tail (-Z)
+      const positions = [];
+      const indices = [];
+      const uvs = [];
+      const ringCount = stations.length;
+
+      for (let s = 0; s < ringCount; s++) {
+        const st = stations[s];
+        const vCoord = s / (ringCount - 1);
+        for (let r = 0; r <= radialSegs; r++) {
+          const u = r / radialSegs;
+          const theta = u * Math.PI * 2; // 0 = top center, PI/2 = right, PI = bottom, 3PI/2 = left
+          const sinT = Math.sin(theta);
+          const cosT = Math.cos(theta);
+
+          // Superellipse-inspired cross-section for flat underbody, taut flanks, and domed hood/deck
+          let x = Math.sign(sinT) * Math.pow(Math.abs(sinT), 0.78) * st.halfW;
+          let y;
+          if (cosT >= 0) {
+            // Upper half: crown + subtle fender flare
+            const crown = Math.pow(cosT, 0.82);
+            const fenderBump = st.fender * Math.pow(Math.sin(theta * 2), 2) * (cosT > 0.1 ? 1 : 0);
+            y = st.midY + crown * (st.topY - st.midY) + fenderBump;
+          } else {
+            // Lower half: crisp tucked underbody
+            const bottom = Math.pow(-cosT, 0.55);
+            y = st.midY - bottom * (st.midY - st.botY);
+          }
+
+          positions.push(x, y, st.z);
+          uvs.push(u, vCoord);
+        }
+      }
+
+      const stride = radialSegs + 1;
+      for (let s = 0; s < ringCount - 1; s++) {
+        for (let r = 0; r < radialSegs; r++) {
+          const a = s * stride + r;
+          const b = (s + 1) * stride + r;
+          const c = (s + 1) * stride + (r + 1);
+          const d = s * stride + (r + 1);
+          indices.push(a, d, b);
+          indices.push(b, d, c);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    function createCrimsonSupercar() {
+      const car = new THREE.Group();
+      const carbonTex = createCarbonFiberTexture();
+
+      // Deep metallic crimson clearcoat (rich glossy reflections without blowing out)
+      const crimsonPaint = new THREE.MeshPhysicalMaterial({
+        color: 0x9c0a1c,
+        metalness: 0.72,
+        roughness: 0.16,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.04,
+        reflectivity: 1.0,
+        envMapIntensity: 1.65
+      });
+
+      const carbonMat = new THREE.MeshPhysicalMaterial({
+        map: carbonTex,
+        color: 0x1e222c,
+        metalness: 0.42,
+        roughness: 0.30,
+        clearcoat: 0.75,
+        clearcoatRoughness: 0.14,
+        envMapIntensity: 1.05
+      });
+
+      const darkTrimMat = new THREE.MeshStandardMaterial({
+        color: 0x090b10,
+        metalness: 0.35,
+        roughness: 0.50
+      });
+
+      const glassMat = new THREE.MeshPhysicalMaterial({
+        color: 0x060a14,
+        metalness: 0.12,
+        roughness: 0.09,
+        transparent: true,
+        opacity: 0.90,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+        envMapIntensity: 1.55
+      });
+
+      const rimMat = new THREE.MeshStandardMaterial({
+        color: 0xd0d8e4,
+        metalness: 0.92,
+        roughness: 0.18,
+        envMapIntensity: 1.4
+      });
+
+      const gunmetalMat = new THREE.MeshStandardMaterial({
+        color: 0x2c323e,
+        metalness: 0.85,
+        roughness: 0.28
+      });
+
+      const tireMat = new THREE.MeshStandardMaterial({
+        color: 0x101217,
+        metalness: 0.06,
+        roughness: 0.82
+      });
+
+      const caliperMat = new THREE.MeshStandardMaterial({
+        color: 0xe01628,
+        metalness: 0.45,
+        roughness: 0.25
+      });
+
+      const drlMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(0xdcf8ff).multiplyScalar(2.6)
+      });
+
+      const tailLightMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(0xff143c).multiplyScalar(2.8)
+      });
+
+      // --- A. Smooth Lofted Aerodynamic Main Fuselage (Zero faceting, zero clipping) ---
+      const bodyStations = [
+        { z:  2.32, halfW: 0.25, botY: 0.22, midY: 0.29, topY: 0.34, fender: 0.00 }, // nose tip
+        { z:  2.22, halfW: 0.72, botY: 0.19, midY: 0.33, topY: 0.44, fender: 0.01 }, // front bumper
+        { z:  1.95, halfW: 0.92, botY: 0.18, midY: 0.42, topY: 0.62, fender: 0.04 }, // headlights / hood start
+        { z:  1.45, halfW: 0.98, botY: 0.18, midY: 0.48, topY: 0.74, fender: 0.06 }, // front wheel arch crown
+        { z:  0.88, halfW: 0.94, botY: 0.18, midY: 0.50, topY: 0.80, fender: 0.02 }, // base of windshield
+        { z:  0.20, halfW: 0.92, botY: 0.18, midY: 0.52, topY: 0.83, fender: 0.01 }, // door waist
+        { z: -0.55, halfW: 0.98, botY: 0.18, midY: 0.55, topY: 0.88, fender: 0.04 }, // side intake / hip rise
+        { z: -1.25, halfW: 1.03, botY: 0.20, midY: 0.58, topY: 0.92, fender: 0.07 }, // muscular rear haunch
+        { z: -1.85, halfW: 0.97, botY: 0.24, midY: 0.58, topY: 0.88, fender: 0.03 }, // rear deck
+        { z: -2.24, halfW: 0.88, botY: 0.30, midY: 0.56, topY: 0.80, fender: 0.00 }, // rear fascia
+        { z: -2.30, halfW: 0.40, botY: 0.38, midY: 0.56, topY: 0.72, fender: 0.00 }  // tail cap
+      ];
+      const fuselageGeo = buildSmoothLoftedBody(bodyStations, 48);
+      const fuselage = new THREE.Mesh(fuselageGeo, crimsonPaint);
+      fuselage.castShadow = true;
+      fuselage.receiveShadow = true;
+      car.add(fuselage);
+
+      // --- B. Smooth Lofted Teardrop Glass Canopy ---
+      const cabinStations = [
+        { z:  0.96, halfW: 0.48, botY: 0.72, midY: 0.76, topY: 0.80, fender: 0 }, // windshield base
+        { z:  0.55, halfW: 0.64, botY: 0.76, midY: 0.88, topY: 1.03, fender: 0 }, // raked windshield mid
+        { z:  0.05, halfW: 0.68, botY: 0.78, midY: 0.96, topY: 1.18, fender: 0 }, // roof apex front
+        { z: -0.55, halfW: 0.66, botY: 0.80, midY: 0.96, topY: 1.16, fender: 0 }, // roof apex rear
+        { z: -1.15, halfW: 0.56, botY: 0.82, midY: 0.92, topY: 1.02, fender: 0 }, // fastback slope
+        { z: -1.68, halfW: 0.38, botY: 0.82, midY: 0.86, topY: 0.89, fender: 0 }  // engine deck taper
+      ];
+      const cabinGeo = buildSmoothLoftedBody(cabinStations, 40);
+      const cabinGlass = new THREE.Mesh(cabinGeo, glassMat);
+      cabinGlass.castShadow = true;
+      car.add(cabinGlass);
+
+      // Subtle glowing cyan digital dash strip inside cabin
+      const dashGlow = new THREE.Mesh(
+        new THREE.BoxGeometry(0.76, 0.028, 0.05),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(0x00e5ff).multiplyScalar(1.3) })
+      );
+      dashGlow.position.set(0, 0.85, 0.32);
+      car.add(dashGlow);
+
+      // Twin carbon hood aero vents
+      [-0.32, 0.32].forEach((vx) => {
+        const vent = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.025, 0.38), carbonMat);
+        vent.position.set(vx, 0.735, 1.32);
+        vent.rotation.x = 0.22;
+        vent.rotation.z = vx > 0 ? -0.08 : 0.08;
+        car.add(vent);
+      });
+
+      // --- C. Carbon-Fiber Aero Package (Splitter, Side Skirts, Mirrors, Diffuser, GT Wing) ---
+      const splitter = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.042, 0.58), carbonMat);
+      splitter.position.set(0, 0.16, 2.04);
+      splitter.castShadow = true;
+      car.add(splitter);
+
+      const frontGrille = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.18, 0.12), darkTrimMat);
+      frontGrille.position.set(0, 0.27, 2.22);
+      car.add(frontGrille);
+
+      [-0.95, 0.95].forEach((sx) => {
+        const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.07, 2.24), carbonMat);
+        skirt.position.set(sx, 0.165, 0.04);
+        skirt.castShadow = true;
+        car.add(skirt);
+
+        // Side air-intake blade
+        const intake = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.30, 0.62), darkTrimMat);
+        intake.position.set(sx * 0.98, 0.54, -0.58);
+        intake.rotation.y = sx > 0 ? 0.12 : -0.12;
+        car.add(intake);
+
+        // Aerodynamic wing mirrors
+        const stalk = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.032, 0.05), carbonMat);
+        stalk.position.set(sx * 0.86, 0.85, 0.44);
+        car.add(stalk);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.078, 16, 12), crimsonPaint);
+        cap.scale.set(1.25, 0.62, 0.95);
+        cap.position.set(sx * 0.98, 0.88, 0.42);
+        car.add(cap);
+      });
+
+      // Rear diffuser + vertical fins + quad titanium exhausts
+      const diffuser = new THREE.Mesh(new THREE.BoxGeometry(1.80, 0.22, 0.30), carbonMat);
+      diffuser.position.set(0, 0.25, -2.14);
+      car.add(diffuser);
+      for (let i = -2; i <= 2; i++) {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.18, 0.34), carbonMat);
+        fin.position.set(i * 0.30, 0.23, -2.18);
+        car.add(fin);
+      }
+      [-0.54, -0.40, 0.40, 0.54].forEach((ex) => {
+        const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.16, 16), rimMat);
+        pipe.rotation.x = Math.PI / 2;
+        pipe.position.set(ex, 0.32, -2.26);
+        car.add(pipe);
+      });
+
+      // Carbon GT Rear Wing
+      const wingBlade = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.042, 0.28), carbonMat);
+      wingBlade.position.set(0, 1.12, -2.08);
+      wingBlade.rotation.x = 0.09;
+      wingBlade.castShadow = true;
+      car.add(wingBlade);
+      [-0.94, 0.94].forEach((wx) => {
+        const endplate = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.20, 0.36), crimsonPaint);
+        endplate.position.set(wx, 1.10, -2.08);
+        car.add(endplate);
+      });
+      [-0.46, 0.46].forEach((px) => {
+        const strut = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.28, 0.15), carbonMat);
+        strut.position.set(px, 0.95, -2.02);
+        strut.rotation.x = -0.24;
+        car.add(strut);
+      });
+
+      // --- D. Razor LED Headlights & Full-Width Taillight ---
+      [-0.68, 0.68].forEach((hx) => {
+        const housing = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.09, 0.22), darkTrimMat);
+        housing.position.set(hx, 0.52, 2.04);
+        housing.rotation.y = hx > 0 ? -0.32 : 0.32;
+        housing.rotation.x = 0.22;
+        car.add(housing);
+
+        const drl = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.026, 0.05), drlMat);
+        drl.position.set(hx, 0.53, 2.13);
+        drl.rotation.y = hx > 0 ? -0.32 : 0.32;
+        drl.rotation.z = hx > 0 ? 0.12 : -0.12;
+        car.add(drl);
+      });
+
+      const tailBar = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.05, 0.05), tailLightMat);
+      tailBar.position.set(0, 0.72, -2.24);
+      car.add(tailBar);
+
+      // Subtle underglow strips
+      const underGlowL = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.14, 2.3),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(0x00f0ff).multiplyScalar(1.8), side: THREE.DoubleSide })
+      );
+      underGlowL.rotation.x = Math.PI / 2;
+      underGlowL.position.set(-0.78, 0.14, 0.05);
+      car.add(underGlowL);
+
+      const underGlowR = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.14, 2.3),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff1e9c).multiplyScalar(1.8), side: THREE.DoubleSide })
+      );
+      underGlowR.rotation.x = Math.PI / 2;
+      underGlowR.position.set(0.78, 0.14, 0.05);
+      car.add(underGlowR);
+
+      // --- E. Four Detailed Straight Supercar Wheels (Hollow Tires + Visible 10-Spoke Rims + Calipers) ---
+      function createWheel(isRear, isLeft) {
+        const wheel = new THREE.Group();
+        const outerR = isRear ? 0.355 : 0.340;
+        const rimR   = outerR * 0.68;
+        const width  = isRear ? 0.30 : 0.25;
+        const halfW  = width / 2;
+        const sideSign = isLeft ? -1 : 1;
+
+        // Hollow sculpted tire profile via LatheGeometry (leaves rim center completely open!)
+        const tireProfile = [
+          new THREE.Vector2(rimR, -halfW * 0.88),
+          new THREE.Vector2(outerR * 0.94, -halfW),
+          new THREE.Vector2(outerR, -halfW * 0.78),
+          new THREE.Vector2(outerR,  halfW * 0.78),
+          new THREE.Vector2(outerR * 0.94,  halfW),
+          new THREE.Vector2(rimR,  halfW * 0.88)
+        ];
+        const tireGeo = new THREE.LatheGeometry(tireProfile, 36);
+        tireGeo.rotateZ(Math.PI / 2);
+        const tire = new THREE.Mesh(tireGeo, tireMat);
+        tire.castShadow = true;
+        tire.receiveShadow = true;
+        wheel.add(tire);
+
+        // Open-ended inner dark wheel barrel
+        const barrel = new THREE.Mesh(
+          new THREE.CylinderGeometry(rimR, rimR, width * 0.86, 32, 1, true),
+          darkTrimMat
+        );
+        barrel.rotation.z = Math.PI / 2;
+        wheel.add(barrel);
+
+        // Backplate inside barrel so light doesn't leak through
+        const backPlate = new THREE.Mesh(new THREE.CircleGeometry(rimR * 0.96, 24), darkTrimMat);
+        backPlate.rotation.y = isLeft ? -Math.PI / 2 : Math.PI / 2;
+        backPlate.position.x = -sideSign * (width * 0.25);
+        wheel.add(backPlate);
+
+        // Outer machined alloy rim lip
+        const rimLip = new THREE.Mesh(new THREE.TorusGeometry(rimR, 0.016, 12, 36), rimMat);
+        rimLip.rotation.y = Math.PI / 2;
+        rimLip.position.x = sideSign * (halfW * 0.86);
+        wheel.add(rimLip);
+
+        // 5 twin-spoke (10-spoke) radial forged alloy spokes — clearly visible on the outside!
+        for (let i = 0; i < 5; i++) {
+          const baseA = (i / 5) * Math.PI * 2;
+          [-0.16, 0.16].forEach((offset) => {
+            const a = baseA + offset;
+            const spokePivot = new THREE.Group();
+            spokePivot.rotation.x = a;
+            const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.018, rimR * 0.92, 0.018), rimMat);
+            spoke.position.set(sideSign * (halfW * 0.74), rimR * 0.46, 0);
+            spoke.rotation.z = sideSign * -0.08;
+            spokePivot.add(spoke);
+            wheel.add(spokePivot);
+          });
+        }
+
+        // Center hub + lug ring
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.064, 0.045, 20), gunmetalMat);
+        hub.rotation.z = Math.PI / 2;
+        hub.position.x = sideSign * (halfW * 0.68);
+        wheel.add(hub);
+
+        const centerCap = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.05, 16), caliperMat);
+        centerCap.rotation.z = Math.PI / 2;
+        centerCap.position.x = sideSign * (halfW * 0.72);
+        wheel.add(centerCap);
+
+        // Metallic ventilated brake rotor & crimson caliper behind spokes
+        const rotor = new THREE.Mesh(
+          new THREE.CylinderGeometry(rimR * 0.76, rimR * 0.76, 0.022, 28),
+          new THREE.MeshStandardMaterial({ color: 0x7c8492, metalness: 0.88, roughness: 0.32 })
+        );
+        rotor.rotation.z = Math.PI / 2;
+        rotor.position.x = sideSign * (halfW * 0.34);
+        wheel.add(rotor);
+
+        const caliper = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.13, 0.075), caliperMat);
+        caliper.position.set(sideSign * (halfW * 0.44), 0.03, isRear ? 0.11 : -0.11);
+        wheel.add(caliper);
+
+        // Strictly straight wheel alignment (zero turn)
+        wheel.rotation.set(0, 0, 0);
+        return { wheel, outerR };
+      }
+
+      const wheelSpecs = [
+        { x: -0.94, z:  1.42, rear: false, left: true },
+        { x:  0.94, z:  1.42, rear: false, left: false },
+        { x: -0.98, z: -1.24, rear: true,  left: true },
+        { x:  0.98, z: -1.24, rear: true,  left: false }
+      ];
+      wheelSpecs.forEach((ws) => {
+        const { wheel, outerR } = createWheel(ws.rear, ws.left);
+        wheel.position.set(ws.x, outerR, ws.z);
+        car.add(wheel);
+
+        // Dark recessed wheel well behind tire
+        const well = new THREE.Mesh(
+          new THREE.CylinderGeometry(outerR + 0.04, outerR + 0.04, 0.28, 24),
+          darkTrimMat
+        );
+        well.rotation.z = Math.PI / 2;
+        well.position.set(ws.x * 0.80, outerR + 0.02, ws.z);
+        car.add(well);
+      });
+
+      // Soft contact shadow under car
+      const shadowCanvas = document.createElement('canvas');
+      shadowCanvas.width = 256; shadowCanvas.height = 512;
+      const sctx = shadowCanvas.getContext('2d');
+      const sgrad = sctx.createRadialGradient(128, 256, 36, 128, 256, 224);
+      sgrad.addColorStop(0, 'rgba(0,0,0,0.94)');
+      sgrad.addColorStop(0.66, 'rgba(0,0,0,0.68)');
+      sgrad.addColorStop(1, 'rgba(0,0,0,0)');
+      sctx.fillStyle = sgrad;
+      sctx.fillRect(0, 0, 256, 512);
+      const contactShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.55, 5.15),
+        new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
+      );
+      contactShadow.rotation.x = -Math.PI / 2;
+      contactShadow.position.y = 0.003;
+      car.add(contactShadow);
+
+      return car;
+    }
+
+    const supercar = createCrimsonSupercar();
+    supercar.position.set(0.62, 0, 0.02);
+    scene.add(supercar);
+
+    // =========================================================================
+    // 6. REALISTIC FEMALE STREET-RACER STANDING BESIDE THE CAR
+    //    Natural poised stance facing camera, matte leather wardrobe, well-lit face
+    // =========================================================================
+    function createFemaleStreetRacer() {
+      const racer = new THREE.Group();
+
+      // Matte-natural materials (low envMapIntensity so clothing & skin never look metallic/chrome!)
+      const skinMat = new THREE.MeshPhysicalMaterial({
+        color: 0xd9a186,
+        roughness: 0.56,
+        metalness: 0.0,
+        sheen: 0.18,
+        sheenColor: new THREE.Color(0xffccb8),
+        sheenRoughness: 0.75,
+        envMapIntensity: 0.20
+      });
+
+      const faceTex = createFaceTexture();
+      const faceMat = new THREE.MeshPhysicalMaterial({
+        map: faceTex,
+        roughness: 0.52,
+        metalness: 0.0,
+        sheen: 0.15,
+        sheenColor: new THREE.Color(0xffd2be),
+        sheenRoughness: 0.72,
+        envMapIntensity: 0.18
+      });
+
+      const hairMat = new THREE.MeshStandardMaterial({
+        color: 0x120e14,
+        roughness: 0.48,
+        metalness: 0.06,
+        envMapIntensity: 0.35
+      });
+
+      const leatherJacketMat = new THREE.MeshStandardMaterial({
+        color: 0x161820,
+        roughness: 0.54,
+        metalness: 0.08,
+        envMapIntensity: 0.42
+      });
+
+      const crimsonAccentMat = new THREE.MeshStandardMaterial({
+        color: 0x9e1022,
+        roughness: 0.46,
+        metalness: 0.12,
+        envMapIntensity: 0.45
+      });
+
+      const innerTopMat = new THREE.MeshStandardMaterial({
+        color: 0x20232c,
+        roughness: 0.82,
+        metalness: 0.02,
+        envMapIntensity: 0.15
+      });
+
+      const pantsMat = new THREE.MeshStandardMaterial({
+        color: 0x141720,
+        roughness: 0.72,
+        metalness: 0.04,
+        envMapIntensity: 0.25
+      });
+
+      const bootMat = new THREE.MeshStandardMaterial({
+        color: 0x0e1015,
+        roughness: 0.42,
+        metalness: 0.10,
+        envMapIntensity: 0.45
+      });
+
+      const silverMat = new THREE.MeshStandardMaterial({
+        color: 0xb8c2d0,
+        metalness: 0.82,
+        roughness: 0.28,
+        envMapIntensity: 0.8
+      });
+
+      // Smooth tapered limb helper (using Capsule-like smooth blends)
+      function makeLimb(p1, p2, r1, r2, mat) {
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        const geo = new THREE.CylinderGeometry(r2, r1, len, 22, 1);
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+        mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        return mesh;
+      }
+
+      function makeJoint(pos, r, mat) {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), mat);
+        m.position.copy(pos);
+        m.castShadow = true;
+        return m;
+      }
+
+      // Contrapposto stance (weight on right leg, left leg relaxed & slightly forward)
+      const rAnkle = new THREE.Vector3(-0.095, 0.09, -0.02);
+      const rKnee  = new THREE.Vector3(-0.105, 0.47, 0.01);
+      const rHip   = new THREE.Vector3(-0.085, 0.88, 0.00);
+
+      const lAnkle = new THREE.Vector3(0.130, 0.09, 0.10);
+      const lKnee  = new THREE.Vector3(0.122, 0.46, 0.13);
+      const lHip   = new THREE.Vector3(0.088, 0.86, 0.01);
+
+      // Sleek moto boots grounded cleanly at y = 0
+      const addBoot = (anklePos, yaw) => {
+        const boot = new THREE.Group();
+        boot.position.set(anklePos.x, 0, anklePos.z);
+        boot.rotation.y = yaw;
+
+        // Sculpted sole + vamp unified look
+        const sole = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.052, 0.032, 16), bootMat);
+        sole.scale.set(0.95, 1.0, 2.15);
+        sole.position.set(0, 0.016, 0.045);
+        sole.castShadow = true;
+        boot.add(sole);
+
+        const toe = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 12), bootMat);
+        toe.scale.set(0.92, 0.72, 1.65);
+        toe.position.set(0, 0.048, 0.072);
+        boot.add(toe);
+
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.043, 0.20, 18), bootMat);
+        shaft.position.set(0, 0.125, 0.0);
+        shaft.castShadow = true;
+        boot.add(shaft);
+
+        const strap = new THREE.Mesh(new THREE.CylinderGeometry(0.049, 0.049, 0.020, 18), crimsonAccentMat);
+        strap.position.set(0, 0.17, 0.0);
+        boot.add(strap);
+
+        racer.add(boot);
+      };
+      addBoot(rAnkle, -0.06);
+      addBoot(lAnkle, 0.24);
+
+      // Legs (smooth fitted moto pants, seamlessly meeting pelvis)
+      racer.add(makeLimb(rAnkle, rKnee, 0.043, 0.056, pantsMat));
+      racer.add(makeJoint(rKnee, 0.056, pantsMat));
+      racer.add(makeLimb(rKnee, rHip, 0.056, 0.084, pantsMat));
+      racer.add(makeJoint(rHip, 0.084, pantsMat));
+
+      racer.add(makeLimb(lAnkle, lKnee, 0.043, 0.056, pantsMat));
+      racer.add(makeJoint(lKnee, 0.056, pantsMat));
+      racer.add(makeLimb(lKnee, lHip, 0.056, 0.084, pantsMat));
+      racer.add(makeJoint(lHip, 0.084, pantsMat));
+
+      // Smooth rounded pelvis/hips (organic tapered LatheGeometry, no flat ledge!)
+      const pelvisPts = [
+        new THREE.Vector2(0.04, 0.80),
+        new THREE.Vector2(0.145, 0.86),
+        new THREE.Vector2(0.150, 0.92),
+        new THREE.Vector2(0.120, 1.00),
+        new THREE.Vector2(0.106, 1.04)
+      ];
+      const pelvisGeo = new THREE.LatheGeometry(pelvisPts, 32);
+      pelvisGeo.scale(1.06, 1.0, 0.74);
+      const pelvis = new THREE.Mesh(pelvisGeo, pantsMat);
+      pelvis.castShadow = true;
+      racer.add(pelvis);
+
+      // Belt + silver buckle
+      const belt = new THREE.Mesh(new THREE.TorusGeometry(0.120, 0.013, 10, 28), bootMat);
+      belt.rotation.x = Math.PI / 2;
+      belt.scale.set(1.04, 0.76, 1);
+      belt.position.set(0, 1.01, 0.0);
+      racer.add(belt);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.028, 0.014), silverMat);
+      buckle.position.set(0, 1.01, 0.095);
+      racer.add(buckle);
+
+      // Sculpted upper torso + inner racing top
+      const torsoPts = [
+        new THREE.Vector2(0.105, 1.02),
+        new THREE.Vector2(0.114, 1.12),
+        new THREE.Vector2(0.142, 1.24),
+        new THREE.Vector2(0.148, 1.33),
+        new THREE.Vector2(0.072, 1.39),
+        new THREE.Vector2(0.045, 1.41)
+      ];
+      const torsoGeo = new THREE.LatheGeometry(torsoPts, 32);
+      torsoGeo.scale(1.05, 1.0, 0.72);
+      const torso = new THREE.Mesh(torsoGeo, innerTopMat);
+      torso.castShadow = true;
+      racer.add(torso);
+
+      // Fitted matte-leather cropped moto racing jacket
+      const jacketPts = [
+        new THREE.Vector2(0.116, 1.05),
+        new THREE.Vector2(0.126, 1.15),
+        new THREE.Vector2(0.156, 1.26),
+        new THREE.Vector2(0.162, 1.35),
+        new THREE.Vector2(0.088, 1.40)
+      ];
+      const jacketGeo = new THREE.LatheGeometry(jacketPts, 32, Math.PI * 0.17, Math.PI * 1.66);
+      jacketGeo.scale(1.06, 1.0, 0.76);
+      const jacket = new THREE.Mesh(jacketGeo, leatherJacketMat);
+      jacket.rotation.y = Math.PI;
+      jacket.castShadow = true;
+      jacket.receiveShadow = true;
+      racer.add(jacket);
+
+      // Standing moto collar
+      const collar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.064, 0.078, 0.058, 24, 1, true, Math.PI * 0.25, Math.PI * 1.5),
+        leatherJacketMat
+      );
+      collar.rotation.y = Math.PI;
+      collar.position.set(0, 1.40, -0.004);
+      racer.add(collar);
+
+      // Subtle crimson racing piping & silver zippers on jacket front
+      [-1, 1].forEach((s) => {
+        const lapel = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.26, 0.018), leatherJacketMat);
+        lapel.position.set(s * 0.074, 1.22, 0.098);
+        lapel.rotation.z = s * -0.14;
+        lapel.rotation.y = s * -0.25;
+        racer.add(lapel);
+
+        const zipper = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.25, 0.010), silverMat);
+        zipper.position.set(s * 0.054, 1.21, 0.106);
+        zipper.rotation.z = s * -0.12;
+        racer.add(zipper);
+
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.22, 0.014), crimsonAccentMat);
+        stripe.position.set(s * 0.108, 1.22, 0.078);
+        stripe.rotation.y = s * -0.40;
+        racer.add(stripe);
+      });
+
+      // Natural poised arms: right hand on hip, left arm softly bent & relaxed
+      const rShoulder = new THREE.Vector3(-0.168, 1.34, -0.005);
+      const rElbow    = new THREE.Vector3(-0.275, 1.13, -0.015);
+      const rWrist    = new THREE.Vector3(-0.158, 0.99, 0.042);
+
+      const lShoulder = new THREE.Vector3(0.168, 1.33, -0.005);
+      const lElbow    = new THREE.Vector3(0.225, 1.09, -0.015);
+      const lWrist    = new THREE.Vector3(0.195, 0.87, 0.058);
+
+      // Smooth shoulder caps (tucked naturally into jacket torso)
+      racer.add(makeJoint(rShoulder, 0.048, leatherJacketMat));
+      racer.add(makeLimb(rShoulder, rElbow, 0.043, 0.036, leatherJacketMat));
+      racer.add(makeJoint(rElbow, 0.036, leatherJacketMat));
+      racer.add(makeLimb(rElbow, rWrist, 0.035, 0.028, leatherJacketMat));
+      const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.029, 14, 12), bootMat);
+      rHand.scale.set(0.85, 1.12, 0.65);
+      rHand.position.copy(rWrist);
+      racer.add(rHand);
+
+      racer.add(makeJoint(lShoulder, 0.048, leatherJacketMat));
+      racer.add(makeLimb(lShoulder, lElbow, 0.043, 0.036, leatherJacketMat));
+      racer.add(makeJoint(lElbow, 0.036, leatherJacketMat));
+      racer.add(makeLimb(lElbow, lWrist, 0.035, 0.028, leatherJacketMat));
+      // Fingerless leather glove + natural skin fingers
+      const lGlove = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.029, 0.052, 14), bootMat);
+      lGlove.position.set(lWrist.x, lWrist.y - 0.012, lWrist.z + 0.004);
+      racer.add(lGlove);
+      const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.026, 14, 12), skinMat);
+      lHand.scale.set(0.75, 1.25, 0.55);
+      lHand.position.set(lWrist.x - 0.004, lWrist.y - 0.040, lWrist.z + 0.008);
+      racer.add(lHand);
+
+      // Crimson arm stripes
+      const addArmStripe = (pA, pB) => {
+        const mid = new THREE.Vector3().addVectors(pA, pB).multiplyScalar(0.5);
+        const dir = new THREE.Vector3().subVectors(pB, pA).normalize();
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.042, 0.024, 16), crimsonAccentMat);
+        band.position.copy(mid);
+        band.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+        racer.add(band);
+      };
+      addArmStripe(rShoulder, rElbow);
+      addArmStripe(lShoulder, lElbow);
+
+      // Neck & Sculpted Head
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.041, 0.048, 0.11, 20), skinMat);
+      neck.position.set(0, 1.43, 0.0);
+      neck.castShadow = true;
+      racer.add(neck);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.set(0, 1.545, 0.012);
+      headGroup.rotation.set(0.02, -0.05, -0.025);
+      racer.add(headGroup);
+
+      const headGeo = new THREE.SphereGeometry(0.096, 44, 34);
+      const posAttr = headGeo.attributes.position;
+      const v = new THREE.Vector3();
+      for (let i = 0; i < posAttr.count; i++) {
+        v.fromBufferAttribute(posAttr, i);
+        v.x *= 0.85;
+        v.y *= 1.14;
+        v.z *= 0.96;
+        if (v.y < 0) {
+          const t = Math.min(1, -v.y / 0.11);
+          v.x *= 1.0 - t * 0.29;
+          if (v.z > 0) v.z *= 1.0 + t * 0.05;
+        }
+        // Subtle nose ridge
+        if (v.z > 0.072 && Math.abs(v.x) < 0.017 && v.y > -0.022 && v.y < 0.022) {
+          const nf = (1 - Math.abs(v.x) / 0.017) * (1 - Math.abs(v.y + 0.002) / 0.024);
+          v.z += 0.012 * Math.max(0, nf);
+        }
+        posAttr.setXYZ(i, v.x, v.y, v.z);
+      }
+      headGeo.computeVertexNormals();
+
+      const headMesh = new THREE.Mesh(headGeo, faceMat);
+      headMesh.rotation.y = -Math.PI / 2;
+      headMesh.castShadow = true;
+      headMesh.receiveShadow = true;
+      headGroup.add(headMesh);
+
+      // Sleek sculpted shoulder-length hair tilted cleanly behind hairline so eyes & brows are 100% visible
+      const scalpGeo = new THREE.SphereGeometry(0.100, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.43);
+      scalpGeo.scale(0.89, 1.12, 1.01);
+      const scalp = new THREE.Mesh(scalpGeo, hairMat);
+      scalp.position.set(0, 0.018, -0.012);
+      scalp.rotation.x = -0.46;
+      scalp.castShadow = true;
+      headGroup.add(scalp);
+
+      // Smooth flowing hair curtains (back + sides framing her face naturally)
+      const backHairGeo = new THREE.CylinderGeometry(0.088, 0.112, 0.27, 24, 6, false, Math.PI * 0.45, Math.PI * 1.10);
+      const backHair = new THREE.Mesh(backHairGeo, hairMat);
+      backHair.position.set(0, -0.095, -0.024);
+      backHair.rotation.x = 0.14;
+      backHair.castShadow = true;
+      headGroup.add(backHair);
+
+      // Curved side-swept hair locks framing cheeks cleanly without obstructing her eyes or face
+      function addHairLock(pts, radius) {
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 18, radius, 10, false), hairMat);
+        tube.castShadow = true;
+        headGroup.add(tube);
+      }
+      // Left & right cheek-framing locks
+      addHairLock([
+        new THREE.Vector3(-0.02, 0.105, 0.02),
+        new THREE.Vector3(-0.082, 0.068, 0.036),
+        new THREE.Vector3(-0.095, -0.025, 0.020),
+        new THREE.Vector3(-0.092, -0.145, -0.010)
+      ], 0.024);
+      addHairLock([
+        new THREE.Vector3(0.02, 0.105, 0.02),
+        new THREE.Vector3(0.082, 0.068, 0.036),
+        new THREE.Vector3(0.095, -0.025, 0.020),
+        new THREE.Vector3(0.092, -0.145, -0.010)
+      ], 0.024);
+      // Secondary outer volume locks
+      addHairLock([
+        new THREE.Vector3(-0.05, 0.095, -0.01),
+        new THREE.Vector3(-0.102, 0.02, -0.01),
+        new THREE.Vector3(-0.108, -0.13, -0.035)
+      ], 0.028);
+      addHairLock([
+        new THREE.Vector3(0.05, 0.095, -0.01),
+        new THREE.Vector3(0.102, 0.02, -0.01),
+        new THREE.Vector3(0.108, -0.13, -0.035)
+      ], 0.028);
+
+      // Contact shadow under boots
+      const fShadow = new THREE.Mesh(
+        new THREE.CircleGeometry(0.32, 24),
+        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.52, depthWrite: false })
+      );
+      fShadow.rotation.x = -Math.PI / 2;
+      fShadow.position.set(0.01, 0.003, 0.04);
+      racer.add(fShadow);
+
+      return racer;
+    }
+
+    const streetRacer = createFemaleStreetRacer();
+    streetRacer.position.set(-1.12, 0, 1.15);
+    streetRacer.rotation.y = -0.46; // faces directly toward hero camera
+    scene.add(streetRacer);
+
+    // =========================================================================
+    // 7. CYBERPUNK MIDNIGHT STREET SHOWROOM & GLOWING CYAN/MAGENTA NEON SIGNS
+    // =========================================================================
+    const envGroup = new THREE.Group();
+    scene.add(envGroup);
+
+    const facadeTex = createBuildingFacadeTexture('#080b14');
+    const buildingMat = new THREE.MeshStandardMaterial({
+      map: facadeTex,
+      roughness: 0.72,
+      metalness: 0.18
+    });
+
+    const wetConcreteMat = new THREE.MeshStandardMaterial({
+      color: 0x0f131f,
+      roughness: 0.48,
+      metalness: 0.22
+    });
+
+    const shutterMat = new THREE.MeshStandardMaterial({
+      color: 0x141926,
+      roughness: 0.45,
+      metalness: 0.58
+    });
+
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(26, 11, 1.2), buildingMat);
+    backWall.position.set(0, 5.5, -7.8);
+    backWall.receiveShadow = true;
+    envGroup.add(backWall);
+
+    const leftBuilding = new THREE.Mesh(new THREE.BoxGeometry(2.4, 12, 22), buildingMat);
+    leftBuilding.position.set(-8.6, 6, -1.5);
+    envGroup.add(leftBuilding);
+
+    const rightBuilding = new THREE.Mesh(new THREE.BoxGeometry(2.4, 12, 22), buildingMat);
+    rightBuilding.position.set(8.6, 6, -1.5);
+    envGroup.add(rightBuilding);
+
+    [-7.1, 7.1].forEach((cx) => {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.16, 24), wetConcreteMat);
+      curb.position.set(cx, 0.08, -1.0);
+      curb.receiveShadow = true;
+      envGroup.add(curb);
+    });
+
+    [-4.8, 0.2, 5.2].forEach((bx) => {
+      const bay = new THREE.Mesh(new THREE.BoxGeometry(3.8, 3.4, 0.3), shutterMat);
+      bay.position.set(bx, 1.7, -7.12);
+      envGroup.add(bay);
+    });
+    [-7.0, -2.3, 2.7, 7.0].forEach((px) => {
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.55, 6.2, 0.65), wetConcreteMat);
+      pillar.position.set(px, 3.1, -6.95);
+      envGroup.add(pillar);
+    });
+
+    function addNeonSign({ lines, mainColor, accentColor, w, h, pos, rotY = 0, vertical = false, intensity = 1.45 }) {
+      const group = new THREE.Group();
+      const tex = createNeonSignTexture(
+        lines,
+        mainColor,
+        accentColor,
+        vertical ? 320 : 1024,
+        vertical ? 1024 : 384,
+        vertical
+      );
+      const faceMat = new THREE.MeshBasicMaterial({
+        map: tex,
+        color: new THREE.Color(0xffffff).multiplyScalar(intensity)
+      });
+      const signFace = new THREE.Mesh(new THREE.PlaneGeometry(w, h), faceMat);
+      signFace.position.z = 0.09;
+      group.add(signFace);
+
+      const housing = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 0.12, h + 0.12, 0.16),
+        new THREE.MeshStandardMaterial({ color: 0x0b0e18, roughness: 0.5, metalness: 0.7 })
+      );
+      group.add(housing);
+
+      group.position.copy(pos);
+      group.rotation.y = rotY;
+      envGroup.add(group);
+      return group;
+    }
+
+    // Crisp, legible glowing cyberpunk neon signs positioned cleanly in the backdrop
+    addNeonSign({
+      lines: ['MIDNIGHT APEX', '深夜ストリート // 2099'],
+      mainColor: '#ff1e9c',
+      accentColor: '#00f0ff',
+      w: 5.4, h: 1.8,
+      pos: new THREE.Vector3(0.4, 4.15, -6.78),
+      intensity: 1.42
+    });
+
+    addNeonSign({
+      lines: ['CYBER DRIFT', 'ネオン・ガレージ'],
+      mainColor: '#00f0ff',
+      accentColor: '#ff1e9c',
+      w: 3.3, h: 1.15,
+      pos: new THREE.Vector3(-4.6, 3.35, -6.78),
+      intensity: 1.38
+    });
+
+    addNeonSign({
+      lines: ['TURBO LABS', 'ターボ研究所'],
+      mainColor: '#ff28a8',
+      accentColor: '#00f0ff',
+      w: 3.3, h: 1.15,
+      pos: new THREE.Vector3(5.3, 3.35, -6.78),
+      intensity: 1.38
+    });
+
+    addNeonSign({
+      lines: ['深夜高速'],
+      mainColor: '#00f0ff',
+      accentColor: '#ff1e9c',
+      w: 0.90, h: 4.1,
+      pos: new THREE.Vector3(-6.9, 3.4, -2.8),
+      rotY: Math.PI / 2 - 0.18,
+      vertical: true,
+      intensity: 1.48
+    });
+
+    addNeonSign({
+      lines: ['電脳車庫'],
+      mainColor: '#ff1e9c',
+      accentColor: '#00f0ff',
+      w: 0.90, h: 4.1,
+      pos: new THREE.Vector3(6.8, 3.4, -1.6),
+      rotY: -Math.PI / 2 + 0.18,
+      vertical: true,
+      intensity: 1.48
+    });
+
+    function addNeonTube(p1, p2, colorHex, radius = 0.032, mult = 2.4) {
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      const mat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(colorHex).multiplyScalar(mult)
+      });
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, len, 12), mat);
+      tube.position.copy(p1).add(p2).multiplyScalar(0.5);
+      tube.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+      envGroup.add(tube);
+      return tube;
+    }
+
+    // Overhead showroom neon gantry bars (reflect directly across the crimson hood & puddles)
+    addNeonTube(new THREE.Vector3(-3.8, 4.3, 2.2), new THREE.Vector3(2.8, 4.3, 1.4), 0x00f0ff, 0.034, 2.6);
+    addNeonTube(new THREE.Vector3(-2.6, 4.5, -0.8), new THREE.Vector3(4.0, 4.5, -1.6), 0xff1e9c, 0.034, 2.6);
+    addNeonTube(new THREE.Vector3(-4.2, 4.2, -3.8), new THREE.Vector3(3.8, 4.2, -3.8), 0x00f0ff, 0.030, 2.2);
+
+    // Vertical neon accent tubes on back pillars
+    addNeonTube(new THREE.Vector3(-2.3, 0.4, -6.58), new THREE.Vector3(-2.3, 3.6, -6.58), 0x00f0ff, 0.030, 2.4);
+    addNeonTube(new THREE.Vector3(2.7, 0.4, -6.58), new THREE.Vector3(2.7, 3.6, -6.58), 0xff1e9c, 0.030, 2.4);
+    addNeonTube(new THREE.Vector3(-6.9, 0.4, -6.58), new THREE.Vector3(-6.9, 3.6, -6.58), 0xff1e9c, 0.030, 2.2);
+    addNeonTube(new THREE.Vector3(6.9, 0.4, -6.58), new THREE.Vector3(6.9, 3.6, -6.58), 0x00f0ff, 0.030, 2.2);
+
+    // Subtle drifting midnight rain streaks
+    const rainCount = 380;
+    const rainGeo = new THREE.BufferGeometry();
+    const rainPositions = new Float32Array(rainCount * 6);
+    for (let i = 0; i < rainCount; i++) {
+      const rx = (Math.random() - 0.5) * 16;
+      const ry = Math.random() * 7.5;
+      const rz = (Math.random() - 0.5) * 14 - 1;
+      const idx = i * 6;
+      rainPositions[idx] = rx;
+      rainPositions[idx + 1] = ry;
+      rainPositions[idx + 2] = rz;
+      rainPositions[idx + 3] = rx - 0.02;
+      rainPositions[idx + 4] = ry - 0.22;
+      rainPositions[idx + 5] = rz;
+    }
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+    const rainLines = new THREE.LineSegments(
+      rainGeo,
+      new THREE.LineBasicMaterial({ color: 0x9ce8ff, transparent: true, opacity: 0.14 })
+    );
+    scene.add(rainLines);
+
+    // =========================================================================
+    // 8. BALANCED CINEMATIC LIGHTING (CRISP FACE PORTRAIT + NEON ACCENTS)
+    // =========================================================================
+    const hemiLight = new THREE.HemisphereLight(0x284068, 0x100818, 0.65);
+    scene.add(hemiLight);
+
+    // Main overhead showroom key light
+    const keySpot = new THREE.SpotLight(0xe2f4ff, 26, 22, Math.PI * 0.34, 0.6, 1.5);
+    keySpot.position.set(-2.6, 6.2, 4.8);
+    keySpot.target.position.set(0.3, 0.6, 0.3);
+    keySpot.castShadow = true;
+    keySpot.shadow.mapSize.set(2048, 2048);
+    keySpot.shadow.bias = -0.0004;
+    keySpot.shadow.radius = 3;
+    scene.add(keySpot);
+    scene.add(keySpot.target);
+
+    // Balanced warm-neutral portrait key light specifically tuned for her face (no overexposure!)
+    const faceKeyLight = new THREE.SpotLight(0xfff0e0, 5.2, 6.0, Math.PI * 0.22, 0.85, 1.4);
+    faceKeyLight.position.set(-2.35, 2.02, 2.85);
+    faceKeyLight.target.position.set(-1.12, 1.54, 1.15);
+    scene.add(faceKeyLight);
+    scene.add(faceKeyLight.target);
+
+    const faceFill = new THREE.PointLight(0xffe6d8, 0.55, 3.0, 1.8);
+    faceFill.position.set(-1.62, 1.56, 1.98);
+    scene.add(faceFill);
+
+    // Cyan & Magenta neon pool lights
+    const cyanLight = new THREE.PointLight(0x00f0ff, 16, 15, 1.6);
+    cyanLight.position.set(-3.6, 2.5, 2.4);
+    scene.add(cyanLight);
+
+    const magentaLight = new THREE.PointLight(0xff1e9c, 18, 16, 1.6);
+    magentaLight.position.set(3.8, 2.7, -1.2);
+    scene.add(magentaLight);
+
+    // Dedicated hood specular neon kisses (elevated for smooth reflections without square bloom glare)
+    const hoodCyanLight = new THREE.PointLight(0x00f0ff, 4.8, 12, 1.6);
+    hoodCyanLight.position.set(-0.6, 3.5, 3.2);
+    scene.add(hoodCyanLight);
+
+    const hoodMagentaLight = new THREE.PointLight(0xff1e9c, 4.8, 12, 1.6);
+    hoodMagentaLight.position.set(2.2, 3.6, 2.0);
+    scene.add(hoodMagentaLight);
+
+    // Back magenta rim separation
+    const backRimLight = new THREE.PointLight(0xd828ff, 12, 14, 1.5);
+    backRimLight.position.set(-1.3, 2.3, -3.6);
+    scene.add(backRimLight);
+
+    // =========================================================================
+    // 9. ANIMATION LOOP, RESIZE & 1920x1080 PNG EXPORT
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      cyanLight.intensity = 15.5 + Math.sin(t * 2.1) * 1.2;
+      magentaLight.intensity = 17.5 + Math.cos(t * 1.7) * 1.4;
+
+      const rPos = rainGeo.attributes.position.array;
+      for (let i = 0; i < rainCount; i++) {
+        const idx = i * 6;
+        const speed = 0.13;
+        rPos[idx + 1] -= speed;
+        rPos[idx + 4] -= speed;
+        if (rPos[idx + 1] < 0) {
+          const ny = 6.5 + Math.random() * 1.5;
+          rPos[idx + 1] = ny;
+          rPos[idx + 4] = ny - 0.22;
+        }
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+
+      controls.update();
+      composer.render();
+    }
+    animate();
+
+    function handleResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.resolution.set(w, h);
+    }
+    window.addEventListener('resize', handleResize);
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      camera.position.copy(HERO_CAM_POS);
+      controls.target.copy(HERO_TARGET);
+      controls.update();
+    });
+
+    document.getElementById('btn-download').addEventListener('click', () => {
+      const btn = document.getElementById('btn-download');
+      const prevText = btn.textContent;
+      btn.textContent = 'Rendering 1920x1080...';
+      btn.disabled = true;
+
+      requestAnimationFrame(() => {
+        const origW = window.innerWidth;
+        const origH = window.innerHeight;
+        const origPR = renderer.getPixelRatio();
+        const origAspect = camera.aspect;
+
+        try {
+          const targetW = 1920;
+          const targetH = 1080;
+
+          renderer.setPixelRatio(1);
+          renderer.setSize(targetW, targetH, false);
+          composer.setPixelRatio(1);
+          composer.setSize(targetW, targetH);
+          bloomPass.resolution.set(targetW, targetH);
+
+          camera.aspect = targetW / targetH;
+          camera.updateProjectionMatrix();
+
+          composer.render();
+
+          const dataUrl = renderer.domElement.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.download = 'midnight-neon-showroom-1920x1080.png';
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } finally {
+          renderer.setPixelRatio(origPR);
+          renderer.setSize(origW, origH, false);
+          composer.setPixelRatio(origPR);
+          composer.setSize(origW, origH);
+          bloomPass.resolution.set(origW, origH);
+          camera.aspect = origAspect;
+          camera.updateProjectionMatrix();
+          composer.render();
+
+          btn.textContent = prevText;
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

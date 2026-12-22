@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Grand Flooded Steampunk Clockwork Observatory & Botanical Conservatory at Twilight</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #0a0e1a; height: 100%; }
+  #hud {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 10px; align-items: center; z-index: 10;
+    font-family: Georgia, 'Times New Roman', serif;
+  }
+  .brass-btn {
+    background: linear-gradient(180deg, #6b4f1f, #3d2c10);
+    color: #f0d9a0; border: 1px solid #c9a44c; border-radius: 8px;
+    padding: 8px 14px; font-size: 13px; cursor: pointer; letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,220,150,0.25);
+    transition: all 0.2s ease;
+  }
+  .brass-btn:hover { background: linear-gradient(180deg, #8a6628, #55401a); color: #fff0c8; }
+  .brass-btn.active { background: linear-gradient(180deg, #b8892f, #7a5a1c); color: #fff; }
+  .slider-wrap {
+    display: flex; flex-direction: column; gap: 2px; color: #d9c08a; font-size: 11px;
+    background: rgba(20,16,8,0.7); padding: 6px 12px; border-radius: 8px; border: 1px solid #6b4f1f;
+  }
+  input[type=range] { width: 130px; accent-color: #c9a44c; }
+  #title {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    color: #e8cf9a; font-family: Georgia, serif; font-size: 15px; letter-spacing: 2px;
+    text-shadow: 0 2px 6px #000; opacity: 0.85; pointer-events: none; text-align: center;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/",
+    "@dgreenheck/ez-tree": "https://esm.sh/@dgreenheck/ez-tree@1.1.0?external=three",
+    "three-bvh-csg": "https://esm.sh/three-bvh-csg@0.0.19?external=three",
+    "@ai3d/kit": "https://ai3dindex.advancedsuperintelligence.workers.dev/kit/v1.js",
+    "@ai3d/sky": "https://ai3dindex.advancedsuperintelligence.workers.dev/kit/sky.js",
+    "@ai3d/clouds": "https://ai3dindex.advancedsuperintelligence.workers.dev/kit/clouds.js",
+    "@ai3d/ocean": "https://ai3dindex.advancedsuperintelligence.workers.dev/kit/ocean.js",
+    "@ai3d/ecosystems": "https://ai3dindex.advancedsuperintelligence.workers.dev/kit/ecosystems.js",
+    "@ai3d/game": "https://ai3dindex.advancedsuperintelligence.workers.dev/kit/game.js",
+    "@ai3d/world": "https://ai3dindex.advancedsuperintelligence.workers.dev/kit/world.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="title">THE GRAND FLOODED CLOCKWORK OBSERVATORY &amp; BOTANICAL CONSERVATORY</div>
+<div id="hud">
+  <button class="brass-btn active" data-preset="grand">Grand Conservatory</button>
+  <button class="brass-btn" data-preset="clockwork">Clockwork &amp; Armillary</button>
+  <button class="brass-btn" data-preset="balcony">Balcony Telescope</button>
+  <button class="brass-btn" data-preset="oculus">Oculus Vista</button>
+  <div class="slider-wrap"><span>Clockwork Speed</span><input id="speedSlider" type="range" min="0" max="3" step="0.05" value="1"></div>
+  <div class="slider-wrap"><span>Twilight Depth</span><input id="twilightSlider" type="range" min="0.4" max="1.6" step="0.02" value="1.0"></div>
+  <button class="brass-btn" id="audioBtn">🔇 Audio</button>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { Water } from 'three/addons/objects/Water.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Tree } from '@dgreenheck/ez-tree';
+import * as KITNS from '@ai3d/kit';
+const AI3D = KITNS.AI3D || KITNS.default || KITNS;
+
+/* ============================================================
+   RENDERER / SCENE / CAMERA
+============================================================ */
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x141a2e, 0.008);
+
+const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 400);
+camera.position.set(0, 3.8, 11.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 2.9, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.maxDistance = 26;
+controls.minDistance = 1.5;
+controls.maxPolarAngle = Math.PI * 0.52;
+
+/* ============================================================
+   MATERIALS (512x512 seamless PBR via kit)
+============================================================ */
+const brassMat   = AI3D.makePBRMaterial('weathered_brass', { repeat: [2, 2] });
+const copperMat  = AI3D.makePBRMaterial('aged_copper',    { repeat: [2, 2] });
+const steelMat   = AI3D.makePBRMaterial('brushed_steel',  { repeat: [2, 2] });
+const marbleMat  = AI3D.makePBRMaterial('marble',         { repeat: [3, 3] });
+const stoneMat   = AI3D.makePBRMaterial('mossy_stone',    { repeat: [4, 4] });
+const barkMat    = AI3D.makePBRMaterial('wood_bark',      { repeat: [2, 2] });
+const leafMat    = AI3D.makePBRMaterial('foliage_leaf',   { repeat: [2, 2] });
+
+/* ============================================================
+   TWILIGHT SKY — gradient dome + starfield (oculus vista)
+============================================================ */
+const skyGeo = new THREE.SphereGeometry(140, 48, 32);
+const skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide,
+  depthWrite: false,
+  uniforms: { uTop: { value: new THREE.Color(0x0b1030) }, uMid: { value: new THREE.Color(0x2a3560) }, uHorizon: { value: new THREE.Color(0xff8f4d) } },
+  vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `
+    uniform vec3 uTop, uMid, uHorizon; varying vec3 vPos;
+    void main(){
+      float h = normalize(vPos).y;
+      vec3 col = mix(uHorizon, uMid, smoothstep(-0.02, 0.22, h));
+      col = mix(col, uTop, smoothstep(0.18, 0.75, h));
+      gl_FragColor = vec4(col, 1.0);
+    }`
+});
+scene.add(new THREE.Mesh(skyGeo, skyMat));
+
+// Starfield
+{
+  const N = 1600, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const th = Math.random() * Math.PI * 2, ph = Math.acos(THREE.MathUtils.randFloat(0.05, 1));
+    const r = 130;
+    pos[i*3]   = r * Math.sin(ph) * Math.cos(th);
+    pos[i*3+1] = r * Math.cos(ph);
+    pos[i*3+2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xcfd8ff, size: 0.35, sizeAttenuation: true, transparent: true, opacity: 0.85, depthWrite: false })));
+}
+
+// Real photographic HDRI for metal/glass reflections
+new RGBELoader().load('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/venice_sunset_1k.hdr', (tex) => {
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = tex;
+});
+AI3D.applyLookDev(renderer, scene, 'golden_hour');
+
+/* ============================================================
+   MACRO — GLASS CONSERVATORY DOME (14m radius)
+============================================================ */
+const dome = AI3D.buildGlassDome({ radius: 14, meridianCount: 16, ringCount: 4, ribMaterial: brassMat });
+scene.add(dome.group || dome);
+
+// Underwater stone tile floor beneath the mirror water
+const floor = new THREE.Mesh(new THREE.CylinderGeometry(13.9, 13.9, 0.2, 96), stoneMat);
+floor.position.y = -0.12;
+floor.receiveShadow = true;
+scene.add(floor);
+
+/* ============================================================
+   MEZZANINE BALCONY (5m) — 12 marble columns + brass balustrade
+============================================================ */
+AI3D.supportWithColumns({ radius: 9.2, height: 5.0, count: 12, columnRadius: 0.24, material: marbleMat });
+
+// Curved mezzanine walkway ring (extruded annulus)
+{
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, 10.9, 0, Math.PI * 2);
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, 8.1, 0, Math.PI * 2);
+  shape.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.35, bevelEnabled: false, curveSegments: 96 });
+  geo.rotateX(Math.PI / 2);
+  const walkway = new THREE.Mesh(geo, stoneMat);
+  walkway.position.y = 5.0;
+  walkway.castShadow = walkway.receiveShadow = true;
+  scene.add(walkway);
+}
+// Brass balustrade rail + balusters
+{
+  const rail = new THREE.Mesh(new THREE.TorusGeometry(8.25, 0.06, 12, 128), brassMat);
+  rail.rotation.x = Math.PI / 2;
+  rail.position.y = 6.1;
+  scene.add(rail);
+  const balusterGeo = new THREE.CylinderGeometry(0.03, 0.03, 1.0, 8);
+  for (let i = 0; i < 48; i++) {
+    const a = (i / 48) * Math.PI * 2;
+    const b = new THREE.Mesh(balusterGeo, brassMat);
+    b.position.set(Math.cos(a) * 8.25, 5.6, Math.sin(a) * 8.25);
+    scene.add(b);
+  }
+}
+// Helical spiral staircase from lower walkway to mezzanine
+{
+  const stairGroup = new THREE.Group();
+  const stepGeo = new THREE.BoxGeometry(1.1, 0.12, 0.42);
+  const STEPS = 30;
+  for (let i = 0; i < STEPS; i++) {
+    const t = i / (STEPS - 1);
+    const a = t * Math.PI * 1.5 + Math.PI * 0.75;
+    const step = new THREE.Mesh(stepGeo, stoneMat);
+    step.position.set(Math.cos(a) * 9.2, 0.25 + t * 4.75, Math.sin(a) * 9.2);
+    step.rotation.y = -a;
+    step.castShadow = step.receiveShadow = true;
+    stairGroup.add(step);
+  }
+  scene.add(stairGroup);
+}
+
+/* ============================================================
+   MIRROR-REFLECTIVE FLOODED FLOOR (real planar reflection)
+============================================================ */
+const water = AI3D.buildMirrorWater(Water, { radius: 13.8, y: 0.08, scene });
+scene.add(water.mesh);
+
+/* ============================================================
+   FOUR RADIAL ARCHED STONE BRIDGES + DRY STONE PIERS
+============================================================ */
+const bridgeAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
+for (const a of bridgeAngles) {
+  const bridge = AI3D.buildStoneArchBridge({ length: 6.2, width: 1.6, archHeight: 0.65, stoneMaterial: stoneMat, trimMaterial: brassMat });
+  const g = bridge.group || bridge;
+  g.position.set(Math.cos(a) * 6.3, 0.35, Math.sin(a) * 6.3);
+  g.rotation.y = -a + Math.PI / 2;
+  scene.add(g);
+}
+// Dry stone piers for botanical planters (between bridges)
+const pierAngles = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
+for (const a of pierAngles) {
+  const pier = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 0.9, 32), stoneMat);
+  pier.position.set(Math.cos(a) * 7.4, 0.45, Math.sin(a) * 7.4);
+  pier.castShadow = pier.receiveShadow = true;
+  scene.add(pier);
+}
+
+/* ============================================================
+   HERO MESO — MARBLE PEDESTAL + MESHEDED GEAR TRAIN + ARMILLARY ORRERY
+============================================================ */
+const pedestal = AI3D.buildOrnatePedestal({ radius: 3.4, height: 1.35, material: marbleMat, trimMaterial: brassMat });
+scene.add(pedestal.group || pedestal);
+
+const train = AI3D.buildMeshedGearTrain({ brassMaterial: brassMat, copperMaterial: copperMat, steelMaterial: steelMat });
+train.group.position.y = 1.42;
+scene.add(train.group);
+
+const orrery = AI3D.buildArmillaryOrrery({ scale: 1.05, brassMaterial: brassMat, copperMaterial: copperMat });
+orrery.group.position.y = 3.6;
+scene.add(orrery.group);
+
+/* ============================================================
+   MICRO — TELESCOPE, WORKTABLES, LANTERNS, TREES, FERNS, IVY, DUST
+============================================================ */
+// Brass refractor telescope on the mezzanine, aimed at the apex oculus
+{
+  const scope = AI3D.buildRefractorTelescope({ scale: 1.1, brassMaterial: brassMat, copperMaterial: copperMat });
+  const g = scope.group || scope;
+  g.position.set(9.4, 5.35, 0);
+  g.rotation.y = Math.PI;
+  g.rotation.z = -0.5; // tilt toward apex
+  scene.add(g);
+}
+// Astronomer worktables with astrolabes & leather tomes
+for (const a of [Math.PI * 0.55, Math.PI * 1.45]) {
+  const table = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.9), barkMat);
+  top.position.y = 0.95;
+  table.add(top);
+  for (const [lx, lz] of [[-0.8, -0.35], [0.8, -0.35], [-0.8, 0.35], [0.8, 0.35]]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.95, 8), brassMat);
+    leg.position.set(lx, 0.47, lz);
+    table.add(leg);
+  }
+  // Brass astrolabe (3 tilted engraved rings)
+  const astro = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.28 - i * 0.06, 0.015, 8, 48), brassMat);
+    ring.rotation.set(Math.PI / 2 + i * 0.5, i * 0.7, 0);
+    astro.add(ring);
+  }
+  astro.position.set(-0.45, 1.25, 0);
+  table.add(astro);
+  // Stacked leather tomes
+  const tomeColors = [0x5a2e1a, 0x3a2410, 0x6b3a20];
+  tomeColors.forEach((c, i) => {
+    const tome = new THREE.Mesh(new THREE.BoxGeometry(0.5 - i * 0.05, 0.09, 0.36), new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 }));
+    tome.position.set(0.5, 1.04 + i * 0.09, 0.05);
+    tome.rotation.y = i * 0.25;
+    table.add(tome);
+  });
+  table.position.set(Math.cos(a) * 9.4, 5.35, Math.sin(a) * 9.4);
+  table.rotation.y = -a + Math.PI / 2;
+  table.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(table);
+}
+// 8 glowing Victorian brass filigree lanterns
+for (let i = 0; i < 8; i++) {
+  const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+  const lantern = AI3D.buildVictorianLantern({ scale: 1.1, color: 0xffb85c, intensity: 4.5 });
+  const g = lantern.group || lantern;
+  g.position.set(Math.cos(a) * 7.0, 6.4, Math.sin(a) * 7.0);
+  scene.add(g);
+}
+// 6 realistic multi-branched deciduous trees (SpeedTree-grade ez-tree, normalized!)
+const treePresets = ['Oak Medium', 'Ash Medium', 'Oak Large', 'Pine Medium', 'Ash Large', 'Oak Small'];
+for (let i = 0; i < 6; i++) {
+  const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+  try {
+    const tree = AI3D.spawnEzTree(Tree, treePresets[i], 5.2);
+    AI3D.groundToY(tree, 0.9, 5.2);
+    tree.position.x = Math.cos(a) * 7.4;
+    tree.position.z = Math.sin(a) * 7.4;
+    tree.rotation.y = i * 1.3;
+    scene.add(tree);
+  } catch (e) {
+    const fb = AI3D.buildBranchingTree({ height: 5.2, levels: 3, seed: 42 + i, barkMaterial: barkMat, leafMaterial: leafMat });
+    AI3D.groundToY(fb.group || fb, 0.9);
+    (fb.group || fb).position.set(Math.cos(a) * 7.4, 0, Math.sin(a) * 7.4);
+    scene.add(fb.group || fb);
+  }
+}
+// 12 lush fern clusters around the piers & floor edge
+for (let i = 0; i < 12; i++) {
+  const a = (i / 12) * Math.PI * 2;
+  const r = (i % 2 === 0) ? 7.4 : 11.8;
+  const ferns = AI3D.buildFernCluster({ count: 18, scale: 1.15, seed: 77 + i * 13, leafMaterial: leafMat });
+  const g = ferns.group || ferns;
+  g.position.set(Math.cos(a) * r, (r < 8 ? 0.9 : 0.05), Math.sin(a) * r);
+  scene.add(g);
+}
+// Hanging ivy vines & catenary brass cables draped between columns
+for (let i = 0; i < 12; i++) {
+  const a1 = (i / 12) * Math.PI * 2, a2 = ((i + 1) / 12) * Math.PI * 2;
+  AI3D.addCatenary({
+    start: [Math.cos(a1) * 9.2, 4.9, Math.sin(a1) * 9.2],
+    end:   [Math.cos(a2) * 9.2, 4.9, Math.sin(a2) * 9.2],
+    sag: 1.1, radius: 0.035, material: brassMat
+  });
+}
+// Volumetric twilight shafts through the oculus + drifting golden dust motes
+const rays = AI3D.buildGodRayShafts({ topRadius: 2.8, bottomRadius: 7.2, height: 13.5 });
+scene.add(rays.mesh);
+const dust = AI3D.addAtmosphereParticles({ type: 'dust_motes', count: 400 });
+scene.add(dust.points);
+
+// Cool twilight fill light
+const hemi = new THREE.HemisphereLight(0x4a5a8a, 0x1a1408, 0.55);
+scene.add(hemi);
+const moonDir = new THREE.DirectionalLight(0x8aa0d8, 0.5);
+moonDir.position.set(-12, 18, 8);
+moonDir.castShadow = true;
+moonDir.shadow.mapSize.set(2048, 2048);
+moonDir.shadow.camera.left = moonDir.shadow.camera.bottom = -16;
+moonDir.shadow.camera.right = moonDir.shadow.camera.top = 16;
+scene.add(moonDir);
+
+/* ============================================================
+   POST-PROCESSING — GTAO crevice occlusion + selective bloom
+============================================================ */
+const fx = AI3D.setupPostFX(renderer, scene, camera,
+  { EffectComposer, RenderPass, GTAOPass, UnrealBloomPass, OutputPass },
+  { bloomStrength: 0.42, bloomThreshold: 0.84, aoIntensity: 0.65 });
+
+/* ============================================================
+   AMBIENT AUDIO — rain on glass, clockwork ticks, water lap
+============================================================ */
+const audio = AI3D.createSoundscape(['rain_on_glass', 'clockwork_ticks', 'water_lap'], { volume: 0.26 });
+let audioOn = false;
+document.getElementById('audioBtn').addEventListener('click', () => {
+  audioOn = !audioOn;
+  audio.toggleMute();
+  document.getElementById('audioBtn').textContent = audioOn ? '🔊 Audio' : '🔇 Audio';
+  document.getElementById('audioBtn').classList.toggle('active', audioOn);
+});
+
+/* ============================================================
+   CAMERA CHOREOGRAPHY — smooth preset tweens
+============================================================ */
+const presets = {
+  grand:     { pos: [0, 3.8, 11.5],  target: [0, 2.9, 0] },
+  clockwork: { pos: [4.6, 4.4, 5.6], target: [0, 3.4, 0] },
+  balcony:   { pos: [6.8, 7.2, 3.2], target: [9.4, 6.0, 0] },
+  oculus:    { pos: [0, 1.8, 5.8],   target: [0, 13, 0] }
+};
+let tween = null;
+function goToPreset(name) {
+  const p = presets[name];
+  tween = {
+    t: 0,
+    fromPos: camera.position.clone(), toPos: new THREE.Vector3(...p.pos),
+    fromTgt: controls.target.clone(), toTgt: new THREE.Vector3(...p.target)
+  };
+}
+document.querySelectorAll('[data-preset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    goToPreset(btn.dataset.preset);
+  });
+});
+
+/* ============================================================
+   CONTROLS — clockwork speed & twilight depth sliders
+============================================================ */
+let clockSpeed = 1.0;
+document.getElementById('speedSlider').addEventListener('input', e => { clockSpeed = parseFloat(e.target.value); });
+document.getElementById('twilightSlider').addEventListener('input', e => {
+  const v = parseFloat(e.target.value);
+  renderer.toneMappingExposure = v;
+  hemi.intensity = 0.55 * (2.0 - v);
+});
+
+/* ============================================================
+   ANIMATION LOOP — performance.now() delta timing (r172-safe)
+============================================================ */
+let clockT = 0;
+let last = performance.now();
+let audited = false;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const now = performance.now();
+  const dt = Math.min((now - last) * 0.001, 0.05);
+  last = now;
+  clockT += dt * clockSpeed;
+
+  water.update(clockT);
+  train.update(clockT);
+  orrery.update(clockT);
+  rays.update(clockT);
+  dust.update(dt, clockT);
+
+  if (tween) {
+    tween.t = Math.min(tween.t + dt * 0.9, 1);
+    const e = tween.t < 0.5 ? 2 * tween.t * tween.t : 1 - Math.pow(-2 * tween.t + 2, 2) / 2; // easeInOutQuad
+    camera.position.lerpVectors(tween.fromPos, tween.toPos, e);
+    controls.target.lerpVectors(tween.fromTgt, tween.toTgt, e);
+    if (tween.t >= 1) tween = null;
+  }
+
+  controls.update();
+  fx.composer.render();
+
+  if (!audited) {
+    audited = true;
+    try { console.log('AI3D audit:', AI3D.auditScene(scene, camera, renderer)); } catch (e) {}
+  }
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  fx.composer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

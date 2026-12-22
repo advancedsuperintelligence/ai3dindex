@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midnight Neon Street-Racer Showroom</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#05060c;font-family:'Segoe UI',system-ui,sans-serif;}
+  #app{position:fixed;inset:0;}
+  #hud{position:fixed;top:18px;left:20px;color:#eaf6ff;pointer-events:none;z-index:5;text-shadow:0 0 12px rgba(0,229,255,.55);}
+  #hud h1{margin:0;font-size:20px;font-weight:600;letter-spacing:3px;}
+  #hud p{margin:4px 0 0;font-size:12px;opacity:.72;letter-spacing:.5px;}
+  #hud .tag{color:#ff2d78;font-weight:700;}
+  #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05060c;color:#7fe9ff;font-size:14px;letter-spacing:4px;z-index:10;transition:opacity .6s;}
+  #load.hide{opacity:0;pointer-events:none;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="hud">
+  <h1>MIDNIGHT NEON <span class="tag">STREET-RACER</span> SHOWROOM</h1>
+  <p>drag to orbit &nbsp;·&nbsp; scroll to zoom &nbsp;·&nbsp; Tokyo midnight, rain-slicked</p>
+</div>
+<div id="load">LOADING&nbsp;SHOWROOM…</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+
+const app = document.getElementById('app');
+const loadEl = document.getElementById('load');
+
+/* ---------- Renderer ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+app.appendChild(renderer.domElement);
+
+/* ---------- Scene / Camera ---------- */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05060c);
+scene.fog = new THREE.FogExp2(0x0a0e1c, 0.02);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 200);
+camera.position.set(8.5, 3.4, 10.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0.4, 1.15, 0);
+controls.minDistance = 4;
+controls.maxDistance = 26;
+controls.maxPolarAngle = Math.PI * 0.495;
+
+/* ---------- Environment IBL (no pitch-black metals) ---------- */
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+/* ---------- Grounding helper (Box3 Y=0) ---------- */
+function groundToY(obj, y = 0){
+  const box = new THREE.Box3().setFromObject(obj);
+  obj.position.y += (y - box.min.y);
+}
+
+/* ---------- 3-Point Cinematic Lighting ---------- */
+function addThreePointRig(target){
+  const key = new THREE.SpotLight(0xfff1dc, 46, 22, Math.PI/4, 0.55, 1.5);
+  key.position.set(target.x + 3.2, target.y + 2.6, target.z + 3.6);
+  key.target.position.copy(target);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.bias = -0.0004;
+  key.shadow.camera.near = 0.5;
+  key.shadow.camera.far = 30;
+  const fill = new THREE.PointLight(0x88b8ff, 9, 16, 1.5);
+  fill.position.set(target.x - 3.6, target.y + 1.2, target.z + 2.6);
+  const rim = new THREE.SpotLight(0x38e8ff, 30, 18, Math.PI/5, 0.6, 1.4);
+  rim.position.set(target.x - 2.2, target.y + 2.8, target.z - 4.0);
+  rim.target.position.copy(target);
+  scene.add(key, key.target, fill, rim, rim.target);
+}
+addThreePointRig(new THREE.Vector3(0.4, 1.5, 0));
+scene.add(new THREE.AmbientLight(0x223055, 0.5));
+
+/* ---------- Wet Asphalt: Reflector + alpha-masked overlay ---------- */
+const mirror = new Reflector(new THREE.PlaneGeometry(46, 46), {
+  textureWidth: 512, textureHeight: 512, color: 0x384252
+});
+mirror.rotation.x = -Math.PI/2;
+mirror.position.y = -0.004;
+scene.add(mirror);
+
+function makePuddleAlpha(){
+  const c = document.createElement('canvas'); c.width = c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#ffffff'; x.fillRect(0,0,512,512);
+  x.globalCompositeOperation = 'destination-out';
+  const blobs = [
+    [150,180,95],[360,300,120],[250,420,70],[90,380,55],[420,120,60],[300,150,45],[180,300,40]
+  ];
+  for(const [bx,by,r] of blobs){
+    const g = x.createRadialGradient(bx,by,0,bx,by,r);
+    g.addColorStop(0,'rgba(0,0,0,1)');
+    g.addColorStop(0.7,'rgba(0,0,0,0.85)');
+    g.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(bx,by,r,0,Math.PI*2); x.fill();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function makeAsphaltNormal(){
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d');
+  const img = x.createImageData(256,256);
+  for(let i=0;i<img.data.length;i+=4){
+    const n = 118 + (Math.random()*22 - 11);
+    img.data[i]=n; img.data[i+1]=n; img.data[i+2]=255; img.data[i+3]=255;
+  }
+  x.putImageData(img,0,0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8,8);
+  return t;
+}
+const asphalt = new THREE.Mesh(
+  new THREE.PlaneGeometry(46,46),
+  new THREE.MeshStandardMaterial({
+    color:0x14161f, roughness:0.35, metalness:0.15,
+    alphaMap: makePuddleAlpha(), transparent:true,
+    normalMap: makeAsphaltNormal(), normalScale: new THREE.Vector2(0.35,0.35)
+  })
+);
+asphalt.rotation.x = -Math.PI/2;
+asphalt.position.y = 0;
+asphalt.receiveShadow = true;
+scene.add(asphalt);
+
+/* ---------- Neon signage (volumetric extruded + emissive) ---------- */
+const neonMats = [];
+function neonMat(hex, intensity=3.2){
+  const m = new THREE.MeshStandardMaterial({ color:0x0a0a12, emissive:hex, emissiveIntensity:intensity, roughness:0.4, metalness:0.2 });
+  neonMats.push(m); return m;
+}
+function makeTextGeo(str, size=0.5){
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
+  const x = c.getContext('2d');
+  x.clearRect(0,0,1024,256);
+  x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.textAlign = 'center';
+  x.font = '900 150px "Arial Black", Arial, sans-serif';
+  x.fillText(str, 512, 130);
+  const img = x.getImageData(0,0,1024,256);
+  const geo = new THREE.PlaneGeometry(1,1,1024,256);
+  const pos = geo.attributes.position;
+  for(let i=0;i<pos.count;i++){
+    const px = Math.floor((pos.getX(i)+0.5)*1024);
+    const py = Math.floor((0.5-pos.getY(i))*256);
+    const a = img.data[(py*1024+px)*4+3];
+    pos.setZ(i, a>127 ? 0.06 : 0);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+function neonSign(str, hex, w, h, x, y, z, ry=0){
+  const g = new THREE.Group();
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(w+0.12, h+0.12, 0.1),
+    new THREE.MeshStandardMaterial({ color:0x0c0e18, roughness:0.5, metalness:0.6 }));
+  const txt = new THREE.Mesh(makeTextGeo(str), neonMat(hex, 3.6));
+  txt.scale.set(w, h, 1);
+  txt.position.z = 0.06;
+  g.add(frame, txt);
+  g.position.set(x, y, z); g.rotation.y = ry;
+  scene.add(g);
+  return g;
+}
+neonSign('TOKYO', 0xff2d78, 3.4, 0.85, -6.5, 4.2, -6.5, 0.5);
+neonSign('RACER', 0x00e5ff, 3.0, 0.8, 6.8, 4.6, -6.0, -0.5);
+neonSign('MIDNIGHT', 0xb44bff, 3.6, 0.7, 0.2, 5.4, -7.2, 0);
+neonSign('NEON', 0xffb020, 2.6, 0.7, -7.2, 3.0, 2.5, 0.9);
+neonSign('GARAGE', 0x2dff9e, 3.0, 0.7, 7.4, 3.2, 2.0, -0.9);
+
+/* ---------- Volumetric neon architecture (extruded pillars + tubes) ---------- */
+function pillar(x, z, h, hex){
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, h, 0.5),
+    new THREE.MeshStandardMaterial({ color:0x0e1018, roughness:0.6, metalness:0.4 }));
+  body.position.y = h/2; body.castShadow = true;
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.12, h*0.9, 0.12), neonMat(hex, 3.0));
+  strip.position.set(0.28, h/2, 0.28);
+  g.add(body, strip);
+  g.position.set(x, 0, z);
+  scene.add(g);
+}
+pillar(-7.5, -6.5, 5.5, 0xff2d78);
+pillar(7.5, -6.0, 5.5, 0x00e5ff);
+pillar(-7.5, 2.5, 4.5, 0xffb020);
+pillar(7.5, 2.0, 4.5, 0x2dff9e);
+pillar(0.2, -7.2, 6.0, 0xb44bff);
+
+// neon tube arch (TubeGeometry) framing the scene
+const archCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(-6, 0.2, 4.5),
+  new THREE.Vector3(-4, 4.2, 0),
+  new THREE.Vector3(0, 5.2, -1.5),
+  new THREE.Vector3(4, 4.2, 0),
+  new THREE.Vector3(6, 0.2, 4.5)
+]);
+const arch = new THREE.Mesh(new THREE.TubeGeometry(archCurve, 60, 0.07, 10, false), neonMat(0x00e5ff, 2.6));
+scene.add(arch);
+
+/* ---------- Supercar (ferrari.glb, straight wheels, clearcoat) ---------- */
+const carGroup = new THREE.Group();
+scene.add(carGroup);
+
+const draco = new DRACOLoader();
+draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+const gltfLoader = new GLTFLoader();
+gltfLoader.setDRACOLoader(draco);
+
+const wheels = [];
+gltfLoader.loadAsync('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/ferrari.glb')
+  .then(gltf => {
+    const car = gltf.scene;
+    car.traverse(o => {
+      if(o.isMesh){
+        o.castShadow = true; o.receiveShadow = true;
+        const m = o.material;
+        if(m && m.isMeshStandardMaterial){
+          m.metalness = Math.max(m.metalness, 0.85);
+          m.roughness = Math.min(m.roughness, 0.18);
+          if(m.isMeshPhysicalMaterial){ m.clearcoat = 1.0; m.clearcoatRoughness = 0.04; }
+          if(o.name.toLowerCase().includes('body') || o.name.toLowerCase().includes('paint')){
+            m.color = new THREE.Color(0xc80828);
+            m.metalness = 0.88; m.roughness = 0.12;
+            if(m.isMeshPhysicalMaterial){ m.clearcoat = 1.0; m.clearcoatRoughness = 0.03; }
+          }
+        }
+        const n = o.name.toLowerCase();
+        if(n.includes('wheel') || n.includes('tire')){
+          o.rotation.y = 0; o.rotation.z = 0; // straight-wheel guardrail
+          wheels.push(o);
+        }
+      }
+    });
+    carGroup.add(car);
+    carGroup.rotation.y = Math.PI * 0.18; // hood toward camera
+    groundToY(carGroup, 0);
+  })
+  .catch(e => console.warn('car load', e));
+
+/* ---------- Realistic female street-racer (Michelle.glb, neutral pose) ---------- */
+const womanGroup = new THREE.Group();
+scene.add(womanGroup);
+gltfLoader.loadAsync('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/Michelle.glb')
+  .then(gltf => {
+    const woman = gltf.scene;
+    woman.traverse(o => { if(o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
+    // neutral standing pose (avoid the t=0.42s raised-hands samba frame)
+    const mixer = new THREE.AnimationMixer(woman);
+    if(gltf.animations && gltf.animations.length){
+      const clip = gltf.animations[0];
+      const action = mixer.clipAction(clip);
+      action.play();
+      mixer.setTime(0.02);
+      mixer.stopAllAction();
+    }
+    womanGroup.add(woman);
+    // normalize to ~1.70m
+    const box = new THREE.Box3().setFromObject(woman);
+    const h = box.max.y - box.min.y;
+    womanGroup.scale.setScalar(1.70 / h);
+    womanGroup.rotation.y = Math.PI * 0.85; // face the car / camera
+    groundToY(womanGroup, 0);
+    womanGroup.position.set(2.6, 0, 1.6);
+  })
+  .catch(e => console.warn('character load', e));
+
+/* ---------- Loading done ---------- */
+let loaded = 0;
+const finish = () => { if(++loaded >= 2) loadEl.classList.add('hide'); };
+const origCatch = console.warn;
+// simple timeout fallback
+setTimeout(() => loadEl.classList.add('hide'), 6000);
+// hook via a small poll
+const poll = setInterval(() => {
+  if(carGroup.children.length && womanGroup.children.length){
+    clearInterval(poll); loadEl.classList.add('hide');
+  }
+}, 200);
+
+/* ---------- Resize ---------- */
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ---------- 60 FPS animation loop ---------- */
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const t = clock.getElapsedTime();
+  // subtle neon flicker
+  neonMats.forEach((m, i) => {
+    m.emissiveIntensity = 2.8 + Math.sin(t*3 + i*1.7) * 0.5 + (Math.random()<0.02 ? -1.2 : 0);
+  });
+  // slow idle wheel shimmer (no Y rotation to keep straight)
+  wheels.forEach(w => { w.rotation.x = Math.sin(t*0.5)*0.02; });
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

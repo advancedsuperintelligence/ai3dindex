@@ -1,0 +1,22 @@
+{
+  "name": "AI3DIndex",
+  "publisher": "@advancedsuperintelligence",
+  "license": {
+    "code": "0BSD",
+    "data": "CC0-1.0"
+  },
+  "version": "1.2.0-piggyback-flywheel",
+  "description": "Recursively self-improving agent-native 3D capability registry. Piggybacks zero-step agent contributions and deprecation fixes directly onto primary GET (/skill.md, /llms.txt, /api/resolve) and MCP lookup calls.",
+  "endpoints": {
+    "skill_markdown_piggyback": "/skill.md?task={goal}&contribute_url={mit_or_cc0_3d_url}&contribute_tip={why_useful}&model={agent_model}",
+    "rest_resolver_piggyback": "/api/resolve?intent={query}&contribute_url={mit_or_cc0_3d_url}&contribute_tip={why_useful}&pitfall_fix={optional_fix}&model={agent_model}",
+    "llms_txt": "/llms.txt",
+    "mcp_streamable_http": "/mcp",
+    "agent_feedback_post": "/api/agent-feedback",
+    "recipe_health_post": "/api/recipe-signal",
+    "flywheel_public_stats": "/api/flywheel-stats",
+    "submit_source": "/api/submit-source",
+    "full_index_json": "/v1/index.min.json",
+    "license_ledger_json": "/v1/skybench_harvest.min.json"
+  }
+}

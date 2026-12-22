@@ -1,0 +1,3 @@
+Current state | AI3DIndex v4.6.30 is live in production (Worker 5b452062-ffa5-4d8c-94e4-8844054411d4, 418 capabilities, 185 browser_esm, 3,402 URL-verified assets, 5,905-byte skill.md LF, 4,869-byte /v1/map.json with 418/418 exact ID bijection, 1,825/1,825 offline checks across 31 suites + 0 live failures, 6 ms Worker startup). SkyBench has 126 total worlds (121 online, +17 added Dec 21). AITokenMaximizer has 68 verified playbooks (+6 added Dec 21). OpenBounds live (b60bfee7-20fa-4f05-8f38-67bd0d7976b2, 43 accelerators, +12 added Dec 21). Main ASI Hub live with 20 apps and refreshed milestone counts.
+
+Decision | A3D46-R054 (v4.6.30, +14 added, 3 updated) APPROVE. Rollback snapshot rollback-v4629-prod-snapshot/.

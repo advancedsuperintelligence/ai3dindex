@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Midnight Neon Street-Racer Showroom</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#05060d;font-family:'Segoe UI',system-ui,sans-serif}
+  #c{display:block;width:100%;height:100%}
+  .ui{position:fixed;z-index:5;pointer-events:none;color:#cfe6ff}
+  #title{top:22px;left:26px}
+  #title h1{margin:0;font-size:26px;font-weight:800;letter-spacing:3px;color:#fff;
+    text-shadow:0 0 12px #ff2d78,0 0 26px #ff2d78,0 0 40px #7a2bff}
+  #title p{margin:4px 0 0;font-size:12px;letter-spacing:4px;color:#8fd0ff;opacity:.85}
+  #hint{bottom:20px;left:26px;font-size:11px;letter-spacing:2px;color:#7fb0d8;opacity:.7}
+  #fps{top:22px;right:26px;font-size:12px;letter-spacing:2px;color:#8fd0ff;opacity:.8}
+  .vignette{position:fixed;inset:0;z-index:4;pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,10,.55) 100%)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="vignette"></div>
+<div class="ui" id="title"><h1>MIDNIGHT NEON</h1><p>TOKYO · STREET-RACER SHOWROOM</p></div>
+<div class="ui" id="hint">DRAG TO ORBIT · SCROLL TO ZOOM</div>
+<div class="ui" id="fps">60 FPS</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ---------- renderer / scene / camera ---------- */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05060d);
+scene.fog = new THREE.FogExp2(0x0a0c1a, 0.028);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, 0.1, 200);
+camera.position.set(7.5, 3.4, 8.5);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.2, 1.0, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 3.5;
+controls.maxDistance = 22;
+controls.maxPolarAngle = Math.PI*0.495;
+controls.minPolarAngle = 0.15;
+
+/* ---------- lights ---------- */
+scene.add(new THREE.HemisphereLight(0x3a4a7a, 0x0a0810, 0.55));
+const moon = new THREE.DirectionalLight(0x9fb8ff, 0.35);
+moon.position.set(-6, 12, 4);
+scene.add(moon);
+
+const key = new THREE.DirectionalLight(0xffe6d0, 1.15);
+key.position.set(6, 9, 6);
+key.castShadow = true;
+key.shadow.mapSize.set(2048,2048);
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 40;
+key.shadow.camera.left=-12; key.shadow.camera.right=12;
+key.shadow.camera.top=12; key.shadow.camera.bottom=-12;
+key.shadow.bias = -0.0004;
+scene.add(key);
+
+const rim = new THREE.DirectionalLight(0x7a4bff, 0.6);
+rim.position.set(-8, 5, -6);
+scene.add(rim);
+
+const fill = new THREE.PointLight(0xff2d78, 0.9, 20, 2);
+fill.position.set(-4, 2.5, 3);
+scene.add(fill);
+
+/* ---------- helpers ---------- */
+function box(w,h,d,mat){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.castShadow=true; m.receiveShadow=true; return m; }
+function cyl(rt,rb,h,mat,seg=24){ const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat); m.castShadow=true; m.receiveShadow=true; return m; }
+function sph(r,mat,seg=20){ const m=new THREE.Mesh(new THREE.SphereGeometry(r,seg,seg),mat); m.castShadow=true; m.receiveShadow=true; return m; }
+function cap(r,h,mat,seg=24){ const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,h,6,seg),mat); m.castShadow=true; m.receiveShadow=true; return m; }
+function tube(pts,r,mat,seg=10){ const c=new THREE.CatmullRomCurve3(pts); const m=new THREE.Mesh(new THREE.TubeGeometry(c,40,r,seg,false),mat); m.castShadow=true; m.receiveShadow=true; return m; }
+function neonMat(hex,em=2.4){ return new THREE.MeshStandardMaterial({color:hex,emissive:hex,emissiveIntensity:em,roughness:0.4,metalness:0.1}); }
+function glow(hex,i=1.4,d=14){ const l=new THREE.PointLight(hex,i,d,2); return l; }
+
+/* ---------- ground (wet asphalt) ---------- */
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(80,80),
+  new THREE.MeshStandardMaterial({color:0x0a0c12, metalness:0.55, roughness:0.22, envMapIntensity:1.1})
+);
+ground.rotation.x = -Math.PI/2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+/* ---------- neon tube sign (real 3D tube) ---------- */
+function neonTube(pts, r, hex, em){
+  const g = new THREE.Group();
+  const c = new THREE.CatmullRomCurve3(pts);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(c, 60, r, 10, false), neonMat(hex, em));
+  tube.castShadow = true;
+  g.add(tube);
+  const light = glow(hex, 1.6, 16);
+  light.position.copy(c.getPoint(0.5));
+  g.add(light);
+  return g;
+}
+function neonRect(w,h,hex,em){
+  const g = new THREE.Group();
+  const p = [new THREE.Vector3(-w/2,-h/2,0),new THREE.Vector3(w/2,-h/2,0),
+             new THREE.Vector3(w/2,h/2,0),new THREE.Vector3(-w/2,h/2,0)];
+  g.add(neonTube(p.concat([p[0]]), 0.05, hex, em));
+  return g;
+}
+
+/* ---------- building facade with neon signage ---------- */
+const facade = new THREE.Group();
+const wallMat = new THREE.MeshStandardMaterial({color:0x141826, metalness:0.3, roughness:0.7});
+const winMat  = new THREE.MeshStandardMaterial({color:0x0a0e18, emissive:0x2a3a6a, emissiveIntensity:0.5, metalness:0.6, roughness:0.3});
+
+// back wall
+const backWall = box(26, 9, 0.5, wallMat); backWall.position.set(0, 4.5, -6); facade.add(backWall);
+// side walls
+const sideL = box(0.5, 9, 20, wallMat); sideL.position.set(-13, 4.5, 0); facade.add(sideL);
+const sideR = box(0.5, 9, 20, wallMat); sideR.position.set(13, 4.5, 0); facade.add(sideR);
+// ceiling
+const ceil = box(26, 0.4, 20, wallMat); ceil.position.set(0, 9, 0); facade.add(ceil);
+
+// window grid on back wall
+for(let i=0;i<6;i++){
+  for(let j=0;j<3;j++){
+    const w = box(1.6, 1.4, 0.1, winMat);
+    w.position.set(-10 + i*4, 2.5 + j*2.4, -5.7);
+    facade.add(w);
+  }
+}
+// window grid on side walls
+for(let i=0;i<5;i++){
+  for(let j=0;j<3;j++){
+    const w = box(0.1, 1.4, 1.6, winMat);
+    w.position.set(-12.7, 2.5 + j*2.4, -8 + i*4);
+    facade.add(w);
+    const w2 = box(0.1, 1.4, 1.6, winMat);
+    w2.position.set(12.7, 2.5 + j*2.4, -8 + i*4);
+    facade.add(w2);
+  }
+}
+
+// large neon sign panels (volumetric boxes + tube frames)
+function signPanel(w,h,hex,em){
+  const g = new THREE.Group();
+  const panel = box(w, h, 0.15, new THREE.MeshStandardMaterial({color:0x0a0a12, metalness:0.4, roughness:0.5}));
+  g.add(panel);
+  const fr = neonRect(w*0.9, h*0.85, hex, em);
+  fr.position.z = 0.1;
+  g.add(fr);
+  return g;
+}
+const sign1 = signPanel(6, 3, 0xff2d78, 2.6); sign1.position.set(-6, 5.5, -5.7); facade.add(sign1);
+const sign2 = signPanel(5, 2.4, 0x22e6ff, 2.6); sign2.position.set(5, 5.8, -5.7); facade.add(sign2);
+const sign3 = signPanel(4, 2, 0xffb020, 2.4); sign3.position.set(-12.7, 5, 2); sign3.rotation.y = Math.PI/2; facade.add(sign3);
+const sign4 = signPanel(4, 2, 0x9b5bff, 2.4); sign4.position.set(12.7, 5, -2); sign4.rotation.y = -Math.PI/2; facade.add(sign4);
+
+// vertical neon strips
+function vStrip(x,z,hex){
+  const g = new THREE.Group();
+  const tube = neonTube([new THREE.Vector3(0,0,0),new THREE.Vector3(0,7,0)], 0.06, hex, 2.2);
+  g.add(tube);
+  g.position.set(x,0,z);
+  return g;
+}
+facade.add(vStrip(-12.4, -5.5, 0xff2d78));
+facade.add(vStrip(12.4, -5.5, 0x22e6ff));
+facade.add(vStrip(-12.4, 5.5, 0x9b5bff));
+facade.add(vStrip(12.4, 5.5, 0xffb020));
+scene.add(facade);
+
+/* ---------- ceiling neon strips ---------- */
+for(let i=0;i<3;i++){
+  const s = neonTube([new THREE.Vector3(-11,8.6,-3+i*3),new THREE.Vector3(11,8.6,-3+i*3)], 0.08, 0x88ccff, 1.8);
+  scene.add(s);
+}
+
+/* ---------- THE CAR (procedural, true 3D) ---------- */
+const car = new THREE.Group();
+const paint = new THREE.MeshStandardMaterial({color:0xd81f3a, metalness:0.9, roughness:0.28, envMapIntensity:1.3});
+const dark  = new THREE.MeshStandardMaterial({color:0x14161c, metalness:0.6, roughness:0.5});
+const glass = new THREE.MeshStandardMaterial({color:0x0a1420, metalness:0.9, roughness:0.08, envMapIntensity:1.5});
+const chrome= new THREE.MeshStandardMaterial({color:0xcfd6e0, metalness:1.0, roughness:0.15});
+const tireM = new THREE.MeshStandardMaterial({color:0x0c0d10, metalness:0.2, roughness:0.85});
+const rimM  = new THREE.MeshStandardMaterial({color:0x2a2f3a, metalness:0.9, roughness:0.3});
+const headM = neonMat(0xfff2c0, 3.0);
+const tailM = neonMat(0xff2244, 3.0);
+
+// body
+const body = box(4.4, 0.55, 1.9, paint); body.position.y = 0.55; car.add(body);
+// hood
+const hood = box(1.5, 0.18, 1.7, paint); hood.position.set(1.35, 0.82, 0); hood.rotation.z = -0.06; car.add(hood);
+// roof
+const roof = box(1.5, 0.16, 1.5, paint); roof.position.set(-0.15, 1.28, 0); car.add(roof);
+// rear deck
+const deck = box(1.0, 0.2, 1.8, paint); deck.position.set(-1.5, 0.85, 0); deck.rotation.z = 0.08; car.add(deck);
+// cabin glass
+const cabin = box(1.7, 0.5, 1.55, glass); cabin.position.set(-0.15, 1.0, 0); car.add(cabin);
+// windshield
+const wind = box(0.9, 0.5, 1.5, glass); wind.position.set(0.75, 1.0, 0); wind.rotation.z = -0.5; car.add(wind);
+// rear window
+const rearW = box(0.7, 0.4, 1.45, glass); rearW.position.set(-1.15, 1.0, 0); rearW.rotation.z = 0.55; car.add(rearW);
+// side skirts
+const skirtL = box(3.6, 0.12, 0.1, dark); skirtL.position.set(0, 0.32, 0.95); car.add(skirtL);
+const skirtR = box(3.6, 0.12, 0.1, dark); skirtR.position.set(0, 0.32, -0.95); car.add(skirtR);
+// front splitter
+const split = box(0.5, 0.1, 1.9, dark); split.position.set(2.1, 0.3, 0); car.add(split);
+// rear diffuser
+const diff = box(0.5, 0.15, 1.9, dark); diff.position.set(-2.1, 0.35, 0); car.add(diff);
+// spoiler
+const spL = box(0.08, 0.05, 0.15, dark); spL.position.set(-2.0, 1.0, 0.7); car.add(spL);
+const spR = box(0.08, 0.05, 0.15, dark); spR.position.set(-2.0, 1.0, -0.7); car.add(spR);
+const spW = box(0.35, 0.05, 1.5, paint); spW.position.set(-2.05, 1.05, 0); car.add(spW);
+// headlights
+const hlL = box(0.1, 0.12, 0.4, headM); hlL.position.set(2.2, 0.7, 0.55); car.add(hlL);
+const hlR = box(0.1, 0.12, 0.4, headM); hlR.position.set(2.2, 0.7, -0.55); car.add(hlR);
+// taillights
+const tlL = box(0.08, 0.12, 0.5, tailM); tlL.position.set(-2.2, 0.75, 0.55); car.add(tlL);
+const tlR = box(0.08, 0.12, 0.5, tailM); tlR.position.set(-2.2, 0.75, -0.55); car.add(tlR);
+// exhaust
+const exL = cyl(0.07,0.07,0.15,chrome,16); exL.rotation.z = Math.PI/2; exL.position.set(-2.25,0.35,0.35); car.add(exL);
+const exR = cyl(0.07,0.07,0.15,chrome,16); exR.rotation.z = Math.PI/2; exR.position.set(-2.25,0.35,-0.35); car.add(exR);
+// side mirrors
+const mirL = box(0.18,0.1,0.12,paint); mirL.position.set(0.55,1.0,1.0); car.add(mirL);
+const mirR = box(0.18,0.1,0.12,paint); mirR.position.set(0.55,1.0,-1.0); car.add(mirR);
+
+// wheels
+const wheelR = 0.36;
+function makeWheel(){
+  const g = new THREE.Group();
+  const tire = cyl(wheelR, wheelR, 0.28, tireM, 28); tire.rotation.x = Math.PI/2; g.add(tire);
+  const rim = cyl(wheelR*0.62, wheelR*0.62, 0.3, rimM, 24); rim.rotation.x = Math.PI/2; g.add(rim);
+  const hub = cyl(0.08,0.08,0.32,chrome,16); hub.rotation.x = Math.PI/2; g.add(hub);
+  for(let i=0;i<5;i++){
+    const spoke = box(0.06, wheelR*1.1, 0.05, rimM);
+    spoke.rotation.z = i*(Math.PI*2/5);
+    spoke.position.z = 0.02;
+    g.add(spoke);
+  }
+  return g;
+}
+const wheelPos = [[1.45,0.95],[1.45,-0.95],[-1.45,0.95],[-1.45,-0.95]];
+const wheels = [];
+wheelPos.forEach(p=>{
+  const w = makeWheel();
+  w.position.set(p[0], wheelR, p[1]);
+  car.add(w); wheels.push(w);
+});
+// headlight glow
+const hglow = glow(0xfff2c0, 1.2, 12); hglow.position.set(2.4,0.7,0); car.add(hglow);
+scene.add(car);
+
+/* ---------- THE CHARACTER (procedural, true 3D) ---------- */
+const char = new THREE.Group();
+const skin  = new THREE.MeshStandardMaterial({color:0xe8b48c, metalness:0.1, roughness:0.6});
+const hairM = new THREE.MeshStandardMaterial({color:0x1a1220, metalness:0.3, roughness:0.4});
+const jacket= new THREE.MeshStandardMaterial({color:0x2a2f4a, metalness:0.4, roughness:0.5});
+const pants = new THREE.MeshStandardMaterial({color:0x14161f, metalness:0.3, roughness:0.6});
+const bootM = new THREE.MeshStandardMaterial({color:0x0c0d12, metalness:0.5, roughness:0.4});
+const neonB = neonMat(0xff2d78, 2.0);
+
+// legs
+const legL = cap(0.09, 0.55, pants); legL.position.set(0.1, 0.55, 0); char.add(legL);
+const legR = cap(0.09, 0.55, pants); legR.position.set(-0.1, 0.55, 0); char.add(legR);
+// boots
+const bootL = box(0.14, 0.12, 0.28, bootM); bootL.position.set(0.1, 0.06, 0.05); char.add(bootL);
+const bootR = box(0.14, 0.12, 0.28, bootM); bootR.position.set(-0.1, 0.06, 0.05); char.add(bootR);
+// hips
+const hips = box(0.34, 0.2, 0.2, pants); hips.position.set(0, 0.95, 0); char.add(hips);
+// torso
+const torso = box(0.4, 0.55, 0.24, jacket); torso.position.set(0, 1.35, 0); char.add(torso);
+// jacket neon trim
+const trim = box(0.42, 0.05, 0.26, neonB); trim.position.set(0, 1.12, 0); char.add(trim);
+// shoulders
+const shL = sph(0.11, jacket); shL.position.set(0.22, 1.6, 0); char.add(shL);
+const shR = sph(0.11, jacket); shR.position.set(-0.22, 1.6, 0); char.add(shR);
+// arms
+const armL = cap(0.07, 0.4, jacket); armL.position.set(0.26, 1.3, 0.02); armL.rotation.z = 0.15; char.add(armL);
+const armR = cap(0.07, 0.4, jacket); armR.position.set(-0.26, 1.3, 0.02); armR.rotation.z = -0.15; char.add(armR);
+// hands
+const handL = sph(0.06, skin); handL.position.set(0.3, 1.05, 0.02); char.add(handL);
+const handR = sph(0.06, skin); handR.position.set(-0.3, 1.05, 0.02); char.add(handR);
+// neck
+const neck = cyl(0.06,0.07,0.12,skin,16); neck.position.set(0,1.68,0); char.add(neck);
+// head
+const head = sph(0.14, skin, 24); head.position.set(0, 1.85, 0); char.add(head);
+// hair (back + top)
+const hairBack = box(0.3, 0.35, 0.15, hairM); hairBack.position.set(0, 1.85, -0.08); char.add(hairBack);
+const hairTop = box(0.3, 0.12, 0.3, hairM); hairTop.position.set(0, 1.98, 0); char.add(hairTop);
+const ponytail = cap(0.05, 0.3, hairM); ponytail.position.set(0, 1.7, -0.18); ponytail.rotation.x = 0.4; char.add(ponytail);
+// visor (neon)
+const visor = box(0.24, 0.06, 0.05, neonB); visor.position.set(0, 1.87, 0.13); char.add(visor);
+scene.add(char);
+
+/* ---------- puddles (glossy reflective discs) ---------- */
+const puddleMat = new THREE.MeshStandardMaterial({color:0x1a2438, metalness:0.95, roughness:0.05, envMapIntensity:1.6});
+function puddle(x,z,r){
+  const p = new THREE.Mesh(new THREE.CircleGeometry(r, 32), puddleMat);
+  p.rotation.x = -Math.PI/2; p.position.set(x, 0.012, z); p.receiveShadow = true;
+  scene.add(p);
+}
+puddle(1.5, 1.8, 1.2);
+puddle(-2.5, 2.5, 1.6);
+puddle(3.5, -2.0, 1.0);
+puddle(-1.0, -3.0, 1.4);
+puddle(0.5, 3.5, 0.9);
+puddle(-4.0, -1.0, 1.1);
+
+/* ---------- rain (points) ---------- */
+const rainCount = 1200;
+const rainGeo = new THREE.BufferGeometry();
+const rainPos = new Float32Array(rainCount*3);
+const rainVel = new Float32Array(rainCount);
+for(let i=0;i<rainCount;i++){
+  rainPos[i*3]   = (Math.random()-0.5)*30;
+  rainPos[i*3+1] = Math.random()*12;
+  rainPos[i*3+2] = (Math.random()-0.5)*30;
+  rainVel[i] = 8 + Math.random()*6;
+}
+rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos,3));
+const rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({color:0x88aaff, size:0.05, transparent:true, opacity:0.5}));
+scene.add(rain);
+
+/* ---------- post processing ---------- */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight), 0.9, 0.6, 0.15);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* ---------- resize ---------- */
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  composer.setSize(innerWidth,innerHeight);
+});
+
+/* ---------- animation loop ---------- */
+const clock = new THREE.Clock();
+let frames = 0, fpsTimer = 0;
+const fpsEl = document.getElementById('fps');
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  // wheel spin
+  wheels.forEach(w=> w.rotation.z += dt*2.0);
+
+  // character idle sway
+  char.position.y = Math.sin(t*1.5)*0.015;
+  char.rotation.y = Math.sin(t*0.6)*0.05;
+  ponytail.rotation.x = 0.4 + Math.sin(t*2.0)*0.08;
+
+  // rain fall
+  const rp = rainGeo.attributes.position.array;
+  for(let i=0;i<rainCount;i++){
+    rp[i*3+1] -= rainVel[i]*dt;
+    if(rp[i*3+1] < 0){ rp[i*3+1] = 12; rp[i*3] = (Math.random()-0.5)*30; rp[i*3+2] = (Math.random()-0.5)*30; }
+  }
+  rainGeo.attributes.position.needsUpdate = true;
+
+  // flicker a couple of neon lights
+  fill.intensity = 0.9 + Math.sin(t*8)*0.15 + (Math.random()<0.02? -0.4:0);
+
+  controls.update();
+  composer.render();
+
+  // fps
+  frames++; fpsTimer += dt;
+  if(fpsTimer >= 0.5){ fpsEl.textContent = Math.round(frames/fpsTimer) + ' FPS'; frames=0; fpsTimer=0; }
+}
+animate();
+</script>
+</body>
+</html>

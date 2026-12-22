@@ -1,0 +1,2960 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI3DIndex | 198+ Agent-Native 3D Capabilities Supersource &amp; RSI Registry (@advancedsuperintelligence)</title>
+  <meta name="description" content="Stop letting AI agents build 3D worlds out of blind primitive boxes. 198 indexed 3D capabilities across 11 categories, 350,000+ routable CC0 assets, 6-layer Scene Stack Composer, and MCP / skill.md endpoints." />
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/favicon-180.png" />
+  <style>
+    :root {
+      --bg: #070b12;
+      --bg-grad: radial-gradient(circle at 18% 0%, #0f1f38 0%, #070b12 56%);
+      --nav-bg: rgba(10, 15, 25, 0.86);
+      --panel: #0d1422;
+      --panel-hi: #131d31;
+      --code-bg: #05080f;
+      --border: #1e2d45;
+      --border-hi: #2e476b;
+      --text: #eef2f6;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.13);
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      --mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    html[data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-grad: radial-gradient(circle at 18% 0%, #e0f2fe 0%, #f4f7fb 58%);
+      --nav-bg: rgba(255, 255, 255, 0.9);
+      --panel: #ffffff;
+      --panel-hi: #f1f5f9;
+      --code-bg: #0f172a;
+      --border: #cbd5e1;
+      --border-hi: #0284c7;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.11);
+      --emerald: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-grad);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    a { color: inherit; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 11px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+    }
+    .emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #38bdf8, #10b981);
+      display: grid;
+      place-items: center;
+      color: #04101c;
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-pill, button {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--panel-hi);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .nav-pill:hover, button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .nav-pill.active, button.active-mode {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    html[data-theme="dark"] .nav-pill.active,
+    html[data-theme="dark"] button.active-mode {
+      color: #04111f;
+    }
+    button.cta-pill {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .wrap {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 22px 18px 64px;
+    }
+
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 26px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(23px, 3.1vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      margin-bottom: 10px;
+      max-width: 920px;
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 14.5px;
+      max-width: 980px;
+      line-height: 1.58;
+    }
+    .hero-sub code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .stat-card {
+      background: var(--panel-hi);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 14px;
+    }
+    .stat-num {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stat-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .adventure-callout {
+      margin-top: 14px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.12), rgba(16, 185, 129, 0.12));
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-radius: 11px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .adventure-quote {
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .adventure-quote em {
+      color: var(--amber);
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .agent-console {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .console-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .console-title {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--emerald);
+    }
+    .console-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .c-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .console-body {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+    .console-pre {
+      flex: 1 1 520px;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .live-intent-wrap {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .live-intent-wrap.active { display: flex; }
+    .live-intent-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .live-intent-row input {
+      flex: 1 1 320px;
+      background: var(--panel-hi);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+
+    .supersource-cats {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+    .ss-cat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.14s ease;
+    }
+    .ss-cat-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .ss-cat-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .ss-cat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      gap: 6px;
+    }
+    .ss-cat-title {
+      font-size: 12.2px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .ss-cat-cnt {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--panel-hi);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+    .ss-cat-desc {
+      font-size: 10.8px;
+      color: var(--muted);
+      line-height: 1.35;
+      font-family: var(--sans);
+    }
+
+    .filter-shell {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .search-box {
+      flex: 1 1 290px;
+      background: var(--panel-hi);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    select.sort-sel {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--panel-hi);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      outline: none;
+    }
+    .cat-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cat-btn { border-radius: 999px; font-size: 11px; padding: 5px 11px; }
+    .cat-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    html[data-theme="dark"] .cat-btn.active { color: #04111f; }
+    .kbd-hint {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(365px, 1fr));
+      gap: 13px;
+    }
+    .grid.compact {
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+      gap: 9px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 11px;
+      transition: border-color 0.14s ease, transform 0.14s ease;
+    }
+    .card:hover, .card.focused { border-color: var(--border-hi); }
+    .card.focused { box-shadow: 0 0 0 2px var(--accent); }
+    .grid.compact .card { padding: 11px 13px; gap: 8px; }
+    .grid.compact .snippet-pre, .grid.compact .guardrail { display: none; }
+
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-meta-id { font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+    .card-title { font-size: 15px; font-weight: 700; line-height: 1.3; margin-top: 2px; }
+    .badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .b-green { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.4); }
+    .b-yellow { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .b-red { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .pill-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+    .leverage-pill {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+    .contract-pill, .tag-pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      background: var(--panel-hi);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .snippet-pre {
+      background: var(--code-bg);
+      color: #cbd5e1;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: var(--mono);
+      font-size: 11px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 128px;
+    }
+    .guardrail {
+      font-size: 11.5px;
+      color: var(--text);
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid var(--amber);
+      padding: 6px 9px;
+      border-radius: 4px;
+    }
+    .card-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    .workbench-view {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+    .workbench-view.active { display: block; }
+    .wb-layout {
+      display: grid;
+      grid-template-columns: 335px 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    @media (max-width: 920px) {
+      .wb-layout { grid-template-columns: 1fr; }
+    }
+    .wb-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 530px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .preset-btn {
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+    .preset-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .preset-btn.featured-duck {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+    .preset-btn.featured-duck.active {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: var(--amber);
+    }
+    .preset-name { font-weight: 700; font-size: 12.2px; }
+    .preset-sub { font-size: 10.3px; color: var(--muted); font-family: var(--mono); }
+    .wb-stage { display: flex; flex-direction: column; gap: 10px; }
+    #wbCanvasWrap {
+      width: 100%;
+      height: 440px;
+      background: #05080f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .wb-telemetry {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: rgba(5, 8, 15, 0.88);
+      border: 1px solid #1e2d45;
+      color: #34d399;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      pointer-events: none;
+      z-index: 5;
+      max-width: calc(100% - 210px);
+    }
+    .wb-telemetry.warn-raw {
+      color: #fca5a5;
+      border-color: #ef4444;
+      background: rgba(40, 8, 12, 0.9);
+    }
+    .wb-controls-overlay {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+      z-index: 5;
+    }
+    .wb-ba-bar {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(5, 8, 16, 0.92);
+      border: 1px solid #2e476b;
+      padding: 7px 10px;
+      border-radius: 11px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      flex-wrap: wrap;
+      justify-content: center;
+      width: max-content;
+      max-width: calc(100% - 24px);
+    }
+    .wb-ba-bar.visible { display: flex; }
+    .ba-btn {
+      font-family: var(--mono);
+      font-size: 11.2px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #cbd5e1;
+    }
+    .ba-btn.raw-active {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: #ef4444;
+      color: #fecaca;
+    }
+    .ba-btn.after-active {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: #10b981;
+      color: #a7f3d0;
+    }
+    .ba-hint {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #94a3b8;
+      padding: 0 4px;
+    }
+
+    .ab-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .ab-stage {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .ab-view-toggle {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .ab-wipe-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #060a14;
+      user-select: none;
+    }
+    .ab-wipe-wrap img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+    .ab-wipe-after {
+      clip-path: inset(0 0 0 var(--ab-split, 50%));
+    }
+    .ab-wipe-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--ab-split, 50%);
+      width: 2px;
+      background: #38bdf8;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.8);
+      pointer-events: none;
+    }
+    .ab-wipe-label {
+      position: absolute;
+      top: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(6, 10, 20, 0.84);
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+    .ab-wipe-label.left { left: 10px; color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+    .ab-wipe-label.right { right: 10px; color: #6ee7b7; border-color: rgba(16, 185, 129, 0.5); }
+    .ab-wipe-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: ew-resize;
+      margin: 0;
+    }
+    .ab-split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 820px) {
+      .ab-split-grid { grid-template-columns: 1fr; }
+    }
+    .ab-pane {
+      background: var(--panel-hi);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .ab-pane-head {
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+    }
+    .ab-pane.before .ab-pane-head { color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
+    .ab-pane.after .ab-pane-head { color: #6ee7b7; background: rgba(16, 185, 129, 0.08); }
+    .ab-pane-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050811;
+    }
+    .ab-pane-media img, .ab-pane-media iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      object-fit: cover;
+    }
+    .ab-bullets {
+      list-style: none;
+      padding: 11px 13px;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .ab-bullets li { display: flex; gap: 7px; align-items: flex-start; }
+    .ab-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 4px;
+    }
+    .ab-actions-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .ab-pending-banner {
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      background: rgba(56, 189, 248, 0.06);
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(3, 7, 15, 0.76);
+      backdrop-filter: blur(5px);
+      place-items: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .field input, .field select, .field textarea {
+      background: var(--panel-hi);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: var(--sans);
+      font-size: 13px;
+    }
+
+    footer {
+      margin-top: 38px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; font-family: var(--mono); font-size: 11.5px; }
+    .footer-links a { text-decoration: none; color: var(--muted); }
+    .footer-links a:hover { color: var(--accent); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 95;
+      background: #064e3b;
+      border: 1px solid #10b981;
+      color: #ecfdf5;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 10px 15px;
+      border-radius: 9px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.18s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* === TITAN PROTOCOL / SKYBENCH UNIFIED THEME (MATCHING ASI HUB) === */
+    :root {
+      --bg: #0b1018;
+      --bg-grad: radial-gradient(circle at 18% 0%, #14223a 0%, #0b1018 58%);
+      --panel: #131c2a;
+      --panel-hi: #192538;
+      --border: rgba(154, 179, 212, 0.28);
+      --border-hi: rgba(229, 184, 92, 0.72);
+      --text: #eef3fb;
+      --muted: #98abc7;
+      --gold: #e5b85c;
+      --gold-bright: #f5d58b;
+      --accent: #6ef4ff;
+    }
+    html[data-theme="dark"] .topbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, rgba(8, 12, 20, 0.72) 0%, rgba(8, 12, 20, 0.14) 78%, transparent 100%);
+      border-bottom: none;
+      backdrop-filter: none;
+    }
+    .topbar-inner {
+      max-width: 1460px;
+      padding: 0 18px 0 0;
+      align-items: flex-start;
+    }
+    .brand-plaque {
+      position: relative;
+      padding: 9px 36px 13px 14px;
+      background: url('/ui-frames/plaque-box.webp') 0 0 / 100% 100% no-repeat;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.68));
+    }
+    .emblem-img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 8px rgba(110, 244, 255, 0.35));
+    }
+    .brand-title span:first-child {
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: 1.4px;
+      background: linear-gradient(180deg, #fff2c2 0%, #e5b75a 58%, #b6802d 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .nav-links {
+      margin-top: 9px;
+      gap: 6px;
+    }
+    html[data-theme="dark"] .nav-pill, html[data-theme="dark"] .cta-pill {
+      border-radius: 6px;
+      border: 1px solid rgba(164, 188, 220, 0.36);
+      border-top-color: rgba(206, 224, 246, 0.45);
+      background: linear-gradient(180deg, rgba(28, 38, 55, 0.92) 0%, rgba(13, 19, 30, 0.96) 100%);
+      color: #e4ecf8;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+    }
+    html[data-theme="dark"] .nav-pill:hover, html[data-theme="dark"] .cta-pill:hover {
+      background: linear-gradient(180deg, rgba(64, 52, 28, 0.94) 0%, rgba(30, 24, 15, 0.97) 100%);
+      border-color: var(--gold);
+      color: #fff8e6;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48), 0 0 12px rgba(229, 184, 92, 0.28);
+    }
+    html[data-theme="dark"] .nav-pill.active {
+      background: linear-gradient(180deg, rgba(164, 118, 44, 0.46) 0%, rgba(78, 54, 18, 0.66) 100%);
+      border: 1.5px solid var(--gold);
+      color: #fff7e0;
+      box-shadow: 0 0 16px rgba(229, 184, 92, 0.36), inset 0 1px 0 rgba(255, 238, 188, 0.42);
+    }
+    html[data-theme="dark"] .cta-pill {
+      background: linear-gradient(180deg, rgba(178, 124, 46, 0.95), rgba(114, 74, 22, 0.98));
+      border-color: var(--gold);
+      color: #fff8e3;
+    }
+    .titan-hero {
+      position: relative;
+      width: 100%;
+      height: clamp(175px, 14vw, 255px);
+      overflow: hidden;
+      background: #111824;
+      border-bottom: 1px solid rgba(226, 182, 90, 0.24);
+    }
+    .titan-hero-bg {
+      position: absolute;
+      inset: 0;
+      background: url('/skybench-banner.webp') center top / cover no-repeat;
+    }
+    .titan-hero-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(9, 13, 22, 0.42) 0%, rgba(9, 13, 22, 0.06) 38%, rgba(11, 16, 24, 0.22) 76%, var(--bg) 100%),
+        linear-gradient(90deg, rgba(9, 13, 22, 0.34) 0%, transparent 18%, transparent 82%, rgba(9, 13, 22, 0.34) 100%);
+    }
+    main.wrap {
+      position: relative;
+      z-index: 10;
+      margin-top: -28px;
+    }
+    html[data-theme="dark"] .hero,
+    html[data-theme="dark"] .agent-console {
+      background: transparent;
+      border: 14px solid transparent;
+      border-image-source: url('/ui-frames/console-deck.webp');
+      border-image-slice: 28 248 24 248 fill;
+      border-image-width: 16px 132px 14px 132px;
+      border-image-outset: 7px 5px 5px 5px;
+      border-radius: 0;
+      filter: drop-shadow(0 16px 32px rgba(0, 0, 0, 0.58));
+      padding: 20px 22px 18px;
+    }
+    html[data-theme="dark"] .hero { margin-bottom: 24px; }
+    html[data-theme="dark"] .agent-console { margin-bottom: 24px; }
+    html[data-theme="dark"] .stat-card {
+      background: rgba(8, 13, 22, 0.86);
+      border: 1px solid rgba(154, 179, 212, 0.24);
+      border-left: 2.5px solid var(--gold);
+      border-radius: 6px;
+    }
+    html[data-theme="dark"] .stat-num { color: var(--gold-bright); }
+    html[data-theme="dark"] .eyebrow { color: var(--gold); }
+    html[data-theme="dark"] .cap-card {
+      background: transparent;
+      border: 10px solid transparent;
+      border-image-source: url('/ui-frames/card-std.webp');
+      border-image-slice: 56 56 56 56 fill;
+      border-image-width: 28px;
+      border-image-outset: 4px;
+      border-radius: 0;
+      filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.52));
+    }
+    html[data-theme="dark"] .cap-card:hover {
+      border-image-source: url('/ui-frames/card-act.webp');
+      transform: translateY(-2px);
+    }
+    html[data-theme="dark"] .c-tab, html[data-theme="dark"] .filter-pill {
+      border-radius: 999px;
+      border-color: rgba(154, 179, 212, 0.28);
+    }
+    html[data-theme="dark"] .c-tab.active, html[data-theme="dark"] .filter-pill.active {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, rgba(168, 122, 46, 0.42), rgba(98, 70, 24, 0.54));
+      color: #fff7e0;
+    }
+  </style>
+  <script defer src="https://asi.advancedsuperintelligence.workers.dev/_m.js" data-site="ai3dindex"></script>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a class="brand brand-plaque" href="#top">
+        <img class="emblem-img" src="/ai3dindex-emblem.webp" alt="AI3DIndex Emblem" width="44" height="44" />
+        <div>
+          <div class="brand-title">
+            <span>AI3DINDEX</span>
+            <span style="font-family:var(--mono);font-size:10.5px;color:var(--accent);font-weight:600;">// @ADVANCEDSUPERINTELLIGENCE</span>
+          </div>
+          <div class="brand-sub">OPEN AI SCIENCE · 3D SUPERSOURCE · RECURSIVELY SELF-IMPROVING</div>
+        </div>
+      </a>
+      <div class="nav-links">
+        <button class="nav-pill active" id="btnMode2D" title="Shortcut: 3">2D Capability Matrix</button>
+        <button class="nav-pill" id="btnMode3D" title="Shortcut: 3">3D Capability Workbench</button>
+        <a class="nav-pill" href="#abShowcase" id="btnNavShowcase">Showcase / Blind A/B</a>
+        <a class="nav-pill" href="https://skybench.advancedsuperintelligence.workers.dev/" target="_blank" rel="noopener">SkyBench 3D ↗</a>
+        <a class="nav-pill" href="https://asi.advancedsuperintelligence.workers.dev/" target="_blank" rel="noopener">All 19 ASI Apps ↗</a>
+        <button class="cta-pill" id="btnOpenSubmit">Submit Source →</button>
+        <a class="nav-pill" href="/llms.txt" target="_blank">/llms.txt</a>
+        <button class="nav-pill" id="btnThemeToggle">Light Mode</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="titan-hero" aria-hidden="true">
+    <div class="titan-hero-bg"></div>
+    <div class="titan-hero-vignette"></div>
+  </section>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div class="eyebrow">AGENT-NATIVE 3D CAPABILITY SUPERSOURCE · 0BSD / CC0 · 11 CATEGORIES · MCP + LLMS.TXT · RSI FLYWHEEL</div>
+      <h1>Stop letting AI agents build 3D worlds out of blind primitive boxes.</h1>
+      <p class="hero-sub">
+        A zero-bloat, Recursively Self-Improving (RSI) capability supersource built for autonomous coding agents—not human asset stores. Point Claude Code, Codex, GPT-6.3 Astra, Antigravity, Gemini, or Cursor at one <code>/skill.md</code> or <code>/mcp</code> endpoint to unlock verified MIT/Apache procedural engines, machine-queryable CC0 feeds, 630 look-dev recipes, and high-craft spatial contracts.
+      </p>
+      <div class="stats-strip">
+        <div class="stat-card"><div class="stat-num" id="statNodes">198</div><div class="stat-lbl">Indexed 3D Capabilities</div></div>
+        <div class="stat-card"><div class="stat-num">11 Categories</div><div class="stat-lbl">Engines · CAD · VFX · GIS · XR</div></div>
+        <div class="stat-card"><div class="stat-num">350,000+</div><div class="stat-lbl">Routable CC0 Assets, SFX &amp; DEMs</div></div>
+        <div class="stat-card"><div class="stat-num">0 MB</div><div class="stat-lbl">Hosted Binary Bloat</div></div>
+        <div class="stat-card"><div class="stat-num">9 MCP Tools</div><div class="stat-lbl">+ /skill.md &amp; Stack Composer</div></div>
+      </div>
+      <div class="adventure-callout">
+        <div class="adventure-quote">
+          &#x1F986; <strong>1980 Atari <em>Adventure</em> Challenge (Inspired by Comment #1):</strong>
+          <em>"Floating boxes with no collision is a square chasing a duck through a castle, just with a bigger GPU bill."</em>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="cta-pill" id="btnHeroDuckBeforeAfter">▶ Castle Before/After Toggle</button>
+          <button class="cta-pill" id="btnHeroObjectTest" style="border-color:var(--emerald);color:var(--emerald);background:rgba(16,185,129,0.12);">&#x1F4A1; Simple Object A/B Test (Brass Lamp)</button>
+          <button id="btnCopyDuckLink" title="Copy direct shareable Workbench URL">Copy Demo Link</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="agent-console" id="connectAgent">
+      <div class="console-head">
+        <div class="console-title">● Connect Your AI Agent (Zero-Install RSI Brain Plugin)</div>
+        <div class="console-tabs">
+          <button class="c-tab active" data-ctab="prompt">One-Line Prompt</button>
+          <button class="c-tab" data-ctab="cli">Claude Code / Codex / CLI</button>
+          <button class="c-tab" data-ctab="mcp">Streamable HTTP MCP</button>
+          <button class="c-tab" data-ctab="live">Test Intent</button>
+          <button class="c-tab" data-ctab="stack">Compose 6-Layer Stack</button>
+          <button class="c-tab" data-ctab="flywheel">Self-Improving Inbox</button>
+        </div>
+      </div>
+      <div id="promptGoalRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:9px;">
+  <input type="text" id="promptGoalInput" placeholder="Optional: type your 3D game, vehicle, character, or world idea to pre-hydrate /skill.md?q=..." style="flex:1 1 320px;background:var(--panel-hi);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 12px;font-family:var(--mono);font-size:12px;" />
+</div>
+<div class="console-body" id="consoleStaticWrap">
+  <pre class="console-pre" id="consoleCodeBox"></pre>
+  <div style="display:flex;flex-direction:column;gap:7px;justify-content:center;">
+    <button class="cta-pill" id="btnCopyConsole" style="padding:10px 16px;">Copy 1-Line Prompt</button>
+    <button class="nav-pill" id="btnCopyWebBundle" title="Pre-fetches /skill.md?q=... for Gemini Web or chats without live URL fetch" style="justify-content:center;">Copy Web-Chat Bundle</button>
+    <a class="nav-pill" id="linkOpenSkillMd" href="/skill.md" target="_blank" style="justify-content:center;">Open /skill.md &#8599;</a>
+  </div>
+</div>
+      <div class="live-intent-wrap" id="consoleLiveWrap">
+        <div class="live-intent-row">
+          <input type="text" id="liveIntentInput" value="medieval castle courtyard with navmesh duck chase, voronoi destruction, and 240hz collision" placeholder="Describe what your AI agent needs to build..." />
+          <button class="cta-pill" id="btnRunIntent">Resolve →</button>
+        </div>
+        <pre class="console-pre" id="liveIntentOutput" style="max-height:240px;">Click "Resolve →" to inspect the exact JSON contract an AI receives...</pre>
+      </div>
+    </section>
+
+    <section class="agent-console" id="abShowcase">
+      <div class="ab-head">
+        <div>
+          <div class="console-title">● BLIND FIRST-SHOT A/B SHOWCASE · SAME MODEL · IDENTICAL PROMPT · ZERO HAND-EDITING</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:3px;" id="abSubhead">
+            Side-by-side untouched single-shot WebGL outputs comparing raw model prompting vs. reading <code>/skill.md</code> first.
+          </div>
+        </div>
+        <div class="console-tabs" id="abModelTabs"></div>
+      </div>
+
+      <div class="ab-stage" id="abStageBody">
+        <div class="ab-pending-banner" id="abPendingNote" style="display:none;"></div>
+
+        <div id="abMediaRoot">
+          <div class="ab-view-toggle" style="margin-bottom:10px;">
+            <button class="c-tab active" id="btnAbViewSplit">Side-by-Side Cards</button>
+            <button class="c-tab" id="btnAbViewWipe">Interactive Wipe Slider</button>
+            <span style="font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:auto;" id="abMetaBadge"></span>
+          </div>
+
+          <div class="ab-wipe-wrap" id="abWipeWrap" style="display:none;--ab-split:50%;">
+            <img id="abWipeBeforeImg" alt="Without AI3DIndex raw first-shot" loading="lazy" />
+            <img id="abWipeAfterImg" class="ab-wipe-after" alt="With AI3DIndex skill.md first-shot" loading="lazy" />
+            <div class="ab-wipe-divider"></div>
+            <span class="ab-wipe-label left">WITHOUT AI3DIndex (Raw First-Shot)</span>
+            <span class="ab-wipe-label right">WITH AI3DIndex (/skill.md First-Shot)</span>
+            <input type="range" min="2" max="98" value="50" class="ab-wipe-range" id="abWipeRange" aria-label="Before and after comparison slider" />
+          </div>
+
+          <div class="ab-split-grid" id="abSplitGrid">
+            <div class="ab-pane before">
+              <div class="ab-pane-head">
+                <span>WITHOUT AI3DIndex (Raw First-Shot)</span>
+                <span id="abBeforeSize"></span>
+              </div>
+              <div class="ab-pane-media" id="abBeforeMedia"></div>
+              <ul class="ab-bullets" id="abBeforeBullets"></ul>
+            </div>
+            <div class="ab-pane after">
+              <div class="ab-pane-head">
+                <span>WITH AI3DIndex (/skill.md First-Shot)</span>
+                <span id="abAfterSize"></span>
+              </div>
+              <div class="ab-pane-media" id="abAfterMedia"></div>
+              <ul class="ab-bullets" id="abAfterBullets"></ul>
+            </div>
+          </div>
+          <div id="abTakeawayBox" style="display:none;margin-top:12px;padding:12px 15px;border-radius:10px;border:1px solid rgba(56,189,248,0.28);background:rgba(56,189,248,0.06);font-size:12.8px;line-height:1.55;color:var(--text);"></div>
+        </div>
+
+        <div class="ab-actions">
+          <div class="ab-actions-group">
+            <button class="cta-pill" id="btnAbLaunchWebGL">▶ Launch Live Dual-WebGL Split</button>
+            <button class="nav-pill" id="btnAbUnloadWebGL" style="display:none;border-color:rgba(239,68,68,0.55);color:#fca5a5;">✕ Unload WebGL</button>
+            <button class="nav-pill" id="btnAbCopyPrompt">Copy Exact A/B Test Prompt</button>
+          </div>
+          <div class="ab-actions-group">
+            <a class="nav-pill" id="abLinkBeforeHtml" href="./examples/gemini-4-neon-before.html" target="_blank" rel="noopener">Open Raw before.html ↗</a>
+            <a class="nav-pill" id="abLinkAfterHtml" href="./examples/gemini-4-neon-after.html" target="_blank" rel="noopener">Open Raw after.html ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workbench-view" id="workbenchSection">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div class="eyebrow" style="margin-bottom:2px;">INTERACTIVE 3D CAPABILITY WORKBENCH (THREE.JS r186 · LAZY-LOADED 60 FPS ESM)</div>
+          <div style="font-size:13.5px;color:var(--muted);">Flip the 1980 <em>Adventure</em> Square-vs-Duck toggle (drive with <code>WASD</code>!), run the Simple Object Brass Lamp A/B test, shatter Voronoi pillars, or inspect spline railways.</div>
+        </div>
+        <button id="btnCloseWorkbench">← Return to 2D Capability Matrix</button>
+      </div>
+      <div class="wb-layout">
+        <div class="wb-sidebar" id="wbPresetList">
+          <button class="preset-btn featured-duck active" data-preset="adventure_duck">
+            <span class="preset-name">0. &#x1F986; "Square Chasing a Duck" (Before vs. After)</span>
+            <span class="preset-sub">Raw LLM Floating/Clipping vs. Y=0 + 240Hz + NavMesh</span>
+          </button>
+          <button class="preset-btn featured-duck" data-preset="object_ab_lamp" style="border-color:rgba(16,185,129,0.55);">
+            <span class="preset-name">0B. &#x1F4A1; Simple Object A/B Test: Brass Banker's Lamp</span>
+            <span class="preset-sub">Raw LLM 3-Primitive Stick vs. Lathe + Glass IOR + Pivots</span>
+          </button>
+          <button class="preset-btn" data-preset="pbr_forest">
+            <span class="preset-name">1. RoomEnvironment Metallic IBL + Instanced Pines</span>
+            <span class="preset-sub">ez-tree / SmartImposter · 160 trees · 3 draw calls</span>
+          </button>
+          <button class="preset-btn" data-preset="wet_night">
+            <span class="preset-name">2. #503 Wet Night Street &amp; Neon Puddle Look-Dev</span>
+            <span class="preset-sub">petergpt/cpp-3d-styles MIT-0 recipe port</span>
+          </button>
+          <button class="preset-btn" data-preset="clay_creatures">
+            <span class="preset-name">3. Smooth-Blended Claymation &amp; Creature Herd</span>
+            <span class="preset-sub">fournarin/claymation + procedural-animals (12fps)</span>
+          </button>
+          <button class="preset-btn" data-preset="substep_pinball">
+            <span class="preset-name">4. 240Hz Sub-Stepped High-Speed Pinball Arena</span>
+            <span class="preset-sub">Blueprint D · 4 sub-steps/frame · zero wall tunneling</span>
+          </button>
+          <button class="preset-btn" data-preset="voronoi_shatter">
+            <span class="preset-name">5. Real-Time 3D Voronoi Shatter &amp; Debris Bounce</span>
+            <span class="preset-sub">@dgreenheck/three-pinata · dual outer/inner materials</span>
+          </button>
+          <button class="preset-btn" data-preset="spline_railway">
+            <span class="preset-name">6. Zero-Twist Centripetal Spline Railway &amp; Viaduct</span>
+            <span class="preset-sub">@scenoco-three/splines · horizontal binormal projection</span>
+          </button>
+          <button class="preset-btn" data-preset="ocean_buoyancy">
+            <span class="preset-name">7. 4-Pontoon Archimedes Ocean Buoyancy &amp; Pitch/Roll</span>
+            <span class="preset-sub">Blueprint H · 4-corner hull wave torque integration</span>
+          </button>
+        </div>
+        <div class="wb-stage">
+          <div id="wbCanvasWrap">
+            <div class="wb-telemetry" id="wbHud">Standby — WebGL initializes on first Workbench open...</div>
+            <div class="wb-controls-overlay">
+              <button id="btnMutateSeed">Mutate / Trigger</button>
+              <button id="btnToggleWire">Wireframe</button>
+            </div>
+            <div class="wb-ba-bar" id="wbBeforeAfterBar">
+              <button type="button" class="ba-btn" id="btnDuckBefore">❌ BEFORE: Raw LLM ($3.80 GPU Bill)</button>
+              <button type="button" class="ba-btn after-active" id="btnDuckAfter">✅ AFTER: With AI3DIndex</button>
+              <button type="button" class="ba-btn" id="btnDuckSfx">&#x1F50A; Retro SFX: Off</button>
+              <span class="ba-hint">Space: flip · WASD: drive Square Knight</span>
+            </div>
+          </div>
+          <pre class="snippet-pre" id="wbRecipeCode" style="max-height:118px;"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="11-Category 3D Supersource Directory">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+        <div class="eyebrow" style="margin:0;">SUPERSOURCE TAXONOMY · BROWSE BY 3D ENGINEERING CATEGORY (CLICK ANY DOMAIN)</div>
+        <button id="btnResetCategory" style="display:none;font-size:11px;padding:4px 10px;">✕ Show All 11 Categories</button>
+      </div>
+      <div class="supersource-cats" id="categoryGrid"></div>
+    </section>
+
+    <section class="filter-shell" id="matrixControls">
+      <div class="filter-top">
+        <input type="search" class="search-box" id="searchInput" placeholder="Press / to search 198 indexed capabilities & 20 license audits (e.g. astra, navmesh, voronoi, nurbs, vrm, splats, jolt, dem, r187)..." />
+        <select class="sort-sel" id="pillarSelect">
+          <option value="all">Pillar: All Domains</option>
+        </select>
+        <select class="sort-sel" id="sortSelect">
+          <option value="leverage">Sort: Highest AI Leverage</option>
+          <option value="tokens">Sort: Lowest Token Cost</option>
+          <option value="zero_byte">Sort: Zero-Byte Procedural First</option>
+          <option value="az">Sort: Capability Name (A to Z)</option>
+        </select>
+        <button id="btnDensity">Density: Detailed</button>
+      </div>
+      <div class="cat-row">
+        <div class="cat-pills">
+          <button class="cat-btn active" data-cat="all">All Capabilities (186)</button>
+          <button class="cat-btn" data-cat="generators">Zero-Byte Generators (ESM / WASM / WGSL)</button>
+          <button class="cat-btn" data-cat="cc0">Verified CC0 &amp; Public-Domain Feeds</button>
+          <button class="cat-btn" data-cat="lookdev">Look-Dev, Shaders &amp; Spatial Audio (630+)</button>
+          <button class="cat-btn" data-cat="guardrails">Anti-Hallucination Guardrails &amp; Physics</button>
+          <button class="cat-btn" data-cat="ledger">License Provenance Ledger (G / Y / R)</button>
+        </div>
+        <div class="kbd-hint">/ search · ↑↓←→ focus · C copy AI recipe · 3 workbench</div>
+      </div>
+    </section>
+
+    <section class="grid" id="cardsGrid"></section>
+
+    <section style="margin-top:24px;background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div>
+        <strong style="font-size:14px;">Have a permissive MIT/0BSD/Apache-2.0 3D generator, shader corpus, or CC0 asset feed?</strong>
+        <div style="font-size:12.5px;color:var(--muted);">Submit any GitHub repo or API endpoint to queue an automated SPDX license &amp; binary-contamination check.</div>
+      </div>
+      <button class="cta-pill" id="btnOpenSubmitFooter">Submit 3D Capability URL →</button>
+    </section>
+
+    <footer>
+      <div>
+        <strong>@advancedsuperintelligence</strong> · Built &amp; hosted on Cloudflare edge · Open code (<code>0BSD</code>) &amp; data (<code>CC0-1.0</code>)
+      </div>
+      <div class="footer-links">
+        <a href="https://asi.advancedsuperintelligence.workers.dev/" target="_blank" rel="noopener">ASI Hub (19 Apps)</a>
+        <a href="https://skybench.advancedsuperintelligence.workers.dev/" target="_blank" rel="noopener">SkyBench 3D</a>
+        <a href="/skill.md" target="_blank">/skill.md</a>
+        <a href="/llms.txt" target="_blank">/llms.txt</a>
+        <a href="/api/categories" target="_blank">/api/categories</a>
+        <a href="/mcp" target="_blank">/mcp</a>
+        <a href="/api/compose-stack?scene=medieval+castle+chase" target="_blank">/api/compose-stack</a>
+        <a href="/v1/index.min.json" target="_blank">/v1/index.min.json</a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="submitModal">
+    <form class="modal" id="submitForm">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:16px;">Submit 3D Generator or CC0 Feed</strong>
+        <button type="button" id="btnCloseModal">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);">
+        Every submission is checked against our SPDX provenance rule (<code>MIT</code> / <code>MIT-0</code> / <code>0BSD</code> / <code>Apache-2.0</code> / <code>CC0-1.0</code>) and scanned for unverified third-party binaries before indexing.
+      </p>
+      <div class="field">
+        <label>CAPABILITY / REPOSITORY NAME *</label>
+        <input type="text" id="subTitle" required placeholder="e.g. recast-navigation-js or USGS 3DEP DEM Feed" />
+      </div>
+      <div class="field">
+        <label>GITHUB REPO OR API ENDPOINT URL *</label>
+        <input type="url" id="subUrl" required placeholder="https://github.com/owner/repo" />
+      </div>
+      <div class="field">
+        <label>CAPABILITY PILLAR</label>
+        <select id="subCat">
+          <option value="generators">Zero-Byte Generator (Parametric ESM / WASM / WGSL)</option>
+          <option value="cc0">Verified CC0 / Public-Domain Asset Feed</option>
+          <option value="lookdev">Look-Dev, Shader Recipe, or Procedural Web Audio</option>
+          <option value="guardrails">Physics, Optimization, MCP, or Guardrail Blueprint</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>DETECTED LICENSE</label>
+        <select id="subLicense">
+          <option value="MIT">MIT / MIT-0 / 0BSD / ISC</option>
+          <option value="CC0-1.0">CC0-1.0 / Public Domain</option>
+          <option value="Apache-2.0">Apache-2.0 / BSD-3-Clause</option>
+          <option value="UNSURE_RUN_AUDITOR">Unsure — Queue SPDX License Auditor</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>WHY AI AGENTS NEED THIS (OPTIONAL)</label>
+        <textarea id="subNotes" rows="2" placeholder="e.g. Generates watertight manifold bridges in <5KB ESM with zero external textures..."></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+        <button type="button" id="btnCancelModal">Cancel</button>
+        <button type="submit" class="cta-pill">Queue for SPDX Audit →</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast">Copied to clipboard</div>
+
+  <script type="module">
+    const ORIGIN = window.location.origin.startsWith("http")
+      ? window.location.origin
+      : "https://ai3dindex.advancedsuperintelligence.workers.dev";
+
+    let catalog = [];
+    let ledger = { entries: [], summary: { green: 5, yellow: 6, red: 9, total: 20 } };
+    let activeCat = "all";
+    let activePillar = "all";
+    let activeTaxonomyCat = "all";
+    let activeConsoleTab = "prompt";
+    let compactMode = false;
+    let focusedIdx = -1;
+    let currentVisibleList = [];
+
+    const SUPERSOURCE_CATEGORIES = [
+      { slug: "all", icon: "🌐", label: "All 11 Supersource Domains", desc: "Complete 198-node index: engines, generators, CAD, physics, AI, shaders, GIS, XR & CC0 feeds" },
+      { slug: "engines_and_compilers", icon: "⚙️", label: "Engines, WebGPU & Compilers", desc: "Three.js WebGPU/TSL, Babylon v9, PlayCanvas v2, TypeGPU, OpenUSD, Blender MCP & Astra CC0 Cases" },
+      { slug: "procedural_worlds_and_nature", icon: "🌲", label: "Worlds, Foliage & Architecture", desc: "Trees, succulents, hydraulic erosion, cliffs, dungeons, cities, WFC tiles, splines & Simplex 4D" },
+      { slug: "cad_robotics_and_fabrication", icon: "🦾", label: "CAD, NURBS, Robotics & CSG", desc: "Manifold WASM, Replicad, JSCAD, build123d STEP, verb-nurbs lofts, URDF robots & subdivision" },
+      { slug: "physics_and_destruction", icon: "💥", label: "Physics, Fracture & Vehicles", desc: "Rapier 240Hz, Jolt soft-bodies/vehicles, WebGPU AVBD cloth, Voronoi shattering & cannon-es" },
+      { slug: "characters_ai_and_nav", icon: "🏃", label: "Characters, VRM, IK & NavMesh", desc: "24 SDF animals, VRM avatars, FABRIK/CCD IK, ecctrl stairs rig, MediaPipe mocap & Recast/NavCat" },
+      { slug: "vfx_shaders_and_audio", icon: "✨", label: "Shaders, VFX, Film & Audio", desc: "630 MIT-0 film looks, TSL fire/smoke, CustomShaderMaterial, SSGI, N8AO, Tone.js, ZzFX & cameras" },
+      { slug: "splats_and_pathtracing", icon: "🔮", label: "Gaussian Splats, Raytrace & AI", desc: "Spark 3DGS, GaussianSplats3D, GPU Path Tracer, TripoSR, TRELLIS & ArmorLab RTX 4090 PBR" },
+      { slug: "geospatial_and_science", icon: "🌍", label: "Geospatial, 3D Cities & Science", desc: "Cesium, OpenFreeMap 3D cities, Overture 2.3B buildings, Potree LiDAR, DEMs, NASA & 3D proteins" },
+      { slug: "xr_ui_and_multiplayer", icon: "🥽", label: "WebXR, AR, UI & Multiplayer", desc: "Quest/Vision Pro XR, model-viewer AR, 120-FPS Flexbox UI, WebGPU Glyph, Colyseus & Trystero P2P" },
+      { slug: "cc0_assets_and_feeds", icon: "📦", label: "CC0 Asset APIs & Model Kits", desc: "Poly Haven HDRIs, ambientCG NormalGL, Kenney 50k, Mint 8.9k, Quaternius, KayKit & Poly.Pizza" },
+      { slug: "guardrails_and_contracts", icon: "🛡️", label: "Guardrails & Object Blueprints", desc: "Box3 Y=0, RoomEnvironment IBL, r187 migration, Lathe/Bevel high-craft props & greedy voxels" }
+    ];
+
+    const CONSOLE_SNIPPETS = {
+      prompt: `Use ${ORIGIN}/skill.md to build me an interactive 3D [insert any object, world, game, or scene idea].`,
+      cli: `curl -sG "${ORIGIN}/api/search" --data-urlencode "code=hinge pivot,contact shadows" --data-urlencode "assets=brass material" --data-urlencode "scope=minimal"`,
+      mcp: `{
+  "mcpServers": {
+    "ai3dindex": {
+      "type": "streamable-http",
+      "url": "${ORIGIN}/mcp"
+    }
+  }
+}`,
+      flywheel: `Loading live self-improving flywheel telemetry from ${ORIGIN}/api/flywheel-stats ...`
+    };
+
+    const toastEl = document.getElementById("toast");
+    function notify(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => toastEl.classList.remove("show"), 2000);
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    const savedTheme = localStorage.getItem("ai3dindex_theme") || "dark";
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("ai3dindex_theme", t);
+      document.getElementById("btnThemeToggle").textContent = t === "dark" ? "Light Mode" : "Dark Mode";
+    }
+    applyTheme(savedTheme);
+    document.getElementById("btnThemeToggle").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      applyTheme(cur === "dark" ? "light" : "dark");
+    };
+
+    function updateConsole() {
+      const staticWrap = document.getElementById("consoleStaticWrap");
+      const liveWrap = document.getElementById("consoleLiveWrap");
+      const runBtn = document.getElementById("btnRunIntent");
+      if (activeConsoleTab === "live" || activeConsoleTab === "stack") {
+        staticWrap.style.display = "none";
+        liveWrap.classList.add("active");
+        runBtn.textContent = activeConsoleTab === "stack" ? "Compose 6-Layer Stack →" : "Resolve Capabilities →";
+      } else {
+        staticWrap.style.display = "flex";
+        liveWrap.classList.remove("active");
+        const box = document.getElementById("consoleCodeBox");
+        box.textContent = CONSOLE_SNIPPETS[activeConsoleTab];
+        if (activeConsoleTab === "flywheel") {
+          fetch("./api/flywheel-stats").then(r => r.json()).then(d => {
+            box.textContent = JSON.stringify(d, null, 2);
+          }).catch(() => {
+            box.textContent = "Flywheel endpoint ready (/api/flywheel-stats).";
+          });
+        }
+      }
+    }
+    updateConsole();
+
+    document.querySelectorAll(".c-tab").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".c-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeConsoleTab = btn.dataset.ctab;
+        updateConsole();
+      };
+    });
+
+    const promptGoalEl = document.getElementById("promptGoalInput");
+function currentPromptDirective() {
+  const g = (promptGoalEl?.value || "").trim();
+  const skillHref = g ? `${ORIGIN}/skill.md?q=${encodeURIComponent(g)}` : `${ORIGIN}/skill.md`;
+  const linkEl = document.getElementById("linkOpenSkillMd");
+  if (linkEl) linkEl.href = g ? `/skill.md?q=${encodeURIComponent(g)}` : "/skill.md";
+  return g ? `Use ${skillHref} to build me an interactive 3D ${g} in a single self-contained Three.js HTML file.` : CONSOLE_SNIPPETS.prompt;
+}
+if (promptGoalEl) {
+  promptGoalEl.addEventListener("input", () => {
+    if (activeConsoleTab === "prompt") document.getElementById("consoleCodeBox").textContent = currentPromptDirective();
+  });
+}
+const bundleBtn = document.getElementById("btnCopyWebBundle");
+if (bundleBtn) {
+  bundleBtn.onclick = async () => {
+    const g = (promptGoalEl?.value || "").trim();
+    const url = g ? `./skill.md?q=${encodeURIComponent(g)}` : "./skill.md";
+    bundleBtn.textContent = "Hydrating...";
+    try {
+      const txt = await (await fetch(url)).text();
+      const goalLabel = g || "[insert your 3D object, vehicle, character, world, or game idea]";
+      await navigator.clipboard.writeText(`Build me an interactive 3D ${goalLabel} in a single self-contained Three.js HTML file using this AI3DIndex v4.6 capability spec:\n\n${txt}`);
+      notify("Copied pre-hydrated Web-Chat Bundle!");
+    } catch { notify("Failed to fetch /skill.md"); }
+    bundleBtn.textContent = "Copy Web-Chat Bundle";
+  };
+}
+document.getElementById("btnCopyConsole").onclick = () => {
+  if (activeConsoleTab === "prompt") { navigator.clipboard.writeText(currentPromptDirective()); notify("Copied AI3DIndex 1-line prompt!"); return; }
+      navigator.clipboard.writeText(CONSOLE_SNIPPETS[activeConsoleTab] || CONSOLE_SNIPPETS.prompt);
+      notify("Copied AI3DIndex agent directive!");
+    };
+
+    async function runLiveIntent() {
+      const q = document.getElementById("liveIntentInput").value.trim();
+      const out = document.getElementById("liveIntentOutput");
+      const isStack = activeConsoleTab === "stack";
+      const t0 = performance.now();
+      try {
+        const endpoint = isStack
+          ? `./api/compose-stack?scene=${encodeURIComponent(q)}`
+          : `./api/search?q=${encodeURIComponent(q)}&limit=5`;
+        const res = await fetch(endpoint);
+        if (res.ok) {
+          const data = await res.json();
+          out.textContent = JSON.stringify(data, null, 2);
+          return;
+        }
+      } catch {}
+      const terms = q.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+      const hits = catalog
+        .map(n => ({
+          id: n.id,
+          name: n.name,
+          category: n.category,
+          spdx: n.license.spdx,
+          leverage: n.leverage_badge,
+          score: terms.reduce((acc, w) => acc + (JSON.stringify(n).toLowerCase().includes(w) ? 1 : 0), 0)
+        }))
+        .filter(x => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 5);
+      out.textContent = JSON.stringify({ registry: "AI3DIndex", resolved_ms: Math.round(performance.now() - t0), results: hits }, null, 2);
+    }
+    document.getElementById("btnRunIntent").onclick = runLiveIntent;
+
+    function renderCategoryExplorer() {
+      const counts = { all: catalog.length };
+      for (const n of catalog) {
+        const c = n.category || "guardrails_and_contracts";
+        counts[c] = (counts[c] || 0) + 1;
+      }
+      const grid = document.getElementById("categoryGrid");
+      const resetBtn = document.getElementById("btnResetCategory");
+      resetBtn.style.display = activeTaxonomyCat === "all" ? "none" : "inline-flex";
+      grid.innerHTML = SUPERSOURCE_CATEGORIES.map(c => `
+        <button type="button" class="ss-cat-card ${activeTaxonomyCat === c.slug ? "active" : ""}" data-taxcat="${c.slug}">
+          <div class="ss-cat-top">
+            <span class="ss-cat-title">${c.icon} ${esc(c.label)}</span>
+            <span class="ss-cat-cnt">${counts[c.slug] || 0}</span>
+          </div>
+          <div class="ss-cat-desc">${esc(c.desc)}</div>
+        </button>
+      `).join("");
+      grid.querySelectorAll("[data-taxcat]").forEach(btn => {
+        btn.onclick = () => {
+          activeTaxonomyCat = btn.dataset.taxcat;
+          if (activeCat === "ledger") {
+            activeCat = "all";
+            document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === "all"));
+          }
+          switchViewMode("2d");
+          renderCategoryExplorer();
+          renderMatrix();
+        };
+      });
+      resetBtn.onclick = () => {
+        activeTaxonomyCat = "all";
+        renderCategoryExplorer();
+        renderMatrix();
+      };
+    }
+
+    async function boot() {
+      const [cRes, sRes] = await Promise.all([
+        fetch("./v1/index.min.json"),
+        fetch("./v1/skybench_harvest.min.json")
+      ]);
+      catalog = await cRes.json();
+      ledger = await sRes.json();
+      document.getElementById("statNodes").textContent = catalog.length;
+      document.querySelector('[data-cat="all"]').textContent = `All Capabilities (${catalog.length})`;
+      document.querySelector('[data-cat="ledger"]').textContent = `License Provenance Ledger (${ledger.summary.green}G / ${ledger.summary.yellow}Y / ${ledger.summary.red}R)`;
+      document.getElementById("searchInput").placeholder = `Press / to search ${catalog.length} indexed capabilities across 11 categories (e.g. astra, navmesh, voronoi, nurbs, vrm, splats, jolt, dem, r187)...`;
+
+      const pillars = Array.from(new Set(catalog.map(n => n.pillar).filter(Boolean))).sort();
+      const pSel = document.getElementById("pillarSelect");
+      pSel.innerHTML = `<option value="all">Pillar: All ${pillars.length} Sub-Pillars</option>` +
+        pillars.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+
+      renderCategoryExplorer();
+      renderMatrix();
+
+      const params = new URLSearchParams(window.location.search);
+      const wbParam = params.get("wb") || (window.location.hash === "#adventure" ? "adventure_duck" : "");
+      if (wbParam) {
+        const mapped = wbParam === "adventure" ? "adventure_duck" : (wbParam === "lamp" ? "object_ab_lamp" : wbParam);
+        openWorkbench(mapped);
+      }
+    }
+
+    function copyNodeRecipe(node) {
+      const payload = `Use AI3DIndex capability '${node.name}' [${node.license.spdx}] (${node.source_url}).
+Spatial contract: ${node.spatial_contract.up_axis}-up, ${node.spatial_contract.unit_scale}.
+Recipe:
+${node.ai_invocation.minimal_working_snippet}
+Guardrail: ${(node.ai_invocation.pitfalls || []).join(" ")}
+Optional feedback with permission after testing (replace PASS with 1 for success or 0 for failure):
+${ORIGIN}/api/resolve?verify=${encodeURIComponent(node.id)}&worked=PASS`;
+      navigator.clipboard.writeText(payload);
+      notify(`Copied self-improving AI recipe: ${node.id}`);
+    }
+
+    function detectWorkbenchPreset(id) {
+      if (id.includes("lathe") || id.includes("subdivide") || id.includes("jscad") || id.includes("nurbs")) return "object_ab_lamp";
+      if (id.includes("recast") || id.includes("navcat") || id.includes("spatial-grounding") || id.includes("mesh-bvh") || id.includes("yuka")) return "adventure_duck";
+      if (id.includes("pinata") || id.includes("fracture")) return "voronoi_shatter";
+      if (id.includes("spline")) return "spline_railway";
+      if (id.includes("buoyancy") || id.includes("bottle-sea")) return "ocean_buoyancy";
+      if (id.includes("tree") || id.includes("imposter") || id.includes("pbr-lighting")) return "pbr_forest";
+      if (id.includes("cpp-3d-styles") || id.includes("water")) return "wet_night";
+      if (id.includes("claymation") || id.includes("animals")) return "clay_creatures";
+      if (id.includes("240hz") || id.includes("rapier") || id.includes("jolt")) return "substep_pinball";
+      return "";
+    }
+
+    function renderMatrix() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const sortMode = document.getElementById("sortSelect").value;
+      const grid = document.getElementById("cardsGrid");
+      grid.classList.toggle("compact", compactMode);
+      focusedIdx = -1;
+
+      if (activeCat === "ledger") {
+        const localSubs = JSON.parse(localStorage.getItem("ai3dindex_local_subs") || "[]");
+        const allEntries = [...localSubs, ...ledger.entries].filter(e => !q || JSON.stringify(e).toLowerCase().includes(q));
+        currentVisibleList = allEntries;
+        grid.innerHTML = allEntries.map((e, i) => {
+          const bClass = e.verdict === "GREEN" ? "b-green" : (e.verdict === "YELLOW" ? "b-yellow" : "b-red");
+          return `
+            <article class="card" data-idx="${i}">
+              <div>
+                <div class="card-head">
+                  <div>
+                    <div class="card-meta-id">${esc(e.id)} // ${esc(e.creator || "Community Queue")}</div>
+                    <div class="card-title">${esc(e.name)}</div>
+                  </div>
+                  <span class="badge ${bClass}">${esc(e.verdict)} · ${esc(e.spdx)}</span>
+                </div>
+                <div class="pill-strip" style="margin-top:8px;">
+                  <span class="leverage-pill">${esc(e.action)}</span>
+                </div>
+                <div class="guardrail" style="margin-top:10px;border-left-color:var(--accent);background:var(--accent-soft);">
+                  ${esc(e.takeaway)}
+                </div>
+              </div>
+              <div class="card-actions">
+                <a class="nav-pill" href="${esc(e.url)}" target="_blank" rel="noopener">Inspect World ↗</a>
+                ${e.repo && e.repo !== "N/A" ? `<a class="nav-pill" href="${esc(e.repo)}" target="_blank" rel="noopener">GitHub Repo ↗</a>` : ""}
+              </div>
+            </article>
+          `;
+        }).join("");
+        return;
+      }
+
+      let pool = catalog.filter(n => activeCat === "all" || n.ui_bucket === activeCat);
+      if (activeTaxonomyCat !== "all") pool = pool.filter(n => n.category === activeTaxonomyCat);
+      if (activePillar !== "all") pool = pool.filter(n => n.pillar === activePillar);
+      if (q) pool = pool.filter(n => JSON.stringify(n).toLowerCase().includes(q));
+
+      pool = [...pool].sort((a, b) => {
+        if (sortMode === "tokens") return (a.ai_invocation?.token_cost_estimate || 999) - (b.ai_invocation?.token_cost_estimate || 999);
+        if (sortMode === "zero_byte") {
+          const za = a.ui_bucket === "generators" ? 0 : (a.ui_bucket === "lookdev" ? 1 : 2);
+          const zb = b.ui_bucket === "generators" ? 0 : (b.ui_bucket === "lookdev" ? 1 : 2);
+          return za - zb || ((b.leverage_score || 0) - (a.leverage_score || 0));
+        }
+        if (sortMode === "az") return a.name.localeCompare(b.name);
+        return (b.leverage_score || 0) - (a.leverage_score || 0);
+      });
+
+      currentVisibleList = pool;
+
+      grid.innerHTML = pool.map((n, i) => {
+        const spdx = n.license?.spdx || "OPEN";
+        const bClass = ["MIT", "MIT-0", "0BSD", "ISC", "CC0-1.0", "Apache-2.0", "BSD-3-Clause", "BSD-2-Clause", "Zlib"].includes(spdx) ? "b-green" : "b-yellow";
+        const pitfall = (n.ai_invocation?.pitfalls || [])[0] || "";
+        const wbPreset = detectWorkbenchPreset(n.id);
+
+        return `
+          <article class="card" data-idx="${i}">
+            <div>
+              <div class="card-head">
+                <div>
+                  <div class="card-meta-id">${esc(n.id)} // ${esc(n.pillar)}</div>
+                  <div class="card-title">${esc(n.name)}</div>
+                </div>
+                <span class="badge ${bClass}">${esc(spdx)}</span>
+              </div>
+              <div class="pill-strip" style="margin:8px 0;">
+                <span class="leverage-pill">${esc(n.leverage_badge)}</span>
+                <span class="contract-pill">${esc(n.spatial_contract.up_axis)}-up · ${esc(n.spatial_contract.unit_scale)}</span>
+                ${(n.domain_tags || []).slice(0, 3).map(t => `<span class="tag-pill">${esc(t)}</span>`).join("")}
+              </div>
+              <pre class="snippet-pre">${esc(n.ai_invocation?.minimal_working_snippet || "")}</pre>
+              ${pitfall ? `<div class="guardrail" style="margin-top:8px;"><strong>Guardrail:</strong> ${esc(pitfall)}</div>` : ""}
+            </div>
+            <div class="card-actions">
+              <button class="cta-pill" data-copy-idx="${i}">Copy AI Recipe</button>
+              ${wbPreset ? `<button data-wb-preset="${wbPreset}">▶ 3D Workbench</button>` : ""}
+              <a class="nav-pill" href="${esc(n.source_url)}" target="_blank" rel="noopener">Verify / Source ↗</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-copy-idx]").forEach(btn => {
+        btn.onclick = () => copyNodeRecipe(pool[Number(btn.dataset.copyIdx)]);
+      });
+      grid.querySelectorAll("[data-wb-preset]").forEach(btn => {
+        btn.onclick = () => openWorkbench(btn.dataset.wbPreset);
+      });
+    }
+
+    document.getElementById("searchInput").oninput = renderMatrix;
+    document.getElementById("sortSelect").onchange = renderMatrix;
+    document.getElementById("pillarSelect").onchange = (e) => {
+      activePillar = e.target.value;
+      renderMatrix();
+    };
+    document.getElementById("btnDensity").onclick = (e) => {
+      compactMode = !compactMode;
+      e.target.textContent = compactMode ? "Density: Compact" : "Density: Detailed";
+      renderMatrix();
+    };
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        switchViewMode("2d");
+        renderMatrix();
+      };
+    });
+
+    let wbState = {
+      booted: false,
+      preset: "adventure_duck",
+      duckAfterMode: false,
+      duckSfx: false,
+      seed: 1980,
+      wireframe: false,
+      loadPresetFn: null
+    };
+
+    const keysDown = new Set();
+    window.addEventListener("keydown", e => keysDown.add(e.key.toLowerCase()));
+    window.addEventListener("keyup", e => keysDown.delete(e.key.toLowerCase()));
+
+    let audioCtx = null;
+    function playRetroSfx(kind) {
+      if (!wbState.duckSfx) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        if (kind === "quack") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(310, now);
+          osc.frequency.exponentialRampToValueAtTime(165, now + 0.14);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.16);
+        } else {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.09);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.11);
+        }
+      } catch {}
+    }
+
+    function syncBeforeAfterButtons() {
+      const bar = document.getElementById("wbBeforeAfterBar");
+      const hasBA = wbState.preset === "adventure_duck" || wbState.preset === "object_ab_lamp";
+      bar.classList.toggle("visible", hasBA);
+      document.getElementById("btnDuckBefore").classList.toggle("raw-active", !wbState.duckAfterMode);
+      document.getElementById("btnDuckAfter").classList.toggle("after-active", wbState.duckAfterMode);
+      document.getElementById("btnDuckSfx").textContent = wbState.duckSfx ? "🔊 Retro SFX: On" : "🔊 Retro SFX: Off";
+      const hintEl = bar.querySelector(".ba-hint");
+      if (hintEl) {
+        hintEl.textContent = wbState.preset === "object_ab_lamp"
+          ? "Space: flip Raw LLM vs. AI3DIndex Object · Mutate: articulate arm!"
+          : "Space: flip · WASD: drive Square Knight";
+      }
+    }
+
+    function setDuckMode(afterMode) {
+      wbState.duckAfterMode = afterMode;
+      syncBeforeAfterButtons();
+      if (wbState.loadPresetFn) wbState.loadPresetFn(wbState.preset, wbState.seed);
+    }
+
+    document.getElementById("btnDuckBefore").onclick = () => setDuckMode(false);
+    document.getElementById("btnDuckAfter").onclick = () => setDuckMode(true);
+    document.getElementById("btnDuckSfx").onclick = () => {
+      wbState.duckSfx = !wbState.duckSfx;
+      syncBeforeAfterButtons();
+      if (wbState.duckSfx) playRetroSfx("quack");
+    };
+
+    document.getElementById("btnHeroDuckBeforeAfter").onclick = () => {
+      wbState.duckAfterMode = false;
+      openWorkbench("adventure_duck");
+      notify("Showing BEFORE (Raw LLM) — click '✅ AFTER: With AI3DIndex' (or Space) to fix it!");
+    };
+    document.getElementById("btnHeroObjectTest").onclick = () => {
+      wbState.duckAfterMode = false;
+      openWorkbench("object_ab_lamp");
+      notify("Simple Object A/B Test: BEFORE (Raw LLM) — press Space or '✅ AFTER' to see Blueprint J!");
+    };
+    document.getElementById("btnCopyDuckLink").onclick = () => {
+      navigator.clipboard.writeText(`${ORIGIN}/?wb=adventure`);
+      notify("Copied direct 60 FPS Before/After demo link!");
+    };
+
+    function switchViewMode(mode) {
+      const is3D = mode === "3d";
+      document.getElementById("btnMode2D").classList.toggle("active", !is3D);
+      document.getElementById("btnMode3D").classList.toggle("active", is3D);
+      document.getElementById("workbenchSection").classList.toggle("active", is3D);
+      syncBeforeAfterButtons();
+      if (is3D && !wbState.booted) bootThreeWorkbench();
+    }
+
+    async function openWorkbench(presetKey = "adventure_duck") {
+      wbState.preset = presetKey;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === presetKey));
+      switchViewMode("3d");
+      document.getElementById("workbenchSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (wbState.loadPresetFn) wbState.loadPresetFn(presetKey, wbState.seed);
+    }
+
+    document.getElementById("btnMode2D").onclick = () => switchViewMode("2d");
+    document.getElementById("btnMode3D").onclick = () => openWorkbench(wbState.preset);
+    document.getElementById("btnCloseWorkbench").onclick = () => switchViewMode("2d");
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        wbState.preset = btn.dataset.preset;
+        syncBeforeAfterButtons();
+        if (wbState.loadPresetFn) wbState.loadPresetFn(wbState.preset, wbState.seed);
+      };
+    });
+
+    const PRESET_RECIPES = {
+      object_ab_lamp_raw: `// ❌ BEFORE (Raw Unguided LLM asked to "build a 3D brass & emerald banker's desk lamp"):
+// Spawns 3 disconnected primitives (Cylinder + Stick + Cone), forgets RoomEnvironment IBL so metalness=1.0 brass turns
+// PITCH BLACK, floats base +0.16m above desk, and rotates around offset origin so the shade detaches in mid-air!`,
+      object_ab_lamp_after: `// ✅ AFTER (With AI3DIndex Blueprints A + B + J + Bottle-Sea Glass IOR):
+// 48-seg LatheGeometry stepped brass base (RoomEnvironment IBL!) + CatmullRom TubeGeometry gooseneck + named hinge Group
+// pivots + physical emerald glass hood (transmission: 0.88, ior: 1.52) + warm filament bulb & pull-chain!`,
+      adventure_duck_raw: `// ❌ BEFORE (Raw Unguided LLM — ~$3.80 in GPU tokens):
+// Missing RoomEnvironment IBL -> PBR sword renders pitch-black; unmeasured origins float +1.4m above Y=0;
+// Naive straight-line chase (pos += dir * dt) clips Square & Yorgle the "Duck" straight through castle walls!`,
+      adventure_duck_after: `// ✅ AFTER (With AI3DIndex — Honoring Warren Robinett's 4 KB 1980 Atari 'Adventure'):
+// RoomEnvironment metallic IBL + Box3 Y=0.00m grounded Yellow Castle + 240Hz sub-stepped AABB wall-sliding
+// + Courtyard NavMesh waypoint evasion so the Square Knight & Yorgle the Duck-Dragon NEVER clip a wall! (Try WASD!)`,
+      pbr_forest: `// RoomEnvironment Zero-HDR Metallic IBL + Box3 Y=0 Grounding + 160 Instanced Pines (3 Draw Calls)
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;`,
+      wet_night: `// Ported from petergpt/cpp-3d-styles (#503 Wet streets at night — MIT-0)
+// Specular puddle roughness modulation + mirrored emissive neon columns verifies storytelling in motion.`,
+      clay_creatures: `// Smooth-blended organic Claymation / Creature Herd study (fournarin/claymation + procedural-animals)
+// 12fps quantized stop-motion boil + crease-shaded warm clay materials with zero external GLBs.`,
+      substep_pinball: `// Blueprint D: Fixed 240Hz Sub-Stepped Arena (4 physics steps per 60Hz frame)
+const FIXED_DT = 1 / 240; // High-velocity chrome pinballs bounce cleanly off thin rails with zero tunneling!`,
+      voronoi_shatter: `// @dgreenheck/three-pinata Pattern: Real-Time 3D Voronoi Shattering + Inner Fracture UVs + 240Hz Debris
+// Click 'Mutate / Trigger' to detonate a new radial Voronoi impact fracture with dual outer/core materials!`,
+      spline_railway: `// @scenoco-three/splines Pattern: Centripetal CatmullRomCurve3 + Horizontal Binormal Projection
+// cross(tangent, +Y) prevents Frenet torsion twist on hills; 140 sleepers batched in 1 InstancedMesh!`,
+      ocean_buoyancy: `// Blueprint H: 4-Pontoon Archimedes Buoyancy (NEVER snap boat.y = wave(x,z) at 1 point!)
+// Sampling 4 hull corners in world space drives realistic bow pitch, wake roll, and heave damping.`
+    };
+
+    async function bootThreeWorkbench() {
+      wbState.booted = true;
+      const hud = document.getElementById("wbHud");
+      hud.textContent = "Loading pinned three@0.186.1 from esm.sh...";
+      try {
+        const THREE = await import("https://esm.sh/three@0.186.1");
+        const { OrbitControls } = await import("https://esm.sh/three@0.186.1/addons/controls/OrbitControls.js");
+        const { RoomEnvironment } = await import("https://esm.sh/three@0.186.1/addons/environments/RoomEnvironment.js");
+
+        const wrap = document.getElementById("wbCanvasWrap");
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        wrap.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+        const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 250);
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+
+        const stageGroup = new THREE.Group();
+        scene.add(stageGroup);
+
+        let tickFn = null;
+        let hudOverride = "";
+        let sVal = 1980;
+        const rng = () => { sVal = (sVal * 1664525 + 1013904223) >>> 0; return sVal / 4294967296; };
+
+        function groundObj(obj, targetH = null) {
+          if (targetH !== null) {
+            const b1 = new THREE.Box3().setFromObject(obj);
+            const sz = b1.getSize(new THREE.Vector3());
+            obj.scale.multiplyScalar(targetH / Math.max(sz.y, 1e-4));
+          }
+          const b2 = new THREE.Box3().setFromObject(obj);
+          obj.position.y += -b2.min.y;
+        }
+
+        wbState.loadPresetFn = (preset, seedInput) => {
+          sVal = seedInput;
+          stageGroup.clear();
+          tickFn = null;
+          hudOverride = "";
+          scene.environment = envTex;
+          hud.classList.remove("warn-raw");
+          syncBeforeAfterButtons();
+
+          const recipeKey = preset === "adventure_duck"
+            ? (wbState.duckAfterMode ? "adventure_duck_after" : "adventure_duck_raw")
+            : (preset === "object_ab_lamp"
+                ? (wbState.duckAfterMode ? "object_ab_lamp_after" : "object_ab_lamp_raw")
+                : preset);
+          document.getElementById("wbRecipeCode").textContent = PRESET_RECIPES[recipeKey] || "";
+
+          if (preset === "adventure_duck") {
+            camera.position.set(0, 11.2, 12.6);
+            controls.target.set(0, 0.9, 0);
+
+            if (!wbState.duckAfterMode) {
+              scene.environment = null;
+              scene.background = new THREE.Color(0x14161d);
+              scene.fog = null;
+              hud.classList.add("warn-raw");
+
+              stageGroup.add(new THREE.AmbientLight(0xffffff, 0.32));
+              stageGroup.add(new THREE.GridHelper(20, 20, 0x475569, 0x1e293b));
+
+              const rawWallMat = new THREE.MeshBasicMaterial({ color: 0x64748b });
+              const rawPillarMat = new THREE.MeshBasicMaterial({ color: 0x475569 });
+              const wallSpecs = [
+                [0, 1.85, -5.2, 10.6, 1.8, 0.6],
+                [-3.4, 1.55, 5.2, 3.8, 1.8, 0.6],
+                [3.4, 2.05, 5.2, 3.8, 1.8, 0.6],
+                [-5.2, 1.65, 0, 0.6, 1.8, 10.0],
+                [5.2, 1.95, 0, 0.6, 1.8, 10.0],
+                [-2.1, 1.75, -0.8, 1.5, 2.1, 1.5],
+                [2.1, 1.45, 1.1, 1.5, 2.1, 1.5]
+              ];
+              const rawBoxes = [];
+              wallSpecs.forEach(([x, y, z, w, h, d], idx) => {
+                const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), idx >= 5 ? rawPillarMat : rawWallMat);
+                m.position.set(x, y, z);
+                m.rotation.z = (idx % 2 === 0 ? 0.04 : -0.05);
+                stageGroup.add(m);
+                rawBoxes.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+                const gapPts = [new THREE.Vector3(x, 0, z), new THREE.Vector3(x, y - h / 2, z)];
+                stageGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(gapPts), new THREE.LineBasicMaterial({ color: 0xef4444 })));
+              });
+
+              const deadSword = new THREE.Mesh(
+                new THREE.BoxGeometry(0.22, 0.08, 1.5),
+                new THREE.MeshStandardMaterial({ color: 0xffd700, metalness: 1.0, roughness: 0.05 })
+              );
+              deadSword.position.set(0, 1.25, 0.2);
+              stageGroup.add(deadSword);
+
+              const knight = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 0.85), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+              knight.position.set(-3.5, 1.45, 3.2);
+              stageGroup.add(knight);
+
+              const duck = new THREE.Group();
+              const dBody = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.7, 1.2), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+              const dHead = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+              dHead.position.set(0, 0.78, 0.65);
+              const dBeak = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.18, 0.45), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+              dBeak.position.set(0, 0.78, 1.15);
+              duck.add(dBody, dHead, dBeak);
+              stageGroup.add(duck);
+
+              let clipEvents = 0, wasClipping = false, prevT = performance.now() / 1000;
+              tickFn = (t) => {
+                const dt = Math.min(t - prevT, 0.05);
+                prevT = t;
+                const dxDuck = Math.sin(t * 0.95) * 5.9, dzDuck = Math.sin(t * 1.9) * 4.4;
+                duck.position.set(dxDuck, 1.55 + Math.sin(t * 3.1) * 0.25, dzDuck);
+                duck.rotation.y = Math.atan2(Math.cos(t * 0.95) * 5.9, Math.cos(t * 1.9) * 8.36);
+
+                let mx = 0, mz = 0;
+                if (keysDown.has("w") || keysDown.has("arrowup")) mz -= 1;
+                if (keysDown.has("s") || keysDown.has("arrowdown")) mz += 1;
+                if (keysDown.has("a") || keysDown.has("arrowleft")) mx -= 1;
+                if (keysDown.has("d") || keysDown.has("arrowright")) mx += 1;
+                if (mx !== 0 || mz !== 0) {
+                  const len = Math.hypot(mx, mz);
+                  knight.position.x += (mx / len) * 4.6 * dt;
+                  knight.position.z += (mz / len) * 4.6 * dt;
+                } else {
+                  const vx = duck.position.x - knight.position.x, vz = duck.position.z - knight.position.z;
+                  const dist = Math.hypot(vx, vz) || 1;
+                  knight.position.x += (vx / dist) * 3.3 * dt;
+                  knight.position.z += (vz / dist) * 3.3 * dt;
+                }
+                knight.position.y = 1.42 + Math.cos(t * 2.3) * 0.22;
+
+                const isInsideWall = rawBoxes.some(b =>
+                  (knight.position.x > b.minX - 0.3 && knight.position.x < b.maxX + 0.3 && knight.position.z > b.minZ - 0.3 && knight.position.z < b.maxZ + 0.3) ||
+                  (duck.position.x > b.minX - 0.3 && duck.position.x < b.maxX + 0.3 && duck.position.z > b.minZ - 0.3 && duck.position.z < b.maxZ + 0.3)
+                );
+                if (isInsideWall && !wasClipping) clipEvents++;
+                wasClipping = isInsideWall;
+                knight.material.color.setHex(isInsideWall ? 0xef4444 : 0x38bdf8);
+                hudOverride = `❌ RAW LLM | Floating Y=+1.45m | Wall Clips: ${clipEvents} | PBR Sword: BLACK | ~$3.80 GPU Bill`;
+              };
+            } else {
+              scene.environment = envTex;
+              scene.background = new THREE.Color(0x060b14);
+              scene.fog = new THREE.FogExp2(0x060b14, 0.022);
+
+              const floor = new THREE.Mesh(
+                new THREE.PlaneGeometry(26, 26),
+                new THREE.MeshStandardMaterial({ color: 0x162032, roughness: 0.36, metalness: 0.35 })
+              );
+              floor.rotation.x = -Math.PI / 2;
+              stageGroup.add(floor, new THREE.GridHelper(12, 12, 0x264063, 0x132238));
+
+              const castleStone = new THREE.MeshStandardMaterial({ color: 0xd99b26, roughness: 0.62, metalness: 0.18 });
+              const trimStone = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.48, metalness: 0.35 });
+              const colliders = [];
+
+              function addGroundedWall(x, z, w, h, d, mat = castleStone) {
+                const g = new THREE.Group();
+                const base = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+                base.position.y = h / 2;
+                g.add(base);
+                const span = Math.max(w, d), alongX = w >= d, count = Math.max(2, Math.floor(span / 1.1));
+                for (let i = 0; i < count; i++) {
+                  const t = count === 1 ? 0 : -span / 2 + 0.45 + (i * (span - 0.9)) / (count - 1);
+                  const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.34, 0.46), trimStone);
+                  merlon.position.set(alongX ? t : 0, h + 0.17, alongX ? 0 : t);
+                  g.add(merlon);
+                }
+                g.position.set(x, 0, z);
+                groundObj(g);
+                stageGroup.add(g);
+                colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+              }
+
+              const R = 5.4;
+              addGroundedWall(0, -R, 10.8, 1.75, 0.7);
+              addGroundedWall(-3.35, R, 4.1, 1.75, 0.7);
+              addGroundedWall(3.35, R, 4.1, 1.75, 0.7);
+              addGroundedWall(-R, 0, 0.7, 1.75, 10.1);
+              addGroundedWall(R, 0, 0.7, 1.75, 10.1);
+
+              const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.55, 0.75), trimStone);
+              lintel.position.set(0, 2.05, R);
+              stageGroup.add(lintel);
+
+              [[-R, -R], [R, -R], [-R, R], [R, R]].forEach(([tx, tz]) => {
+                const tower = new THREE.Group();
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.88, 2.5, 16), castleStone);
+                body.position.y = 1.25;
+                const roof = new THREE.Mesh(new THREE.ConeGeometry(0.98, 1.05, 16), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4, metalness: 0.45 }));
+                roof.position.y = 3.02;
+                tower.add(body, roof);
+                tower.position.set(tx, 0, tz);
+                groundObj(tower);
+                stageGroup.add(tower);
+                colliders.push({ minX: tx - 0.85, maxX: tx + 0.85, minZ: tz - 0.85, maxZ: tz + 0.85 });
+              });
+
+              const torches = [];
+              [[-2.0, -0.9], [2.0, 1.0]].forEach(([px, pz], idx) => {
+                addGroundedWall(px, pz, 1.35, 1.9, 1.35, trimStone);
+                const flame = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+                flame.position.set(px, 2.42, pz);
+                const light = new THREE.PointLight(0xff9d2e, 4.2, 11);
+                light.position.set(px, 2.55, pz);
+                stageGroup.add(flame, light);
+                torches.push({ flame, light, phase: idx * 2.1 });
+              });
+
+              const waypoints = [
+                { x: -3.6, z: -3.5 }, { x: 0.0, z: -3.6 }, { x: 3.6, z: -3.5 },
+                { x: 3.7, z: 0.0 },   { x: 3.5, z: 3.5 },  { x: 0.0, z: 3.4 },
+                { x: -3.6, z: 3.5 },  { x: -3.7, z: 0.0 }
+              ];
+              const navPts = [...waypoints, waypoints[0]].map(p => new THREE.Vector3(p.x, 0.03, p.z));
+              stageGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(navPts), new THREE.LineBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.45 })));
+
+              const chalice = new THREE.Mesh(
+                new THREE.TorusKnotGeometry(0.28, 0.08, 64, 14),
+                new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.98, roughness: 0.06 })
+              );
+              groundObj(chalice);
+              chalice.position.set(0, 0.42, 0.05);
+              stageGroup.add(chalice);
+
+              const knightGroup = new THREE.Group();
+              const knightBody = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.76, 0.76), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.85, roughness: 0.14 }));
+              knightBody.position.y = 0.38;
+              const visor = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.14, 0.08), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x38bdf8, emissiveIntensity: 1.4 }));
+              visor.position.set(0, 0.48, 0.39);
+              const blade = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.95), new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1.0, roughness: 0.04 }));
+              blade.position.set(0.46, 0.42, 0.42);
+              knightGroup.add(knightBody, visor, blade);
+              groundObj(knightGroup);
+              stageGroup.add(knightGroup);
+
+              const duckGroup = new THREE.Group();
+              const duckMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35, metalness: 0.12 });
+              const beakMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4, metalness: 0.1 });
+              const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.44, 8, 14), duckMat);
+              torso.rotation.x = Math.PI / 2; torso.position.y = 0.52;
+              const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.52, 10), duckMat);
+              neck.position.set(0, 0.88, 0.26); neck.rotation.x = 0.25;
+              const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 14), duckMat);
+              head.position.set(0, 1.15, 0.36);
+              const beakTop = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.34), beakMat);
+              beakTop.position.set(0, 1.15, 0.58);
+              const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.26, 0.52), duckMat);
+              wingL.position.set(-0.36, 0.58, -0.02);
+              const wingR = wingL.clone(); wingR.position.x = 0.36;
+              const footL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.07, 0.32), beakMat);
+              footL.position.set(-0.16, 0.035, 0.05);
+              const footR = footL.clone(); footR.position.x = 0.16;
+              duckGroup.add(torso, neck, head, beakTop, wingL, wingR, footL, footR);
+              groundObj(duckGroup);
+              stageGroup.add(duckGroup);
+
+              const kState = { x: -3.5, z: 3.4, r: 0.46, wp: 6 };
+              const dState = { x: 3.5, z: -3.4, r: 0.46, wp: 2, hopY: 0, hopV: 0, tags: 0 };
+
+              function resolveCircleWalls(ent) {
+                ent.x = Math.max(-R + 0.8, Math.min(R - 0.8, ent.x));
+                ent.z = Math.max(-R + 0.8, Math.min(R - 0.8, ent.z));
+                for (const b of colliders) {
+                  const cx = Math.max(b.minX, Math.min(ent.x, b.maxX));
+                  const cz = Math.max(b.minZ, Math.min(ent.z, b.maxZ));
+                  const dx = ent.x - cx, dz = ent.z - cz;
+                  const distSq = dx * dx + dz * dz;
+                  if (distSq < ent.r * ent.r) {
+                    const dist = Math.sqrt(distSq) || 1e-4;
+                    const push = ent.r - dist;
+                    ent.x += (dx / dist) * push;
+                    ent.z += (dz / dist) * push;
+                  }
+                }
+              }
+
+              let acc = 0, prevT = performance.now() / 1000;
+              const FIXED_DT = 1 / 240;
+
+              tickFn = (nowSec) => {
+                const dt = Math.min(nowSec - prevT, 0.05);
+                prevT = nowSec;
+                acc += dt;
+
+                let mx = 0, mz = 0;
+                if (keysDown.has("w") || keysDown.has("arrowup")) mz -= 1;
+                if (keysDown.has("s") || keysDown.has("arrowdown")) mz += 1;
+                if (keysDown.has("a") || keysDown.has("arrowleft")) mx -= 1;
+                if (keysDown.has("d") || keysDown.has("arrowright")) mx += 1;
+                const manual = (mx !== 0 || mz !== 0);
+
+                while (acc >= FIXED_DT) {
+                  const dTarget = waypoints[dState.wp];
+                  const ddx = dTarget.x - dState.x, ddz = dTarget.z - dState.z, dDist = Math.hypot(ddx, ddz);
+                  if (dDist < 0.35) {
+                    const cw = (dState.wp + 1) % waypoints.length, ccw = (dState.wp + waypoints.length - 1) % waypoints.length;
+                    const distCw = Math.hypot(waypoints[cw].x - kState.x, waypoints[cw].z - kState.z);
+                    const distCcw = Math.hypot(waypoints[ccw].x - kState.x, waypoints[ccw].z - kState.z);
+                    dState.wp = distCw >= distCcw ? cw : ccw;
+                  } else {
+                    dState.x += (ddx / dDist) * 3.65 * FIXED_DT;
+                    dState.z += (ddz / dDist) * 3.65 * FIXED_DT;
+                  }
+                  resolveCircleWalls(dState);
+
+                  if (manual) {
+                    const mLen = Math.hypot(mx, mz);
+                    kState.x += (mx / mLen) * 4.8 * FIXED_DT;
+                    kState.z += (mz / mLen) * 4.8 * FIXED_DT;
+                  } else {
+                    const kTarget = waypoints[kState.wp];
+                    const kdx = kTarget.x - kState.x, kdz = kTarget.z - kState.z, kDist = Math.hypot(kdx, kdz);
+                    if (kDist < 0.38) {
+                      const diff = (dState.wp - kState.wp + waypoints.length) % waypoints.length;
+                      kState.wp = diff <= waypoints.length / 2 ? (kState.wp + 1) % waypoints.length : (kState.wp + waypoints.length - 1) % waypoints.length;
+                    } else {
+                      kState.x += (kdx / kDist) * 4.15 * FIXED_DT;
+                      kState.z += (kdz / kDist) * 4.15 * FIXED_DT;
+                    }
+                  }
+                  resolveCircleWalls(kState);
+
+                  if (Math.hypot(dState.x - kState.x, dState.z - kState.z) < 0.95 && dState.hopY <= 0.01) {
+                    dState.tags++;
+                    dState.hopV = 4.6;
+                    dState.wp = (kState.wp + 4) % waypoints.length;
+                    playRetroSfx("quack");
+                  }
+                  if (dState.hopY > 0 || dState.hopV > 0) {
+                    dState.hopY += dState.hopV * FIXED_DT;
+                    dState.hopV -= 15.0 * FIXED_DT;
+                    if (dState.hopY <= 0) { dState.hopY = 0; dState.hopV = 0; }
+                  }
+                  acc -= FIXED_DT;
+                }
+
+                const prevKX = knightGroup.position.x, prevKZ = knightGroup.position.z;
+                knightGroup.position.set(kState.x, 0, kState.z);
+                if (Math.hypot(kState.x - prevKX, kState.z - prevKZ) > 1e-4) knightGroup.rotation.y = Math.atan2(kState.x - prevKX, kState.z - prevKZ);
+
+                const prevDX = duckGroup.position.x, prevDZ = duckGroup.position.z;
+                duckGroup.position.set(dState.x, dState.hopY, dState.z);
+                if (Math.hypot(dState.x - prevDX, dState.z - prevDZ) > 1e-4) duckGroup.rotation.y = Math.atan2(dState.x - prevDX, dState.z - prevDZ);
+
+                wingL.rotation.z = Math.sin(nowSec * 14) * 0.35;
+                wingR.rotation.z = -Math.sin(nowSec * 14) * 0.35;
+                footL.position.z = 0.05 + Math.sin(nowSec * 14) * 0.14;
+                footR.position.z = 0.05 - Math.sin(nowSec * 14) * 0.14;
+                chalice.rotation.y = nowSec * 1.4;
+                torches.forEach(tr => { tr.light.intensity = 3.8 + Math.sin(nowSec * 11 + tr.phase) * 0.7; });
+                hudOverride = `✅ AI3DINDEX | Box3 Y=0.00m | 240Hz Collision (0 Clips) | NavMesh Tags: ${dState.tags} | ${manual ? "WASD MANUAL" : "AUTO CHASE"}`;
+              };
+            }
+          }
+
+          if (preset === "object_ab_lamp") {
+            camera.position.set(2.4, 1.85, 2.9);
+            controls.target.set(0, 0.72, 0);
+
+            const desk = new THREE.Mesh(
+              new THREE.CylinderGeometry(2.2, 2.3, 0.12, 48),
+              new THREE.MeshStandardMaterial({ color: 0x2b1d14, roughness: 0.42, metalness: 0.08 })
+            );
+            desk.position.y = -0.06;
+            stageGroup.add(desk, new THREE.GridHelper(6, 12, 0x264063, 0x111c2d));
+
+            if (!wbState.duckAfterMode) {
+              scene.environment = null;
+              scene.background = new THREE.Color(0x14161d);
+              scene.fog = null;
+              hud.classList.add("warn-raw");
+
+              const weakDir = new THREE.DirectionalLight(0xffffff, 0.9);
+              weakDir.position.set(2, 4, 2);
+              stageGroup.add(weakDir, new THREE.AmbientLight(0xffffff, 0.22));
+
+              const deadBrass = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 1.0, roughness: 0.08 });
+              const rawBase = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 12), deadBrass);
+              rawBase.position.set(0, 0.24, 0);
+              const rawStem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 8), deadBrass);
+              rawStem.position.set(0, 0.85, 0);
+              const rawShade = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.35, 10), new THREE.MeshBasicMaterial({ color: 0x16a34a }));
+              rawShade.position.set(0.28, 1.52, 0);
+              rawShade.rotation.z = -0.35;
+              stageGroup.add(rawBase, rawStem, rawShade);
+
+              tickFn = (t) => {
+                rawShade.rotation.z = -0.35 + Math.sin(t * 2.2) * 0.45;
+                hudOverride = "❌ RAW LLM OBJECT | 3 Disconnected Primitives | Brass PBR: BLACK | Base Floating +0.16m | Broken Hinge";
+              };
+            } else {
+              scene.environment = envTex;
+              scene.background = new THREE.Color(0x060a12);
+              scene.fog = new THREE.FogExp2(0x060a12, 0.03);
+
+              const brassMat = new THREE.MeshStandardMaterial({ color: 0xf5c558, metalness: 0.96, roughness: 0.14 });
+              const darkBronze = new THREE.MeshStandardMaterial({ color: 0x5c4318, metalness: 0.88, roughness: 0.28 });
+              const emeraldGlass = new THREE.MeshPhysicalMaterial({
+                color: 0x10b981, transmission: 0.88, ior: 1.52, thickness: 0.18,
+                roughness: 0.06, metalness: 0.0, envMapIntensity: 1.35, side: THREE.DoubleSide
+              });
+
+              const lampRoot = new THREE.Group();
+              const lathePts = [
+                new THREE.Vector2(0.0, 0.0), new THREE.Vector2(0.42, 0.0), new THREE.Vector2(0.42, 0.035),
+                new THREE.Vector2(0.37, 0.055), new THREE.Vector2(0.34, 0.095), new THREE.Vector2(0.18, 0.13),
+                new THREE.Vector2(0.11, 0.18), new THREE.Vector2(0.075, 0.24)
+              ];
+              const baseLathe = new THREE.Mesh(new THREE.LatheGeometry(lathePts, 48), brassMat);
+              const feltPad = new THREE.Mesh(new THREE.CylinderGeometry(0.422, 0.422, 0.008, 48), darkBronze);
+              feltPad.position.y = 0.004;
+              lampRoot.add(baseLathe, feltPad);
+
+              const lowerCol = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.046, 0.62, 24), brassMat);
+              lowerCol.position.y = 0.52;
+              const knuckle1 = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.11, 24), darkBronze);
+              knuckle1.rotation.z = Math.PI / 2; knuckle1.position.y = 0.84;
+              lampRoot.add(lowerCol, knuckle1);
+
+              const armPivot = new THREE.Group();
+              armPivot.position.set(0, 0.84, 0);
+              lampRoot.add(armPivot);
+
+              const neckCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.26, -0.14),
+                new THREE.Vector3(0, 0.46, 0.05), new THREE.Vector3(0, 0.44, 0.34)
+              ]);
+              armPivot.add(new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 36, 0.026, 16, false), brassMat));
+
+              const shadePivot = new THREE.Group();
+              shadePivot.position.set(0, 0.44, 0.34);
+              armPivot.add(shadePivot);
+
+              const gimbalBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.66, 16), brassMat);
+              gimbalBar.rotation.z = Math.PI / 2;
+              shadePivot.add(gimbalBar);
+
+              const hoodGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.62, 32, 1, true, -Math.PI * 0.62, Math.PI * 1.24);
+              hoodGeo.rotateZ(Math.PI / 2);
+              const capGeo = new THREE.CircleGeometry(0.22, 32, -Math.PI * 0.12, Math.PI * 1.24);
+              const capL = new THREE.Mesh(capGeo, brassMat); capL.rotation.y = -Math.PI / 2; capL.position.x = -0.31;
+              const capR = new THREE.Mesh(capGeo, brassMat); capR.rotation.y = Math.PI / 2; capR.position.x = 0.31;
+              shadePivot.add(new THREE.Mesh(hoodGeo, emeraldGlass), capL, capR);
+
+              const bulb = new THREE.Mesh(
+                new THREE.SphereGeometry(0.065, 16, 16),
+                new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffaa33, emissiveIntensity: 3.5, roughness: 0.1 })
+              );
+              bulb.position.set(0, -0.05, 0);
+              const warmPool = new THREE.PointLight(0xffb84d, 5.5, 6.5);
+              warmPool.position.set(0, -0.1, 0.05);
+              shadePivot.add(bulb, warmPool);
+
+              const chainPivot = new THREE.Group();
+              chainPivot.position.set(0.14, -0.06, -0.04);
+              for (let b = 0; b < 9; b++) {
+                const bead = new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 10), brassMat);
+                bead.position.y = -b * 0.032;
+                chainPivot.add(bead);
+              }
+              const acorn = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.055, 14), brassMat);
+              acorn.rotation.x = Math.PI; acorn.position.y = -0.31;
+              chainPivot.add(acorn);
+              shadePivot.add(chainPivot);
+
+              groundObj(lampRoot);
+              stageGroup.add(lampRoot);
+
+              const armBaseBias = ((sVal % 100) / 100 - 0.5) * 0.25;
+              tickFn = (t) => {
+                const armAngle = armBaseBias + Math.sin(t * 1.35) * 0.16;
+                armPivot.rotation.x = armAngle;
+                shadePivot.rotation.x = -armAngle * 0.7 + Math.sin(t * 2.1) * 0.12;
+                chainPivot.rotation.x = -(armPivot.rotation.x + shadePivot.rotation.x) + Math.sin(t * 3.4) * 0.06;
+                hudOverride = "✅ AI3DINDEX OBJECT | 48-Seg Lathe Brass (IBL) | Glass IOR=1.52 | Box3 Y=0.00m | True Hinge Pivots";
+              };
+            }
+          }
+
+          if (preset === "pbr_forest") {
+            scene.background = new THREE.Color(0x060b14);
+            scene.fog = new THREE.FogExp2(0x060b14, 0.028);
+            camera.position.set(10, 7, 12);
+            controls.target.set(0, 1.4, 0);
+            stageGroup.add(new THREE.GridHelper(30, 30, 0x1e3a5f, 0x0f1b2d));
+            const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 1), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.96, roughness: 0.1 }));
+            groundObj(core, 2.5);
+            stageGroup.add(core);
+            const n = 160;
+            const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.11, 0.75, 7), new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.88 }), n);
+            const crowns = new THREE.InstancedMesh(new THREE.ConeGeometry(0.46, 1.6, 7), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.62 }), n);
+            const d = new THREE.Object3D();
+            for (let i = 0; i < n; i++) {
+              const r = 2.6 + rng() * 12.0, a = rng() * Math.PI * 2, sc = 0.6 + rng() * 1.25;
+              const x = Math.cos(a) * r, z = Math.sin(a) * r;
+              d.position.set(x, 0.375 * sc, z); d.scale.setScalar(sc); d.updateMatrix(); trunks.setMatrixAt(i, d.matrix);
+              d.position.set(x, 1.42 * sc, z); d.updateMatrix(); crowns.setMatrixAt(i, d.matrix);
+            }
+            stageGroup.add(trunks, crowns);
+            tickFn = (t) => { core.rotation.y = t * 0.6; };
+          }
+
+          if (preset === "wet_night") {
+            scene.background = new THREE.Color(0x03050a);
+            scene.fog = new THREE.FogExp2(0x03050a, 0.045);
+            camera.position.set(0, 2.3, 9.5);
+            controls.target.set(0, 0.8, -2);
+            const asphalt = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshStandardMaterial({ color: 0x0b101b, metalness: 0.82, roughness: 0.14 }));
+            asphalt.rotation.x = -Math.PI / 2;
+            stageGroup.add(asphalt);
+            const colors = [0x38bdf8, 0xf43f5e, 0xf59e0b, 0xa855f7], beacons = [];
+            for (let i = 0; i < 14; i++) {
+              const col = colors[i % colors.length], h = 1.4 + rng() * 2.8;
+              const x = (i % 2 === 0 ? -1 : 1) * (2.2 + rng() * 3.5), z = -12 + i * 1.7;
+              const sign = new THREE.Mesh(new THREE.BoxGeometry(0.35, h, 0.35), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 2.1, roughness: 0.2 }));
+              sign.position.set(x, h / 2, z);
+              const refl = new THREE.Mesh(new THREE.PlaneGeometry(0.55, h * 1.35), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.28 }));
+              refl.rotation.x = -Math.PI / 2; refl.position.set(x, 0.015, z + h * 0.45);
+              stageGroup.add(sign, refl);
+              beacons.push({ sign, refl, phase: rng() * 6.28 });
+            }
+            tickFn = (t) => {
+              beacons.forEach(b => {
+                const pulse = 1.5 + Math.sin(t * 2.4 + b.phase) * 0.6;
+                b.sign.material.emissiveIntensity = pulse;
+                b.refl.material.opacity = 0.16 + pulse * 0.08;
+              });
+            };
+          }
+
+          if (preset === "clay_creatures") {
+            scene.background = new THREE.Color(0x13111c);
+            scene.fog = new THREE.FogExp2(0x13111c, 0.03);
+            camera.position.set(6.5, 4.2, 7.5);
+            controls.target.set(0, 1.0, 0);
+            const floor = new THREE.Mesh(new THREE.CylinderGeometry(8, 8.4, 0.3, 40), new THREE.MeshStandardMaterial({ color: 0x262235, roughness: 0.85 }));
+            floor.position.y = -0.15;
+            stageGroup.add(floor);
+            const palette = [0xf97316, 0x38bdf8, 0x34d399, 0xfbbf24, 0xf472b6], critters = [];
+            for (let i = 0; i < 9; i++) {
+              const g = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: palette[i % palette.length], roughness: 0.72, metalness: 0.05 });
+              const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.45, 8, 14), mat);
+              torso.rotation.z = Math.PI / 2; torso.position.y = 0.58;
+              const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 14, 14), mat);
+              head.position.set(0.42, 0.82, 0);
+              g.add(torso, head);
+              for (let lx of [-0.24, 0.24]) for (let lz of [-0.16, 0.16]) {
+                const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.28, 5, 8), mat);
+                leg.position.set(lx, 0.22, lz); g.add(leg);
+              }
+              const ang = (i / 9) * Math.PI * 2, rad = 1.6 + (i % 3) * 1.45;
+              g.position.set(Math.cos(ang) * rad, 0, Math.sin(ang) * rad);
+              g.rotation.y = -ang + Math.PI / 2;
+              stageGroup.add(g);
+              critters.push({ g, ang, rad, speed: 0.45 + rng() * 0.4 });
+            }
+            tickFn = (t) => {
+              const qT = Math.floor(t * 12) / 12;
+              critters.forEach((c, idx) => {
+                const a = c.ang + qT * c.speed;
+                c.g.position.set(Math.cos(a) * c.rad, Math.abs(Math.sin(qT * 7 + idx)) * 0.18, Math.sin(a) * c.rad);
+                c.g.rotation.y = -a;
+              });
+            };
+          }
+
+          if (preset === "substep_pinball") {
+            scene.background = new THREE.Color(0x050912);
+            scene.fog = null;
+            camera.position.set(0, 9.5, 8.5);
+            controls.target.set(0, 0, 0);
+            const W = 4.2, H = 5.6;
+            const table = new THREE.Mesh(new THREE.BoxGeometry(W * 2, 0.2, H * 2), new THREE.MeshStandardMaterial({ color: 0x0c192c, roughness: 0.25, metalness: 0.5 }));
+            table.position.y = -0.1; stageGroup.add(table);
+            const railMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6 });
+            [[W, 0.25, 0, 0.14, 0.5, H * 2], [-W, 0.25, 0, 0.14, 0.5, H * 2], [0, 0.25, H, W * 2, 0.5, 0.14], [0, 0.25, -H, W * 2, 0.5, 0.14]].forEach(([x, y, z, sx, sy, sz]) => {
+              const r = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), railMat); r.position.set(x, y, z); stageGroup.add(r);
+            });
+            const bumpers = [{ x: -1.5, z: -1.4, r: 0.55 }, { x: 1.5, z: -1.4, r: 0.55 }, { x: 0, z: 1.1, r: 0.65 }];
+            bumpers.forEach(b => {
+              const m = new THREE.Mesh(new THREE.CylinderGeometry(b.r, b.r, 0.45, 24), new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.8, metalness: 0.6, roughness: 0.2 }));
+              m.position.set(b.x, 0.225, b.z); stageGroup.add(m);
+            });
+            const ballMat = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1.0, roughness: 0.04 }), balls = [];
+            for (let i = 0; i < 5; i++) {
+              const bm = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 20), ballMat);
+              bm.position.set(-2 + i, 0.24, 2.5 - (i % 2)); stageGroup.add(bm);
+              balls.push({ mesh: bm, x: bm.position.x, z: bm.position.z, vx: (rng() - 0.5) * 16 + 7, vz: -9 - rng() * 8, r: 0.24 });
+            }
+            let acc = 0, prevT = performance.now() / 1000;
+            const FIXED_DT = 1 / 240;
+            tickFn = (nowSec) => {
+              const dt = Math.min(nowSec - prevT, 0.05); prevT = nowSec; acc += dt;
+              while (acc >= FIXED_DT) {
+                for (const b of balls) {
+                  b.vz += 9.5 * FIXED_DT; b.x += b.vx * FIXED_DT; b.z += b.vz * FIXED_DT;
+                  if (b.x > W - b.r - 0.08) { b.x = W - b.r - 0.08; b.vx = -Math.abs(b.vx) * 0.98; }
+                  if (b.x < -W + b.r + 0.08) { b.x = -W + b.r + 0.08; b.vx = Math.abs(b.vx) * 0.98; }
+                  if (b.z > H - b.r - 0.08) { b.z = H - b.r - 0.08; b.vz = -Math.max(Math.abs(b.vz), 11.5); }
+                  if (b.z < -H + b.r + 0.08) { b.z = -H + b.r + 0.08; b.vz = Math.abs(b.vz) * 0.98; }
+                  for (const bmp of bumpers) {
+                    const dx = b.x - bmp.x, dz = b.z - bmp.z, dist = Math.hypot(dx, dz), minD = b.r + bmp.r;
+                    if (dist < minD && dist > 1e-5) {
+                      const nx = dx / dist, nz = dz / dist;
+                      b.x = bmp.x + nx * minD; b.z = bmp.z + nz * minD;
+                      const speed = Math.max(Math.hypot(b.vx, b.vz), 12.5);
+                      b.vx = nx * speed; b.vz = nz * speed;
+                    }
+                  }
+                  b.mesh.position.set(b.x, b.r, b.z);
+                }
+                acc -= FIXED_DT;
+              }
+            };
+          }
+
+          if (preset === "voronoi_shatter") {
+            scene.background = new THREE.Color(0x070a12);
+            scene.fog = new THREE.FogExp2(0x070a12, 0.025);
+            camera.position.set(6.5, 4.8, 8.2);
+            controls.target.set(0, 1.2, 0);
+            stageGroup.add(new THREE.GridHelper(22, 22, 0x264063, 0x0f1b2d));
+            const outerMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.55 });
+            const innerCoreMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.75, roughness: 0.25, metalness: 0.8 });
+            const shards = [];
+            for (let yIdx = 0; yIdx < 6; yIdx++) for (let aIdx = 0; aIdx < 6; aIdx++) {
+              const ang = (aIdx / 6) * Math.PI * 2 + (yIdx * 0.35), rad = 0.38 + rng() * 0.42;
+              const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32 + rng() * 0.18, 0), (aIdx + yIdx) % 2 === 0 ? innerCoreMat : outerMat);
+              const px = Math.cos(ang) * rad, py = 0.4 + yIdx * 0.55, pz = Math.sin(ang) * rad;
+              m.position.set(px, py, pz); stageGroup.add(m);
+              shards.push({
+                m, home: new THREE.Vector3(px, py, pz), pos: new THREE.Vector3(px, py, pz),
+                vel: new THREE.Vector3(Math.cos(ang) * (2.6 + rng() * 4.5), 2.5 + rng() * 4.8, Math.sin(ang) * (2.6 + rng() * 4.5)),
+                rotV: new THREE.Vector3((rng() - 0.5) * 8, (rng() - 0.5) * 8, (rng() - 0.5) * 8), r: 0.26
+              });
+            }
+            const tStart = performance.now() / 1000;
+            let prevT = tStart;
+            tickFn = (nowSec) => {
+              const dt = Math.min(nowSec - prevT, 0.05); prevT = nowSec;
+              if (((nowSec - tStart) % 4.4) < 0.65) {
+                shards.forEach(s => {
+                  s.pos.copy(s.home);
+                  s.m.position.set(s.home.x + (Math.random() - 0.5) * 0.03, s.home.y, s.home.z + (Math.random() - 0.5) * 0.03);
+                  s.vel.set(s.home.x * 6.5, 2.8 + (s.home.y * 1.1), s.home.z * 6.5);
+                });
+              } else {
+                shards.forEach(s => {
+                  s.vel.y -= 13.5 * dt; s.pos.addScaledVector(s.vel, dt);
+                  if (s.pos.y < s.r) { s.pos.y = s.r; s.vel.y = Math.abs(s.vel.y) * 0.46; s.vel.x *= 0.88; s.vel.z *= 0.88; }
+                  s.m.position.copy(s.pos); s.m.rotation.x += s.rotV.x * dt; s.m.rotation.y += s.rotV.y * dt;
+                });
+              }
+            };
+          }
+
+          if (preset === "spline_railway") {
+            scene.background = new THREE.Color(0x060d18);
+            scene.fog = new THREE.FogExp2(0x060d18, 0.02);
+            camera.position.set(11, 7.5, 11);
+            controls.target.set(0, 1.4, 0);
+            stageGroup.add(new THREE.GridHelper(28, 28, 0x1e3a5f, 0x0d1a2d));
+            const pts = [], N_CTRL = 10;
+            for (let i = 0; i < N_CTRL; i++) {
+              const a = (i / N_CTRL) * Math.PI * 2;
+              pts.push(new THREE.Vector3(Math.cos(a) * (6.2 + Math.sin(a * 2 + sVal) * 1.6), 1.3 + Math.sin(a * 3) * 0.95, Math.sin(a) * (6.2 + Math.sin(a * 2 + sVal) * 1.6)));
+            }
+            const curve = new THREE.CatmullRomCurve3(pts, true, "centripetal", 0.5);
+            const up = new THREE.Vector3(0, 1, 0), leftPts = [], rightPts = [], SEGS = 160;
+            const sleeperMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1.35, 0.09, 0.22), new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.85 }), SEGS);
+            const dummy = new THREE.Object3D();
+            for (let i = 0; i < SEGS; i++) {
+              const u = i / SEGS, p = curve.getPointAt(u), tan = curve.getTangentAt(u).normalize();
+              const binorm = new THREE.Vector3().crossVectors(tan, up).normalize();
+              leftPts.push(p.clone().addScaledVector(binorm, -0.44));
+              rightPts.push(p.clone().addScaledVector(binorm, 0.44));
+              dummy.position.copy(p).add(new THREE.Vector3(0, -0.05, 0)); dummy.lookAt(p.clone().add(tan)); dummy.updateMatrix();
+              sleeperMesh.setMatrixAt(i, dummy.matrix);
+              if (i % 10 === 0) {
+                const pier = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, p.y, 10), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 }));
+                pier.position.set(p.x, p.y / 2, p.z); stageGroup.add(pier);
+              }
+            }
+            stageGroup.add(sleeperMesh);
+            const railMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.95, roughness: 0.15 });
+            [leftPts, rightPts].forEach(rp => stageGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rp, true), 180, 0.055, 8, true), railMat)));
+            const train = new THREE.Group();
+            const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.58, 1.85), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.85, roughness: 0.16 }));
+            chassis.position.y = 0.36;
+            const headlamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+            headlamp.position.set(0, 0.42, 0.95);
+            train.add(chassis, headlamp); stageGroup.add(train);
+            tickFn = (t) => {
+              const u = (t * 0.085) % 1, p = curve.getPointAt(u), tan = curve.getTangentAt(u).normalize();
+              train.position.copy(p); train.up.set(0, 1, 0); train.lookAt(p.clone().add(tan));
+            };
+          }
+
+          if (preset === "ocean_buoyancy") {
+            scene.background = new THREE.Color(0x061322);
+            scene.fog = new THREE.FogExp2(0x061322, 0.025);
+            camera.position.set(7.5, 4.2, 8.5);
+            controls.target.set(0, 0.4, 0);
+            const sun = new THREE.DirectionalLight(0xfff3d1, 2.2); sun.position.set(8, 12, 6); stageGroup.add(sun);
+            const oceanGeo = new THREE.PlaneGeometry(26, 26, 72, 72); oceanGeo.rotateX(-Math.PI / 2);
+            stageGroup.add(new THREE.Mesh(oceanGeo, new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.78, roughness: 0.16 })));
+            function waveH(x, z, t) {
+              return Math.sin(x * 0.55 + t * 1.9) * 0.36 + Math.cos(z * 0.48 - t * 1.45) * 0.28 + Math.sin((x + z) * 0.85 + t * 2.6) * 0.12;
+            }
+            const boat = new THREE.Group();
+            const hull = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.55, 3.2), new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.32, metalness: 0.35 }));
+            hull.position.y = 0.15;
+            const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.65, 1.25), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.25, metalness: 0.2 }));
+            cabin.position.set(0, 0.72, -0.25);
+            const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.8, 10), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.12 }));
+            mast.position.set(0, 1.45, 0.55);
+            boat.add(hull, cabin, mast); stageGroup.add(boat);
+            const posAttr = oceanGeo.attributes.position;
+            tickFn = (t) => {
+              for (let i = 0; i < posAttr.count; i++) posAttr.setY(i, waveH(posAttr.getX(i), posAttr.getZ(i), t));
+              posAttr.needsUpdate = true; oceanGeo.computeVertexNormals();
+              const hx = 0.75, hz = 1.45;
+              const hFL = waveH(-hx, hz, t), hFR = waveH(hx, hz, t), hBL = waveH(-hx, -hz, t), hBR = waveH(hx, -hz, t);
+              const avgH = (hFL + hFR + hBL + hBR) * 0.25;
+              const pitch = Math.atan2(((hFL + hFR) * 0.5) - ((hBL + hBR) * 0.5), hz * 2);
+              const roll = Math.atan2(((hFL + hBL) * 0.5) - ((hFR + hBR) * 0.5), hx * 2);
+              boat.position.y += (avgH - 0.04 - boat.position.y) * 0.14;
+              boat.rotation.x += (-pitch - boat.rotation.x) * 0.14;
+              boat.rotation.z += (-roll - boat.rotation.z) * 0.14;
+            };
+          }
+
+          stageGroup.traverse(o => { if (o.isMesh && o.material) o.material.wireframe = wbState.wireframe; });
+        };
+
+        wbState.loadPresetFn(wbState.preset, wbState.seed);
+
+        window.addEventListener("resize", () => {
+          if (!wrap.clientWidth) return;
+          camera.aspect = wrap.clientWidth / wrap.clientHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+        });
+
+        let frames = 0, lastFpsT = performance.now(), fps = 60;
+        function animate() {
+          requestAnimationFrame(animate);
+          if (!document.getElementById("workbenchSection").classList.contains("active")) return;
+          const now = performance.now();
+          if (tickFn) tickFn(now / 1000);
+          controls.update();
+          renderer.render(scene, camera);
+          frames++;
+          if (now - lastFpsT >= 450) {
+            fps = Math.round((frames * 1000) / (now - lastFpsT));
+            frames = 0; lastFpsT = now;
+            hud.textContent = hudOverride
+              ? `${fps} FPS | ${hudOverride}`
+              : `${fps} FPS | Draw Calls: ${renderer.info.render.calls} | Triangles: ${renderer.info.render.triangles.toLocaleString()} | Seed: ${wbState.seed}`;
+          }
+        }
+        animate();
+      } catch (err) {
+        hud.textContent = "Workbench load error: " + err.message;
+      }
+    }
+
+    document.getElementById("btnMutateSeed").onclick = () => {
+      wbState.seed = Math.floor(Math.random() * 90000) + 1000;
+      if (wbState.loadPresetFn) wbState.loadPresetFn(wbState.preset, wbState.seed);
+    };
+    document.getElementById("btnToggleWire").onclick = () => {
+      wbState.wireframe = !wbState.wireframe;
+      if (wbState.loadPresetFn) wbState.loadPresetFn(wbState.preset, wbState.seed);
+    };
+
+    const modal = document.getElementById("submitModal");
+    const openModal = () => modal.classList.add("open");
+    const closeModal = () => modal.classList.remove("open");
+    document.getElementById("btnOpenSubmit").onclick = openModal;
+    document.getElementById("btnOpenSubmitFooter").onclick = openModal;
+    document.getElementById("btnCloseModal").onclick = closeModal;
+    document.getElementById("btnCancelModal").onclick = closeModal;
+
+    document.getElementById("submitForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById("subTitle").value.trim(),
+        url: document.getElementById("subUrl").value.trim(),
+        category: document.getElementById("subCat").value,
+        license: document.getElementById("subLicense").value,
+        notes: document.getElementById("subNotes").value.trim()
+      };
+      try {
+        await fetch("./api/submit-source", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch {}
+      const localSubs = JSON.parse(localStorage.getItem("ai3dindex_local_subs") || "[]");
+      localSubs.unshift({
+        id: "SUB-" + String(localSubs.length + 1).padStart(2, "0"),
+        name: payload.title,
+        creator: "Queued Submission",
+        url: payload.url,
+        repo: payload.url.includes("github.com") ? payload.url : "N/A",
+        spdx: payload.license,
+        verdict: "YELLOW",
+        action: "PENDING_SPDX_AUDIT",
+        takeaway: payload.notes || "Queued for automated SPDX root license & binary-contamination verification."
+      });
+      localStorage.setItem("ai3dindex_local_subs", JSON.stringify(localSubs));
+      e.target.reset();
+      closeModal();
+      activeCat = "ledger";
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === "ledger"));
+      renderMatrix();
+      notify("Queued for SPDX license audit!");
+    };
+
+    window.addEventListener("keydown", (e) => {
+      const tag = (document.activeElement?.tagName || "").toLowerCase();
+      const inInput = tag === "input" || tag === "textarea" || tag === "select";
+      if (e.key === "/" && !inInput) {
+        e.preventDefault();
+        document.getElementById("searchInput").focus();
+        return;
+      }
+      if (e.key === "Escape") {
+        closeModal();
+        if (inInput) document.activeElement.blur();
+        return;
+      }
+      if (inInput) return;
+
+      if (e.code === "Space" && document.getElementById("workbenchSection").classList.contains("active") && (wbState.preset === "adventure_duck" || wbState.preset === "object_ab_lamp")) {
+        e.preventDefault();
+        setDuckMode(!wbState.duckAfterMode);
+        playRetroSfx("sword");
+        return;
+      }
+
+      if (e.key === "3") {
+        const isOpen = document.getElementById("workbenchSection").classList.contains("active");
+        switchViewMode(isOpen ? "2d" : "3d");
+        return;
+      }
+      const cards = Array.from(document.querySelectorAll("#cardsGrid .card"));
+      if (!cards.length) return;
+
+      if (["ArrowRight", "ArrowDown"].includes(e.key) && !document.getElementById("workbenchSection").classList.contains("active")) {
+        e.preventDefault();
+        focusedIdx = Math.min(focusedIdx + 1, cards.length - 1);
+        cards.forEach((c, idx) => c.classList.toggle("focused", idx === focusedIdx));
+        cards[focusedIdx].scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else if (["ArrowLeft", "ArrowUp"].includes(e.key) && !document.getElementById("workbenchSection").classList.contains("active")) {
+        e.preventDefault();
+        focusedIdx = Math.max(focusedIdx - 1, 0);
+        cards.forEach((c, idx) => c.classList.toggle("focused", idx === focusedIdx));
+        cards[focusedIdx].scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else if ((e.key === "c" || e.key === "C") && focusedIdx >= 0 && activeCat !== "ledger") {
+        const item = currentVisibleList[focusedIdx];
+        if (item) copyNodeRecipe(item);
+      }
+    });
+
+    const AB_TEST_PROMPT = `Build a single self-contained Three.js HTML5 file ("Midnight Neon Street-Racer Showroom"): a true volumetric 3D sports coupe parked on a rain-slicked Tokyo garage turntable surrounded by volumetric overhead light gantries, 3D tool cabinets, wheel racks, and volumetric neon signage. STRICT TRUE-3D RULE: Every hero subject (car body, wheels, brake calipers, interior seats, garage racks, signs) MUST be real volumetric 3D triangle mesh geometry (GLB or procedural LatheGeometry/ExtrudeGeometry/BufferGeometry) verifiable from a 90-degree side profile and in wireframe mode. ZERO 2D billboard cutouts, ZERO THREE.Sprite standees, ZERO painted 4-wall room boxes. Include OrbitControls, 60 FPS animation loop, and Box3 Y=0 tire grounding.`;
+
+    const SHOWCASE_MODELS = [
+      {
+        id: "astra-63",
+        label: "GPT-6.3 Astra (Medium) - Live Verified",
+        ready: true,
+        beforeHtml: "./examples/astra-63-before.html",
+        beforeMeta: "21.5 MB · 3,946 lines",
+        afterHtml: "./examples/astra-63-after.html",
+        afterMeta: "8.2 MB · 4,375 lines · -62% size",
+        beforeImg: "./examples/astra-63-before.jpg",
+        afterImg: "./examples/astra-63-after.jpg",
+        beforeBullets: [
+          "Strong baseline: GPT-6.3 Astra already knows Three.js, clearcoat PBR, and wet reflections well, producing a solid standalone showroom.",
+          "Heavy 21.5 MB single-file bundle because assets had to be searched, assembled, and embedded from scratch without curated index pointers.",
+          "Required extra trial-and-error to locate suitable realistic human models and wire up environment lighting.",
+          "Zero manual edits; verified volumetric 3D geometry (Guardrail #7 compliant)."
+        ],
+        afterBullets: [
+          "62% smaller standalone HTML (8.2 MB vs 21.5 MB) with sharper clearcoat/neon garage reflections and clean straight-wheel Ferrari 458 grounding.",
+          "AI3DIndex directly connected Astra to Microsoft Rocketbox (realistic female street-racer), Ferrari 458 GLB URL, Poly Haven HDRI, and wet puddle recipes.",
+          "Astra's own feedback directly triggered our v1.4 upgrade: Michelle.glb stylized/0.42s warnings, Rocketbox examples, verification tags, and 8 micro-recipes.",
+          "Full interactive before.html and after.html can be launched side-by-side in WebGL or opened directly in a new tab below."
+        ],
+        takeawayHtml: "<strong>Honest Cross-Model Takeaway:</strong> Visually, GPT-6.3 Astra's Before and After are close because Astra already has strong baseline Three.js skill. Even so, Astra reported: <em>\"AI3DIndex was genuinely useful, even with my existing Three.js knowledge... Its greatest strength is reducing the distance between knowing something is possible and actually delivering it.\"</em> Even more importantly, switch to the <strong>Gemini 4 Neon (Medium)</strong> tab to see the biggest win: <strong>AI3DIndex elevates lighter models like Gemini 4 Neon almost to GPT-6.3 Astra's 3D quality on first shot</strong> while cutting code size by 34%."
+      },
+      {
+        id: "gemini-4-neon",
+        label: "Gemini 4 Neon (Medium) - Live Verified",
+        ready: true,
+        beforeHtml: "./examples/gemini-4-neon-before.html",
+        beforeMeta: "66.7 KB · 1,801 lines",
+        afterHtml: "./examples/gemini-4-neon-after.html",
+        afterMeta: "43.8 KB · 1,233 lines · -34% code",
+        beforeImg: "./examples/gemini-4-neon-before.png",
+        afterImg: "./examples/gemini-4-neon-after.png",
+        beforeBullets: [
+          "Bloated 66.7 KB / 1,801-line hand-rolled geometry with flat primitive silhouettes and missing RoomEnvironment metallic IBL.",
+          "Inconsistent Y-axis wheel and prop grounding causing subtle hovering/clipping on the wet showroom floor.",
+          "Manual unbatched draw calls and ad-hoc lighting tweaks instead of calibrated PBR roughness + ACESFilmic tone mapping.",
+          "Deprecated Three.js patterns and heavier per-frame overhead without structured capability contracts."
+        ],
+        afterBullets: [
+          "34% smaller, cleaner code (43.8 KB / 1,233 lines) by routing through /skill.md Blueprint J beveled Extrude/Lathe contracts.",
+          "PMREM RoomEnvironment metallic IBL + ACESFilmicToneMapping delivers crisp clearcoat reflections on chrome, glass, and wet asphalt.",
+          "Deterministic Box3 Y=0 tire & prop grounding with zero floating meshes and clean volumetric 3D silhouette from every angle.",
+          "Bridges the frontier gap: brings Gemini 4 Neon (Medium) remarkably close to GPT-6.3 Astra's 3D visual fidelity on first shot."
+        ],
+        takeawayHtml: "<strong>Why This Matters:</strong> Without AI3DIndex, Gemini 4 Neon (Medium) falls back to hand-rolled primitive geometry. With one <code>/skill.md</code> lookup, Neon jumps almost to <strong>GPT-6.3 Astra's 3D showroom level</strong> in 34% less code (43.8 KB vs 66.7 KB) with zero hand-editing."
+      },
+      {
+        id: "qwen38-27b-local",
+        label: "Local Qwen 3.8 27B (Ollama) - Live Verified",
+        ready: true,
+        beforeHtml: "./examples/qwen38-27b-before.html",
+        beforeMeta: "17.7 KB · 400 lines · 166.9s",
+        afterHtml: "./examples/qwen38-27b-after.html",
+        afterMeta: "12.8 KB · 328 lines · 43.9s (-28% code, 3.8x faster)",
+        beforeImg: "./examples/qwen38-27b-before.png",
+        afterImg: "./examples/qwen38-27b-after.png",
+        beforeBullets: [
+          "100% local open-weights baseline (qwen3.8-27b-unleashed:q4_k_m on Ollama, zero cloud APIs, zero AI3DIndex).",
+          "Rendered a pitch-black blocky box-car with blown-out headlight bloom and flat dark circles for puddles.",
+          "Failed to produce a recognizable 3D female character beside the vehicle.",
+          "Took 166.9s and 7,193 output tokens (17.7 KB / 400 lines) with weak visual payoff."
+        ],
+        afterBullets: [
+          "Same 100% local 27B model + one /skill.md & /api/resolve lookup: 3.8x faster (43.9s), 35% fewer tokens (4,651), and 28% less code (12.8 KB).",
+          "Loaded a real sculpted red clearcoat Ferrari 458 (Draco + straight wheels + PMREM RoomEnvironment metallic IBL).",
+          "Loaded a real 3D rigged female character (Michelle.glb) grounded at Y=0 on specular wet asphalt with 0 JS errors.",
+          "Honest note: Qwen left Michelle in T-pose and framed the Ferrari from the rear (-Z), yet still jumped from broken boxes to real sculpted 3D assets on shot #1."
+        ],
+        takeawayHtml: "<strong>Local Open-Weights Proof:</strong> Even a free 27B open-weights model running locally on Ollama jumps from a pitch-black box-car to a real Draco-loaded clearcoat Ferrari 458 and 3D rigged character in <strong>3.8x less time and 28% less code</strong> after one <code>/skill.md</code> lookup."
+      },
+      {
+        id: "qwen4-observatory-local",
+        label: "Local Qwen 4 (RTX 4090 · 49K Ctx) Observatory v2.5 - Live Verified",
+        ready: true,
+        beforeHtml: "./examples/qwen4-deep-49k-before.html",
+        beforeMeta: "43.5 KB · 1,047 lines · 178.0s · 25,429 out tok",
+        afterHtml: "./examples/qwen4-deep-49k-after.html",
+        afterMeta: "20.7 KB · 467 lines · 73.4s (-55% code, 2.42x faster, 0 errors)",
+        beforeImg: "./examples/qwen4-deep-49k-before.png",
+        afterImg: "./examples/qwen4-deep-49k-after-clockwork.png",
+        beforeBullets: [
+          "100% complete local baseline (Qwen4-35B-A3B Q4_K_M, 49K context, 1,047 lines in 178.0s, 0 JS errors, zero AI3DIndex).",
+          "Hand-rolled trees rendered as bare brown twigs with scattered green oval disks floating in midair.",
+          "Water rendered as noisy psychedelic rainbow swirls with zero real scene reflections; white pedestal lacked PBR veining.",
+          "Stair slabs floated without stringers and a giant unshaded white pillar blocked the right third of the camera."
+        ],
+        afterBullets: [
+          "Identical local Qwen 4 + universal AI3DIndex v2.5 (/skill.md + /api/blueprint, zero secret flags): 2.42x faster (73.4s), 58% fewer output tokens (10,667), and 55% fewer lines (467).",
+          "Pulled the real verified ecosystem stack on shot #1: SpeedTree-grade @dgreenheck/ez-tree Oaks/Pines, real-time planar mirror Water.js reflecting trees & bridges upside-down, and three-bvh-csg carved stone alcoves.",
+          "Real Poly Haven 1K HDRI + GTAOPass crevice ambient occlusion + UnrealBloomPass optical glow on the 3-ring brass armillary sun and 8 Victorian filigree lanterns.",
+          "Zero overlapping gears (mathematically meshed weathered-brass, verdigris copper & brushed-steel train on a 64-seg veined-marble pedestal), mezzanine worktables with astrolabes & leather tomes, and working sliders/audio."
+        ],
+        takeawayHtml: "<strong>Universal Production Stack Proof:</strong> With zero secret flags, one <code>/skill.md</code> link equipped a local 3B-active MoE model to combine <strong>ez-tree</strong>, planar mirror <strong>Water.js</strong>, <strong>three-bvh-csg</strong>, <strong>Poly Haven HDRI</strong>, <strong>GTAO + UnrealBloom</strong>, and <strong>@ai3d/kit</strong> in <strong>2.42x less time and 55% less code</strong> with 0 JS errors."
+      }
+    ];
+
+    let activeAbIdx = 0;
+    let abViewMode = "split";
+    let abWebGLActive = false;
+
+    function renderAbShowcase() {
+      const m = SHOWCASE_MODELS[activeAbIdx];
+      const tabsEl = document.getElementById("abModelTabs");
+      tabsEl.innerHTML = SHOWCASE_MODELS.map((item, idx) =>
+        `<button class="c-tab ${idx === activeAbIdx ? "active" : ""}" data-ab-idx="${idx}">${esc(item.label)}</button>`
+      ).join("");
+      tabsEl.querySelectorAll("[data-ab-idx]").forEach(btn => {
+        btn.onclick = () => {
+          activeAbIdx = Number(btn.dataset.abIdx);
+          abWebGLActive = false;
+          renderAbShowcase();
+        };
+      });
+
+      const pendingEl = document.getElementById("abPendingNote");
+      const mediaRoot = document.getElementById("abMediaRoot");
+      const launchBtn = document.getElementById("btnAbLaunchWebGL");
+      const unloadBtn = document.getElementById("btnAbUnloadWebGL");
+      const linkBefore = document.getElementById("abLinkBeforeHtml");
+      const linkAfter = document.getElementById("abLinkAfterHtml");
+
+      linkBefore.href = m.beforeHtml;
+      linkAfter.href = m.afterHtml;
+
+      if (!m.ready) {
+        pendingEl.style.display = "block";
+        pendingEl.textContent = m.pendingText || "Benchmark in progress.";
+        mediaRoot.style.display = "none";
+        launchBtn.style.display = "none";
+        unloadBtn.style.display = "none";
+        linkBefore.style.display = "none";
+        linkAfter.style.display = "none";
+        return;
+      }
+
+      pendingEl.style.display = "none";
+      mediaRoot.style.display = "block";
+      linkBefore.style.display = "inline-flex";
+      linkAfter.style.display = "inline-flex";
+      launchBtn.style.display = abWebGLActive ? "none" : "inline-flex";
+      unloadBtn.style.display = abWebGLActive ? "inline-flex" : "none";
+
+      document.getElementById("abMetaBadge").textContent = `${m.beforeMeta}  vs  ${m.afterMeta}`;
+      document.getElementById("abBeforeSize").textContent = m.beforeMeta;
+      document.getElementById("abAfterSize").textContent = m.afterMeta;
+      document.getElementById("abBeforeBullets").innerHTML = m.beforeBullets.map(b => `<li><span>•</span><span>${esc(b)}</span></li>`).join("");
+      document.getElementById("abAfterBullets").innerHTML = m.afterBullets.map(b => `<li><span>•</span><span>${esc(b)}</span></li>`).join("");
+      const takeawayBox = document.getElementById("abTakeawayBox");
+      if (takeawayBox) {
+        if (m.takeawayHtml) {
+          takeawayBox.innerHTML = m.takeawayHtml;
+          takeawayBox.style.display = "block";
+        } else {
+          takeawayBox.style.display = "none";
+        }
+      }
+
+      const wipeWrap = document.getElementById("abWipeWrap");
+      const splitGrid = document.getElementById("abSplitGrid");
+      const beforeMedia = document.getElementById("abBeforeMedia");
+      const afterMedia = document.getElementById("abAfterMedia");
+
+      if (abWebGLActive) {
+        wipeWrap.style.display = "none";
+        splitGrid.style.display = "grid";
+        beforeMedia.innerHTML = `<iframe src="${esc(m.beforeHtml)}" title="Before AI3DIndex live WebGL" sandbox="allow-scripts allow-same-origin allow-downloads" loading="lazy"></iframe>`;
+        afterMedia.innerHTML = `<iframe src="${esc(m.afterHtml)}" title="After AI3DIndex live WebGL" sandbox="allow-scripts allow-same-origin allow-downloads" loading="lazy"></iframe>`;
+      } else if (abViewMode === "wipe") {
+        wipeWrap.style.display = "block";
+        splitGrid.style.display = "none";
+        document.getElementById("abWipeBeforeImg").src = m.beforeImg;
+        document.getElementById("abWipeAfterImg").src = m.afterImg;
+      } else {
+        wipeWrap.style.display = "none";
+        splitGrid.style.display = "grid";
+        beforeMedia.innerHTML = `<img src="${esc(m.beforeImg)}" alt="Without AI3DIndex raw first-shot" loading="lazy" />`;
+        afterMedia.innerHTML = `<img src="${esc(m.afterImg)}" alt="With AI3DIndex skill.md first-shot" loading="lazy" />`;
+      }
+
+      document.getElementById("btnAbViewSplit").classList.toggle("active", !abWebGLActive && abViewMode === "split");
+      document.getElementById("btnAbViewWipe").classList.toggle("active", !abWebGLActive && abViewMode === "wipe");
+    }
+
+    document.getElementById("btnAbViewSplit").onclick = () => { abViewMode = "split"; abWebGLActive = false; renderAbShowcase(); };
+    document.getElementById("btnAbViewWipe").onclick = () => { abViewMode = "wipe"; abWebGLActive = false; renderAbShowcase(); };
+    document.getElementById("abWipeRange").oninput = (e) => {
+      document.getElementById("abWipeWrap").style.setProperty("--ab-split", e.target.value + "%");
+    };
+    document.getElementById("btnAbLaunchWebGL").onclick = () => { abWebGLActive = true; abViewMode = "split"; renderAbShowcase(); };
+    document.getElementById("btnAbUnloadWebGL").onclick = () => { abWebGLActive = false; renderAbShowcase(); };
+    document.getElementById("btnAbCopyPrompt").onclick = () => {
+      navigator.clipboard.writeText(AB_TEST_PROMPT);
+      notify("Copied exact True-3D A/B test prompt!");
+    };
+    document.getElementById("btnNavShowcase").onclick = (e) => {
+      e.preventDefault();
+      document.getElementById("abShowcase").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    renderAbShowcase();
+
+    boot();
+  </script>
+</body>
+</html>

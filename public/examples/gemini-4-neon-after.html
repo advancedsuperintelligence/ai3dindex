@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Midnight Neon Street-Racer Showroom</title>
+  <style>
+    :root {
+      --cyan: #00f0ff;
+      --magenta: #ff1e90;
+      --glass: rgba(8, 10, 18, 0.62);
+      --border: rgba(255, 255, 255, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #04050a;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      color: #f3f6ff;
+      user-select: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* Minimal showroom HUD */
+    .hud-top-left {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      background: rgba(5, 7, 14, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(8px);
+      padding: 8px 13px;
+      border-radius: 10px;
+    }
+    .hud-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      font-weight: 600;
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.55);
+    }
+    .hud-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+    .hud-sub {
+      font-size: 11px;
+      color: rgba(215, 226, 252, 0.72);
+    }
+
+    .hud-controls {
+      position: fixed;
+      bottom: 20px;
+      right: 22px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f4f7ff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(0, 240, 255, 0.65);
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.25), inset 0 0 12px rgba(0, 240, 255, 0.08);
+      background: rgba(12, 16, 28, 0.82);
+    }
+    .btn:active { transform: translateY(0); }
+    .btn-primary {
+      border-color: rgba(255, 30, 144, 0.55);
+      box-shadow: 0 0 18px rgba(255, 30, 144, 0.22);
+    }
+    .btn-primary:hover {
+      border-color: rgba(255, 30, 144, 0.9);
+      box-shadow: 0 0 24px rgba(255, 30, 144, 0.42), inset 0 0 12px rgba(255, 30, 144, 0.14);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .hud-hint {
+      position: fixed;
+      bottom: 24px;
+      left: 20px;
+      z-index: 20;
+      pointer-events: none;
+      font-size: 11.5px;
+      color: rgba(210, 222, 248, 0.58);
+      background: rgba(6, 8, 14, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      padding: 6px 11px;
+      border-radius: 8px;
+    }
+
+    /* Loading overlay */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 45%, #11162a 0%, #05060c 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+    #loading-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--cyan);
+      border-right-color: var(--magenta);
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #loading-status {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(225, 236, 255, 0.85);
+    }
+  </style>
+
+  <!-- Unified single-CDN importmap (Three.js r170) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div class="hud-top-left">
+    <div class="hud-badge"><span>●</span> MIDNIGHT SHOWROOM · 3/4 HERO</div>
+    <div class="hud-title">Midnight Neon Street-Racer Showroom</div>
+    <div class="hud-sub">Crimson Clearcoat Supercar · Wet Puddle Reflections · Cyberpunk Neon</div>
+  </div>
+
+  <div class="hud-hint">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+
+  <div class="hud-controls">
+    <button id="btn-reset-cam" class="btn" type="button" title="Reset to cinematic low 3/4 hero angle">Reset Camera</button>
+    <button id="btn-download-png" class="btn btn-primary" type="button">Download 1920x1080 PNG</button>
+  </div>
+
+  <div id="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loading-status">Initializing Midnight Showroom...</div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { Reflector } from 'three/addons/objects/Reflector.js';
+    import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    const container = document.getElementById('canvas-container');
+    const loadingOverlay = document.getElementById('loading-overlay');
+    const loadingStatus = document.getElementById('loading-status');
+    const btnDownload = document.getElementById('btn-download-png');
+    const btnResetCam = document.getElementById('btn-reset-cam');
+
+    RectAreaLightUniformsLib.init();
+
+    // --- Renderer ---
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      preserveDrawingBuffer: true
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.02;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // --- Scene & Atmospheric Midnight Fog ---
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x04060e);
+    scene.fog = new THREE.FogExp2(0x050712, 0.026);
+
+    // --- Immediate IBL Fallback (No Pitch-Black Metals) ---
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+    const fallbackEnv = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = fallbackEnv;
+    scene.environmentIntensity = 0.75;
+
+    // --- Camera: Cinematic Low 3/4 Hero Angle ---
+    const HERO_CAM_POS = new THREE.Vector3(-3.85, 1.08, 4.65);
+    const HERO_CAM_TARGET = new THREE.Vector3(0.32, 0.86, 0.05);
+
+    const camera = new THREE.PerspectiveCamera(
+      37,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      160
+    );
+    camera.position.copy(HERO_CAM_POS);
+
+    // --- OrbitControls ---
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(HERO_CAM_TARGET);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 2.2;
+    controls.maxDistance = 16.0;
+    controls.maxPolarAngle = Math.PI * 0.492;
+    controls.minPolarAngle = 0.12;
+    controls.update();
+
+    // --- Post-Processing (Controlled Neon Bloom — Never Blows Out Floor/Face) ---
+    const composer = new EffectComposer(renderer);
+    const renderPass = new RenderPass(scene, camera);
+    composer.addPass(renderPass);
+
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.26,  // strength: subtle neon halo without washing out puddles/legs
+      0.34,  // radius
+      1.12   // threshold: only true emissive neon tubes/signs bloom
+    );
+    composer.addPass(bloomPass);
+
+    const outputPass = new OutputPass();
+    composer.addPass(outputPass);
+
+    // =========================================================================
+    // 1. PROCEDURAL WET NIGHT ASPHALT + PLANAR PUDDLE REFLECTOR
+    // =========================================================================
+    function createAsphaltTextures() {
+      const size = 1024;
+
+      // Albedo + wet grain + faded street lane markings
+      const colorCanvas = document.createElement('canvas');
+      colorCanvas.width = size;
+      colorCanvas.height = size;
+      const cCtx = colorCanvas.getContext('2d');
+      cCtx.fillStyle = '#12151e';
+      cCtx.fillRect(0, 0, size, size);
+
+      // Fine asphalt mineral aggregate noise
+      const imgData = cCtx.getImageData(0, 0, size, size);
+      const data = imgData.data;
+      let seed = 1337;
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      };
+      for (let i = 0; i < data.length; i += 4) {
+        const g = (rand() - 0.5) * 24;
+        data[i] = Math.max(6, Math.min(48, 18 + g));
+        data[i + 1] = Math.max(7, Math.min(52, 21 + g));
+        data[i + 2] = Math.max(10, Math.min(64, 29 + g));
+        data[i + 3] = 255;
+      }
+      cCtx.putImageData(imgData, 0, 0);
+
+      // Subtle darker tire-track bands and wet blotches
+      for (let i = 0; i < 45; i++) {
+        const x = rand() * size;
+        const y = rand() * size;
+        const r = 40 + rand() * 140;
+        const grad = cCtx.createRadialGradient(x, y, 4, x, y, r);
+        grad.addColorStop(0, 'rgba(4, 6, 12, 0.35)');
+        grad.addColorStop(1, 'rgba(4, 6, 12, 0)');
+        cCtx.fillStyle = grad;
+        cCtx.beginPath();
+        cCtx.arc(x, y, r, 0, Math.PI * 2);
+        cCtx.fill();
+      }
+
+      // Roughness map (lower = glossier wet asphalt)
+      const roughCanvas = document.createElement('canvas');
+      roughCanvas.width = size;
+      roughCanvas.height = size;
+      const rCtx = roughCanvas.getContext('2d');
+      rCtx.fillStyle = '#585858';
+      rCtx.fillRect(0, 0, size, size);
+      for (let i = 0; i < 65; i++) {
+        const x = rand() * size;
+        const y = rand() * size;
+        const r = 35 + rand() * 150;
+        const dark = rand() > 0.35;
+        const grad = rCtx.createRadialGradient(x, y, 5, x, y, r);
+        grad.addColorStop(0, dark ? 'rgba(14, 14, 14, 0.72)' : 'rgba(135, 135, 135, 0.42)');
+        grad.addColorStop(1, 'rgba(88, 88, 88, 0)');
+        rCtx.fillStyle = grad;
+        rCtx.beginPath();
+        rCtx.arc(x, y, r, 0, Math.PI * 2);
+        rCtx.fill();
+      }
+
+      // Bump map
+      const bumpCanvas = document.createElement('canvas');
+      bumpCanvas.width = size;
+      bumpCanvas.height = size;
+      const bCtx = bumpCanvas.getContext('2d');
+      bCtx.putImageData(imgData, 0, 0);
+
+      const map = new THREE.CanvasTexture(colorCanvas);
+      map.wrapS = map.wrapT = THREE.RepeatWrapping;
+      map.repeat.set(9, 9);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 8;
+
+      const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+      roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+      roughnessMap.repeat.set(9, 9);
+
+      const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+      bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+      bumpMap.repeat.set(9, 9);
+
+      return { map, roughnessMap, bumpMap };
+    }
+
+    function createPuddleAlphaMap() {
+      // Non-repeating world-space alpha map for strategic hero puddles
+      // White = opaque wet asphalt, Black/Dark = transparent revealing crisp planar Reflector!
+      const size = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+
+      // Helper to paint organic multi-lobed puddle pools
+      function paintPuddle(cx, cy, rx, ry, rot, depth = 0.88) {
+        ctx.save();
+        ctx.translate(cx * size, cy * size);
+        ctx.rotate(rot);
+        ctx.scale(rx, ry);
+        const grad = ctx.createRadialGradient(0, 0, 0.12 * size, 0, 0, 0.5 * size);
+        grad.addColorStop(0.0, `rgba(0, 0, 0, ${depth})`);
+        grad.addColorStop(0.58, `rgba(0, 0, 0, ${depth * 0.82})`);
+        grad.addColorStop(0.84, `rgba(0, 0, 0, ${depth * 0.3})`);
+        grad.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 0.5 * size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Hero foreground puddles catching neon signs, supercar front, and street-racer
+      paintPuddle(0.42, 0.63, 0.28, 0.15, -0.18, 0.86);
+      paintPuddle(0.56, 0.58, 0.24, 0.16, 0.25, 0.84);
+      paintPuddle(0.32, 0.52, 0.22, 0.12, -0.35, 0.80);
+      paintPuddle(0.65, 0.66, 0.22, 0.11, 0.12, 0.78);
+      paintPuddle(0.48, 0.44, 0.30, 0.14, 0.08, 0.74);
+      paintPuddle(0.28, 0.72, 0.20, 0.10, -0.12, 0.72);
+      paintPuddle(0.72, 0.48, 0.20, 0.12, 0.30, 0.76);
+      paintPuddle(0.50, 0.30, 0.32, 0.14, -0.05, 0.68);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    const GROUND_SIZE = 44;
+
+    // Planar Reflector directly beneath wet asphalt puddles
+    const reflectorGeo = new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE);
+    const groundReflector = new Reflector(reflectorGeo, {
+      clipBias: 0.003,
+      textureWidth: Math.min(1024, Math.floor(window.innerWidth * window.devicePixelRatio)),
+      textureHeight: Math.min(1024, Math.floor(window.innerHeight * window.devicePixelRatio)),
+      color: 0x313847
+    });
+    groundReflector.rotation.x = -Math.PI / 2;
+    groundReflector.position.y = -0.004;
+    scene.add(groundReflector);
+
+    // Alpha-masked wet asphalt overlay at Y = 0.000
+    const asphaltTex = createAsphaltTextures();
+    const puddleAlpha = createPuddleAlphaMap();
+    const asphaltMat = new THREE.MeshPhysicalMaterial({
+      map: asphaltTex.map,
+      roughnessMap: asphaltTex.roughnessMap,
+      bumpMap: asphaltTex.bumpMap,
+      bumpScale: 0.02,
+      alphaMap: puddleAlpha,
+      transparent: true,
+      roughness: 0.46,
+      metalness: 0.10,
+      clearcoat: 0.35,
+      clearcoatRoughness: 0.24,
+      envMapIntensity: 0.72
+    });
+    const asphaltMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE),
+      asphaltMat
+    );
+    asphaltMesh.rotation.x = -Math.PI / 2;
+    asphaltMesh.position.y = 0.001;
+    asphaltMesh.receiveShadow = true;
+    scene.add(asphaltMesh);
+
+    // Subtle faded road lane markings on the street
+    const laneMat = new THREE.MeshStandardMaterial({
+      color: 0xb8a054,
+      roughness: 0.45,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.48
+    });
+    for (let i = -3; i <= 3; i++) {
+      const dash = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 0.12), laneMat);
+      dash.rotation.x = -Math.PI / 2;
+      dash.position.set(i * 4.2, 0.003, 3.85);
+      dash.receiveShadow = true;
+      scene.add(dash);
+    }
+
+    // =========================================================================
+    // 2. CYBERPUNK NIGHT STREET ARCHITECTURE & GLOWING CYAN / MAGENTA NEON SIGNS
+    // =========================================================================
+    const cityGroup = new THREE.Group();
+    scene.add(cityGroup);
+
+    const darkConcreteMat = new THREE.MeshStandardMaterial({
+      color: 0x10131d,
+      roughness: 0.78,
+      metalness: 0.18
+    });
+    const wetSidewalkMat = new THREE.MeshPhysicalMaterial({
+      color: 0x181c28,
+      roughness: 0.32,
+      metalness: 0.12,
+      clearcoat: 0.45,
+      clearcoatRoughness: 0.22
+    });
+    const darkMetalMat = new THREE.MeshStandardMaterial({
+      color: 0x1c2130,
+      roughness: 0.35,
+      metalness: 0.85
+    });
+    const windowGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0b1224,
+      roughness: 0.08,
+      metalness: 0.2,
+      clearcoat: 1.0,
+      envMapIntensity: 1.5
+    });
+
+    // Raised wet sidewalk + beveled curb behind the showroom lane
+    const curbShape = new THREE.Shape();
+    curbShape.moveTo(0, 0);
+    curbShape.lineTo(0, 0.16);
+    curbShape.lineTo(0.06, 0.18);
+    curbShape.lineTo(5.5, 0.18);
+    curbShape.lineTo(5.5, 0);
+    curbShape.closePath();
+
+    const curbGeo = new THREE.ExtrudeGeometry(curbShape, {
+      depth: 38,
+      bevelEnabled: true,
+      bevelThickness: 0.02,
+      bevelSize: 0.02,
+      bevelSegments: 3
+    });
+    const sidewalk = new THREE.Mesh(curbGeo, wetSidewalkMat);
+    sidewalk.rotation.y = Math.PI / 2;
+    sidewalk.position.set(-19, 0, -4.2);
+    sidewalk.receiveShadow = true;
+    cityGroup.add(sidewalk);
+
+    // Helper: create crisp glowing neon signboard texture
+    function createNeonSignTexture(mainText, subText, primaryHex, accentHex, vertical = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = vertical ? 256 : 768;
+      canvas.height = vertical ? 768 : 256;
+      const ctx = canvas.getContext('2d');
+
+      // Dark metallic housing background
+      ctx.fillStyle = '#070912';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Glowing border frame
+      ctx.strokeStyle = primaryHex;
+      ctx.lineWidth = 10;
+      ctx.shadowColor = primaryHex;
+      ctx.shadowBlur = 26;
+      ctx.strokeRect(16, 16, canvas.width - 32, canvas.height - 32);
+
+      // Inner accent border
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = accentHex;
+      ctx.shadowBlur = 12;
+      ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (vertical) {
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = primaryHex;
+        ctx.shadowBlur = 28;
+        ctx.font = '900 76px "Segoe UI", Arial, sans-serif';
+        const chars = mainText.split('');
+        const startY = 120;
+        const stepY = (canvas.height - 230) / Math.max(1, chars.length - 1);
+        chars.forEach((ch, idx) => {
+          ctx.fillText(ch, canvas.width / 2, startY + idx * stepY);
+        });
+        ctx.fillStyle = accentHex;
+        ctx.shadowColor = accentHex;
+        ctx.shadowBlur = 16;
+        ctx.font = '700 28px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(subText, canvas.width / 2, canvas.height - 62);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = primaryHex;
+        ctx.shadowBlur = 32;
+        ctx.font = '900 94px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(mainText, canvas.width / 2, canvas.height * 0.44);
+
+        ctx.fillStyle = accentHex;
+        ctx.shadowColor = accentHex;
+        ctx.shadowBlur = 18;
+        ctx.font = '700 32px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(subText, canvas.width / 2, canvas.height * 0.77);
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    // Helper: construct a framed neon sign with beveled housing & glowing face
+    function addNeonSign({ x, y, z, w, h, rotY = 0, mainText, subText, primaryHex, accentHex, vertical = false, emissiveIntensity = 2.6 }) {
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+      group.rotation.y = rotY;
+
+      // Beveled aluminum frame
+      const frameShape = new THREE.Shape();
+      frameShape.moveTo(-w / 2, -h / 2);
+      frameShape.lineTo(w / 2, -h / 2);
+      frameShape.lineTo(w / 2, h / 2);
+      frameShape.lineTo(-w / 2, h / 2);
+      frameShape.closePath();
+
+      const housingGeo = new THREE.ExtrudeGeometry(frameShape, {
+        depth: 0.16,
+        bevelEnabled: true,
+        bevelThickness: 0.03,
+        bevelSize: 0.03,
+        bevelSegments: 3
+      });
+      const housing = new THREE.Mesh(housingGeo, darkMetalMat);
+      housing.position.z = -0.18;
+      group.add(housing);
+
+      // Glowing neon panel
+      const tex = createNeonSignTexture(mainText, subText, primaryHex, accentHex, vertical);
+      const faceMat = new THREE.MeshStandardMaterial({
+        map: tex,
+        emissiveMap: tex,
+        emissive: new THREE.Color(0xffffff),
+        emissiveIntensity,
+        roughness: 0.15,
+        metalness: 0.1
+      });
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.96, h * 0.96), faceMat);
+      face.position.z = 0.015;
+      group.add(face);
+
+      // Neon tube perimeter strip for crisp specular reflections
+      const tubeColor = new THREE.Color(primaryHex);
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: tubeColor,
+        emissive: tubeColor,
+        emissiveIntensity: 3.4,
+        roughness: 0.1
+      });
+      const barTop = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, w, 12), tubeMat);
+      barTop.rotation.z = Math.PI / 2;
+      barTop.position.set(0, h / 2 + 0.04, 0.03);
+      group.add(barTop);
+
+      const barBot = barTop.clone();
+      barBot.position.y = -h / 2 - 0.04;
+      group.add(barBot);
+
+      cityGroup.add(group);
+      return group;
+    }
+
+    // Background cyberpunk building facades with architectural bays
+    const buildings = [
+      { x: -10.5, z: -9.5, w: 6.4, h: 11.0, d: 4.5 },
+      { x: -3.8,  z: -10.0, w: 6.6, h: 13.5, d: 4.8 },
+      { x: 3.2,   z: -9.6, w: 6.8, h: 12.2, d: 4.6 },
+      { x: 10.2,  z: -9.4, w: 6.5, h: 10.5, d: 4.5 },
+      { x: -14.5, z: -2.0, w: 4.5, h: 10.0, d: 9.0 },
+      { x: 14.5,  z: -1.5, w: 4.5, h: 10.8, d: 9.5 }
+    ];
+
+    buildings.forEach((b, idx) => {
+      const bGroup = new THREE.Group();
+      bGroup.position.set(b.x, 0, b.z);
+
+      const mainBlock = new THREE.Mesh(new THREE.BoxGeometry(b.w, b.h, b.d), darkConcreteMat);
+      mainBlock.position.y = b.h / 2;
+      mainBlock.receiveShadow = true;
+      bGroup.add(mainBlock);
+
+      // Architectural horizontal ledges & mullions
+      for (let floor = 1; floor <= 3; floor++) {
+        const ledge = new THREE.Mesh(new THREE.BoxGeometry(b.w + 0.18, 0.14, b.d + 0.18), darkMetalMat);
+        ledge.position.y = floor * 2.8;
+        bGroup.add(ledge);
+      }
+
+      // Recessed storefront glass band
+      const glassBand = new THREE.Mesh(new THREE.BoxGeometry(b.w * 0.86, 2.3, 0.08), windowGlassMat);
+      glassBand.position.set(0, 1.45, b.d / 2 + 0.02);
+      bGroup.add(glassBand);
+
+      // Subtle vertical accent neon strip along building corner
+      const stripHex = idx % 2 === 0 ? 0x00f0ff : 0xff1e90;
+      const stripMat = new THREE.MeshStandardMaterial({
+        color: stripHex,
+        emissive: stripHex,
+        emissiveIntensity: 2.8
+      });
+      const strip = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, b.h * 0.72, 10), stripMat);
+      strip.position.set(b.w / 2 - 0.15, b.h * 0.45, b.d / 2 + 0.08);
+      bGroup.add(strip);
+
+      cityGroup.add(bGroup);
+    });
+
+    // Hero Cyberpunk Neon Signs (Cyan & Magenta) framed cleanly inside the 3/4 hero shot
+    addNeonSign({
+      x: -1.35, y: 2.85, z: -6.7, w: 4.1, h: 1.28, rotY: 0.12,
+      mainText: 'NEO-TOKYO', subText: 'MIDNIGHT TUNING · 24H',
+      primaryHex: '#00f0ff', accentHex: '#ff1e90', emissiveIntensity: 2.1
+    });
+    addNeonSign({
+      x: 4.35, y: 2.95, z: -6.4, w: 3.9, h: 1.24, rotY: -0.24,
+      mainText: 'TURBO // 99', subText: 'APEX STREET LAB',
+      primaryHex: '#ff1e90', accentHex: '#00f0ff', emissiveIntensity: 2.1
+    });
+    addNeonSign({
+      x: -5.4, y: 2.35, z: -5.5, w: 0.96, h: 2.75, rotY: 0.42,
+      mainText: 'DRIFT', subText: '01',
+      primaryHex: '#ff1e90', accentHex: '#00f0ff', vertical: true, emissiveIntensity: 2.2
+    });
+    addNeonSign({
+      x: 8.6, y: 2.35, z: -2.4, w: 0.96, h: 2.75, rotY: -0.86,
+      mainText: 'CYBER', subText: '88',
+      primaryHex: '#00f0ff', accentHex: '#ff1e90', vertical: true, emissiveIntensity: 2.2
+    });
+    addNeonSign({
+      x: 9.8, y: 2.75, z: 0.8, w: 3.4, h: 1.15, rotY: -1.18,
+      mainText: 'NITRO', subText: 'STREET CLUB',
+      primaryHex: '#ff1e90', accentHex: '#00f0ff', emissiveIntensity: 2.0
+    });
+
+    // Overhead Neon Arch / Gantry Strips directly above the car so crisp cyan & magenta bands reflect across the crimson hood!
+    function addOverheadNeonStrip(x, y, z, length, rotY, colorHex) {
+      const col = new THREE.Color(colorHex);
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+      group.rotation.y = rotY;
+
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(length + 0.16, 0.12, 0.22), darkMetalMat);
+      housing.position.y = 0.06;
+      group.add(housing);
+
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: col,
+        emissive: col,
+        emissiveIntensity: 4.2,
+        roughness: 0.08
+      });
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, length, 16), tubeMat);
+      tube.rotation.z = Math.PI / 2;
+      group.add(tube);
+
+      cityGroup.add(group);
+    }
+
+    // Overhead gantry poles + cyan/magenta reflection lightbars
+    [-5.8, 5.8].forEach((px) => {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 6.2, 16), darkMetalMat);
+      pole.position.set(px, 3.1, -4.35);
+      pole.castShadow = true;
+      cityGroup.add(pole);
+
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 12), darkMetalMat);
+      arm.rotation.x = Math.PI / 2;
+      arm.position.set(px, 5.9, -2.8);
+      cityGroup.add(arm);
+    });
+
+    // Overhead cyan & magenta neon tubes that sweep across the car's clearcoat hood
+    addOverheadNeonStrip(-1.85, 4.35, 0.65, 4.6, 0.22, '#00f0ff');
+    addOverheadNeonStrip(1.95, 4.35, -0.55, 4.6, -0.18, '#ff1e90');
+    addOverheadNeonStrip(0.0, 5.2, -2.2, 7.2, 0.0, '#00f0ff');
+
+    // Curbside glowing cyan/magenta bollards for depth & puddle reflections
+    [-6.2, -2.2, 2.2, 6.2].forEach((bx, idx) => {
+      const bollard = new THREE.Group();
+      bollard.position.set(bx, 0.18, -4.35);
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.92, 16), darkMetalMat);
+      post.position.y = 0.46;
+      post.castShadow = true;
+      bollard.add(post);
+
+      const ringColor = idx % 2 === 0 ? 0x00f0ff : 0xff1e90;
+      const ringMat = new THREE.MeshStandardMaterial({
+        color: ringColor,
+        emissive: ringColor,
+        emissiveIntensity: 3.5
+      });
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.14, 16), ringMat);
+      ring.position.y = 0.78;
+      bollard.add(ring);
+      cityGroup.add(bollard);
+    });
+
+    // =========================================================================
+    // 3. LIGHTING RIG (CYBERPUNK NEON + DEDICATED WARM FACE KEY/FILL FOR RACER)
+    // =========================================================================
+    const hemiLight = new THREE.HemisphereLight(0x3a5288, 0x110c1a, 0.65);
+    scene.add(hemiLight);
+
+    // Subtle cool moonlight directional light for grounded shadows
+    const dirLight = new THREE.DirectionalLight(0xcce2ff, 0.95);
+    dirLight.position.set(-5.5, 9.0, 6.0);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.camera.near = 1.0;
+    dirLight.shadow.camera.far = 26.0;
+    dirLight.shadow.camera.left = -7.0;
+    dirLight.shadow.camera.right = 7.0;
+    dirLight.shadow.camera.top = 7.0;
+    dirLight.shadow.camera.bottom = -7.0;
+    dirLight.shadow.bias = -0.0005;
+    scene.add(dirLight);
+
+    // RectAreaLights for broad, silky cyan & magenta reflections across the supercar hood & fenders
+    const cyanAreaLight = new THREE.RectAreaLight(0x00f0ff, 3.6, 5.2, 1.2);
+    cyanAreaLight.position.set(-3.0, 3.3, 1.5);
+    cyanAreaLight.lookAt(-0.4, 0.7, 0.0);
+    scene.add(cyanAreaLight);
+
+    const magentaAreaLight = new THREE.RectAreaLight(0xff1e90, 3.8, 5.2, 1.2);
+    magentaAreaLight.position.set(3.2, 3.3, -1.5);
+    magentaAreaLight.lookAt(0.0, 0.7, 0.0);
+    scene.add(magentaAreaLight);
+
+    // Neon accent point lights near signs for street bounce
+    const cyanBounce = new THREE.PointLight(0x00f0ff, 11, 14, 1.7);
+    cyanBounce.position.set(-2.4, 2.8, -3.8);
+    scene.add(cyanBounce);
+
+    const magentaBounce = new THREE.PointLight(0xff1e90, 11, 14, 1.7);
+    magentaBounce.position.set(3.8, 2.8, -3.6);
+    scene.add(magentaBounce);
+
+    // CRITICAL FACE-LIGHTING GUARDRAIL:
+    // Dedicated warm 3-point key/fill light at Y = 1.65m aimed cleanly at her face/upper torso
+    // so night HDRIs never leave her face in shadow while keeping her legs/floor crisp!
+    const RACER_POS = new THREE.Vector3(1.52, 0.0, 1.08);
+
+    const faceKeyLight = new THREE.SpotLight(0xffe6cc, 5.2, 6.5, Math.PI * 0.19, 0.85, 1.5);
+    faceKeyLight.position.set(0.55, 1.82, 2.85);
+    faceKeyLight.target.position.set(RACER_POS.x, 1.48, RACER_POS.z);
+    faceKeyLight.castShadow = true;
+    faceKeyLight.shadow.bias = -0.0004;
+    scene.add(faceKeyLight);
+    scene.add(faceKeyLight.target);
+
+    const faceFillLight = new THREE.PointLight(0xfff0dd, 1.55, 3.8, 1.8);
+    faceFillLight.position.set(2.18, 1.62, 2.05);
+    scene.add(faceFillLight);
+
+    // Subtle cyan rim light behind her shoulders to separate her silhouette from the night street
+    const racerRimLight = new THREE.PointLight(0x45d9ff, 3.2, 4.2, 1.8);
+    racerRimLight.position.set(2.05, 1.78, -0.25);
+    scene.add(racerRimLight);
+
+    // =========================================================================
+    // 4. LOAD CC0 NIGHT HDRI + SCULPTED SUPERCAR + REALISTIC FEMALE STREET-RACER
+    // =========================================================================
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+
+    const rgbeLoader = new RGBELoader();
+
+    const HDRI_URL = 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/shanghai_bund_1k.hdr';
+    const FERRARI_URL = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/ferrari.glb';
+    const MICHELLE_URL = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/Michelle.glb';
+
+    let racerMixer = null;
+    let racerUpperSpine = null;
+    let racerHead = null;
+    let baseSpineRotX = 0;
+    let baseHeadRotY = 0;
+
+    async function loadHDRI() {
+      try {
+        loadingStatus.textContent = 'Loading Night Neon HDRI...';
+        const hdrTex = await rgbeLoader.loadAsync(HDRI_URL);
+        hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+        const envMap = pmremGenerator.fromEquirectangular(hdrTex).texture;
+        scene.environment = envMap;
+        scene.environmentIntensity = 1.05;
+        hdrTex.dispose();
+      } catch (err) {
+        console.warn('HDRI load failed; keeping RoomEnvironment fallback:', err);
+      }
+    }
+
+    async function loadSupercar() {
+      loadingStatus.textContent = 'Loading Crimson Clearcoat Supercar...';
+      const gltf = await gltfLoader.loadAsync(FERRARI_URL);
+      const carModel = gltf.scene;
+
+      // Crimson Clearcoat Metallic Paint
+      const crimsonBodyMat = new THREE.MeshPhysicalMaterial({
+        color: 0xc80828,
+        metalness: 0.88,
+        roughness: 0.12,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.03,
+        envMapIntensity: 1.85
+      });
+
+      const darkGlassMat = new THREE.MeshPhysicalMaterial({
+        color: 0x0d121c,
+        metalness: 0.15,
+        roughness: 0.04,
+        transmission: 0.65,
+        ior: 1.5,
+        transparent: true,
+        opacity: 0.88,
+        clearcoat: 1.0,
+        envMapIntensity: 1.6
+      });
+
+      const rimMat = new THREE.MeshStandardMaterial({
+        color: 0xd6dce6,
+        metalness: 0.94,
+        roughness: 0.16,
+        envMapIntensity: 1.5
+      });
+
+      const trimMat = new THREE.MeshStandardMaterial({
+        color: 0x14161c,
+        metalness: 0.55,
+        roughness: 0.32
+      });
+
+      carModel.traverse((obj) => {
+        if (!obj.isMesh) return;
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+
+        const name = (obj.name || '').toLowerCase();
+        const matName = (obj.material?.name || '').toLowerCase();
+
+        if (name === 'body' || matName.includes('body')) {
+          obj.material = crimsonBodyMat;
+        } else if (name.includes('glass') || matName.includes('glass')) {
+          obj.material = darkGlassMat;
+        } else if (name.includes('rim') || matName.includes('rim')) {
+          obj.material = rimMat;
+        } else if (name.includes('trim') || matName.includes('trim') || matName.includes('carbon')) {
+          obj.material = trimMat;
+        }
+      });
+
+      // CRITICAL STRAIGHT-WHEEL GUARDRAIL:
+      // NEVER modify wheel_fl.rotation.y or wheel_fr.rotation.y (or .z) on ferrari.glb!
+      ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'].forEach((wName) => {
+        const wheel = carModel.getObjectByName(wName);
+        if (wheel) {
+          wheel.rotation.y = 0;
+          wheel.rotation.z = 0;
+        }
+      });
+
+      // Wrap in parent group; ferrari.glb faces -Z natively.
+      // Rotate to Math.PI + 0.18 so the low 3/4 hero camera sees front grille, hood, sculpted flank & both straight wheels!
+      const carWrap = new THREE.Group();
+      carWrap.add(carModel);
+      carWrap.rotation.y = Math.PI + 0.18;
+      carWrap.position.set(-0.68, 0, -0.32);
+
+      // Subtle glowing LED headlight accents attached to the car's front (-Z in local carModel space)
+      const headlightMat = new THREE.MeshStandardMaterial({
+        color: 0xeef8ff,
+        emissive: 0xbfe8ff,
+        emissiveIntensity: 2.2
+      });
+      [-0.72, 0.72].forEach((hx) => {
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 14), headlightMat);
+        bulb.position.set(hx, 0.67, -1.98);
+        carModel.add(bulb);
+
+        const beam = new THREE.SpotLight(0xd8f0ff, 5.0, 11.0, Math.PI * 0.20, 0.72, 1.7);
+        beam.position.set(hx, 0.67, -2.05);
+        beam.target.position.set(hx * 1.12, 0.08, -6.8);
+        carModel.add(beam);
+        carModel.add(beam.target);
+      });
+
+      // Ground strictly to Y = 0.00m using Box3
+      carWrap.updateMatrixWorld(true);
+      const carBox = new THREE.Box3().setFromObject(carWrap);
+      carWrap.position.y += (0.0 - carBox.min.y);
+
+      scene.add(carWrap);
+      return carWrap;
+    }
+
+    async function loadStreetRacer() {
+      loadingStatus.textContent = 'Loading Realistic Female Street-Racer...';
+      const gltf = await gltfLoader.loadAsync(MICHELLE_URL);
+      const woman = gltf.scene;
+
+      const bones = {};
+      woman.traverse((obj) => {
+        if (obj.isMesh || obj.isSkinnedMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          obj.frustumCulled = false;
+          if (obj.material) {
+            obj.material.envMapIntensity = 0.65;
+            if (typeof obj.material.roughness === 'number') {
+              obj.material.roughness = Math.max(0.52, obj.material.roughness);
+            }
+          }
+        }
+        if (obj.isBone) {
+          bones[obj.name.toLowerCase()] = obj;
+          const bn = obj.name.toLowerCase();
+          if (bn.includes('spine2')) racerUpperSpine = obj;
+          if (bn.includes('head') && !bn.includes('top')) racerHead = obj;
+        }
+      });
+
+      // CRITICAL POSE GUARDRAIL:
+      // gltf.animations[0] on Michelle.glb is a Samba dance (arms raised near chin).
+      // Sculpt a natural, relaxed, confident street-racer contrapposto standing stance
+      // using axis-independent world-space bone aiming so her arms sit naturally at her sides/hip!
+      const findBone = (substr) => {
+        const key = Object.keys(bones).find((k) => k.endsWith(substr));
+        return key ? bones[key] : Object.values(bones).find((b) => b.name.toLowerCase().includes(substr)) || null;
+      };
+      const lArm = findBone('leftarm');
+      const rArm = findBone('rightarm');
+      const lForeArm = findBone('leftforearm');
+      const rForeArm = findBone('rightforearm');
+      const lHand = findBone('lefthand');
+      const rHand = findBone('righthand');
+      const spine = findBone('spine');
+      const spine1 = findBone('spine1');
+
+      function aimBoneInLocalSpace(bone, childBone, desiredDir) {
+        if (!bone || !childBone) return;
+        woman.updateMatrixWorld(true);
+        const p0 = new THREE.Vector3().setFromMatrixPosition(bone.matrixWorld);
+        const p1 = new THREE.Vector3().setFromMatrixPosition(childBone.matrixWorld);
+        const curDir = p1.sub(p0).normalize();
+        const target = desiredDir.clone().normalize();
+        const deltaQ = new THREE.Quaternion().setFromUnitVectors(curDir, target);
+        const parentQ = new THREE.Quaternion();
+        bone.parent.getWorldQuaternion(parentQ);
+        const boneQ = new THREE.Quaternion();
+        bone.getWorldQuaternion(boneQ);
+        bone.quaternion.copy(parentQ.invert().multiply(deltaQ).multiply(boneQ));
+        woman.updateMatrixWorld(true);
+      }
+
+      // Apply in woman's unrotated local space (+Z = forward, +X = character's left, +Y = up)
+      aimBoneInLocalSpace(lArm, lForeArm, new THREE.Vector3(0.24, -0.95, 0.14));
+      aimBoneInLocalSpace(lForeArm, lHand, new THREE.Vector3(0.08, -0.94, 0.30));
+      aimBoneInLocalSpace(rArm, rForeArm, new THREE.Vector3(-0.36, -0.91, 0.16));
+      aimBoneInLocalSpace(rForeArm, rHand, new THREE.Vector3(0.32, -0.84, 0.32));
+
+      // Subtle poised contrapposto torso & head turn toward camera
+      if (spine) spine.rotation.y -= 0.06;
+      if (spine1) spine1.rotation.z += 0.03;
+      if (racerHead) {
+        racerHead.rotation.y += 0.08;
+        racerHead.rotation.x += 0.03;
+      }
+
+      // Normalize height to 1.70m and ground strictly to Y = 0.00m
+      const racerWrap = new THREE.Group();
+      racerWrap.add(woman);
+      racerWrap.updateMatrixWorld(true);
+
+      const rawBox = new THREE.Box3().setFromObject(racerWrap);
+      const rawHeight = rawBox.max.y - rawBox.min.y;
+      if (rawHeight > 0.01) {
+        const scaleFactor = 1.70 / rawHeight;
+        woman.scale.setScalar(scaleFactor);
+      }
+
+      // Position standing beside the supercar facing toward the hero camera
+      racerWrap.position.copy(RACER_POS);
+      // Compute yaw so she naturally faces toward the low 3/4 hero camera
+      const angleToCam = Math.atan2(
+        HERO_CAM_POS.x - RACER_POS.x,
+        HERO_CAM_POS.z - RACER_POS.z
+      );
+      racerWrap.rotation.y = angleToCam + 0.14;
+
+      racerWrap.updateMatrixWorld(true);
+      const groundedBox = new THREE.Box3().setFromObject(racerWrap);
+      racerWrap.position.y += (0.0 - groundedBox.min.y);
+
+      if (racerUpperSpine) baseSpineRotX = racerUpperSpine.rotation.x;
+      if (racerHead) baseHeadRotY = racerHead.rotation.y;
+
+      scene.add(racerWrap);
+      return racerWrap;
+    }
+
+    // =========================================================================
+    // 5. SUBTLE MIDNIGHT DRIZZLE PARTICLES
+    // =========================================================================
+    const rainCount = 700;
+    const rainPositions = new Float32Array(rainCount * 3);
+    for (let i = 0; i < rainCount; i++) {
+      rainPositions[i * 3] = (Math.random() - 0.5) * 24;
+      rainPositions[i * 3 + 1] = Math.random() * 11;
+      rainPositions[i * 3 + 2] = (Math.random() - 0.5) * 20 - 1.5;
+    }
+    const rainGeo = new THREE.BufferGeometry();
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+    const rainMat = new THREE.PointsMaterial({
+      color: 0xaad8ff,
+      size: 0.032,
+      transparent: true,
+      opacity: 0.32,
+      depthWrite: false
+    });
+    const rainPoints = new THREE.Points(rainGeo, rainMat);
+    scene.add(rainPoints);
+
+    // =========================================================================
+    // 6. DOWNLOAD 1920x1080 PNG & RESET CAMERA
+    // =========================================================================
+    btnResetCam.addEventListener('click', () => {
+      camera.position.copy(HERO_CAM_POS);
+      controls.target.copy(HERO_CAM_TARGET);
+      controls.update();
+    });
+
+    btnDownload.addEventListener('click', () => {
+      btnDownload.disabled = true;
+      const origLabel = btnDownload.textContent;
+      btnDownload.textContent = 'Rendering 1920x1080...';
+
+      requestAnimationFrame(() => {
+        const prevWidth = window.innerWidth;
+        const prevHeight = window.innerHeight;
+        const prevPR = renderer.getPixelRatio();
+        const prevAspect = camera.aspect;
+
+        try {
+          const targetW = 1920;
+          const targetH = 1080;
+
+          renderer.setPixelRatio(1);
+          renderer.setSize(targetW, targetH, false);
+          composer.setPixelRatio(1);
+          composer.setSize(targetW, targetH);
+          bloomPass.resolution.set(targetW, targetH);
+
+          camera.aspect = targetW / targetH;
+          camera.updateProjectionMatrix();
+
+          composer.render();
+
+          const dataUrl = renderer.domElement.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.download = 'midnight-neon-street-racer-1920x1080.png';
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } finally {
+          renderer.setPixelRatio(prevPR);
+          renderer.setSize(prevWidth, prevHeight, false);
+          composer.setPixelRatio(prevPR);
+          composer.setSize(prevWidth, prevHeight);
+          bloomPass.resolution.set(prevWidth, prevHeight);
+
+          camera.aspect = prevAspect;
+          camera.updateProjectionMatrix();
+          composer.render();
+
+          btnDownload.disabled = false;
+          btnDownload.textContent = origLabel;
+        }
+      });
+    });
+
+    // =========================================================================
+    // 7. RESIZE & ANIMATION LOOP
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.resolution.set(w, h);
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+
+      // Subtle idle breathing on the poised street-racer (keeps contrapposto pose intact)
+      if (racerUpperSpine) {
+        racerUpperSpine.rotation.x = baseSpineRotX + Math.sin(elapsed * 1.45) * 0.012;
+      }
+      if (racerHead) {
+        racerHead.rotation.y = baseHeadRotY + Math.sin(elapsed * 0.65) * 0.025;
+      }
+
+      // Gentle falling night drizzle
+      const posAttr = rainGeo.attributes.position;
+      for (let i = 0; i < rainCount; i++) {
+        let y = posAttr.getY(i) - dt * 5.8;
+        if (y < 0.05) y = 10.8;
+        posAttr.setY(i, y);
+      }
+      posAttr.needsUpdate = true;
+
+      controls.update();
+      composer.render();
+    }
+
+    // Boot scene assets in parallel
+    (async () => {
+      try {
+        await Promise.all([
+          loadHDRI(),
+          loadSupercar(),
+          loadStreetRacer()
+        ]);
+      } catch (err) {
+        console.error('Error loading showroom assets:', err);
+        loadingStatus.textContent = 'Loaded with fallback assets';
+      } finally {
+        loadingOverlay.classList.add('hidden');
+        animate();
+      }
+    })();
+  </script>
+</body>
+</html>

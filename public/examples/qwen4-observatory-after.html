@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Flooded Steampunk Clockwork Observatory & Botanical Glass Dome</title>
+<style>*{margin:0;padding:0}body{overflow:hidden;background:#000}canvas{display:block}
+#ui{position:fixed;top:12px;right:12px;z-index:10;display:flex;flex-direction:column;gap:6px}
+#ui button{padding:8px 16px;background:rgba(180,140,50,.85);color:#1a0e00;border:1px solid #c9a84c;
+border-radius:4px;cursor:pointer;font:bold 13px Georgia,serif;transition:background .2s}
+#ui button:hover{background:rgba(220,180,80,.95)}</style>
+<script type="importmap">{"imports":{
+"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+"three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}</script>
+</head>
+<body>
+<div id="ui">
+<button onclick="goPreset(0)">Overview</button>
+<button onclick="goPreset(1)">Orrery Close-up</button>
+<button onclick="goPreset(2)">Balcony View</button>
+</div>
+<script type="module">
+import*as THREE from'three';
+import{OrbitControls}from'three/addons/controls/OrbitControls.js';
+import{Reflector}from'three/addons/objects/Reflector.js';
+import{RoomEnvironment}from'three/addons/environments/RoomEnvironment.js';
+import{mergeGeometries}from'three/addons/utils/BufferGeometryUtils.js';
+
+/* ── Renderer ── */
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.1;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+/* ── Scene & Environment ── */
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0e1520);
+scene.fog=new THREE.FogExp2(0x0e1520,0.018);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+
+/* ── Camera ── */
+const camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,0.1,200);
+camera.position.set(14,8,14);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,2.5,0);
+controls.enableDamping=true;
+controls.dampingFactor=0.06;
+controls.maxPolarAngle=Math.PI*0.88;
+controls.minDistance=3;controls.maxDistance=40;
+controls.update();
+
+/* ── 3-Point Lighting ── */
+const key=new THREE.SpotLight(0xfff1dc,50,30,Math.PI/4,0.5,1.5);
+key.position.set(6,12,6);key.target.position.set(0,2,0);
+key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+key.shadow.camera.near=1;key.shadow.camera.far=30;
+scene.add(key,key.target);
+const fill=new THREE.PointLight(0x88b8ff,10,20,1.5);
+fill.position.set(-6,5,4);scene.add(fill);
+const rim=new THREE.SpotLight(0x38e8ff,30,22,Math.PI/5,0.6,1.4);
+rim.position.set(-4,8,-6);rim.target.position.set(0,2,0);
+scene.add(rim,rim.target);
+scene.add(new THREE.AmbientLight(0x1a2535,0.4));
+
+/* ── Materials ── */
+const brass=new THREE.MeshStandardMaterial({color:0xd4a843,metalness:0.92,roughness:0.18});
+const darkIron=new THREE.MeshStandardMaterial({color:0x2a2a2a,metalness:0.85,roughness:0.35});
+const stone=new THREE.MeshStandardMaterial({color:0x8a8275,roughness:0.85});
+const wood=new THREE.MeshStandardMaterial({color:0x6b3a2a,roughness:0.7});
+const glassMat=new THREE.MeshPhysicalMaterial({color:0xddeeff,transmission:0.92,ior:1.52,
+  thickness:0.15,roughness:0.05,transparent:true,opacity:0.35,side:THREE.DoubleSide});
+const leafMat=new THREE.MeshStandardMaterial({color:0x2d6b30,roughness:0.75,side:THREE.DoubleSide});
+const bookColors=[0x8b1a1a,0x1a3a6b,0x2a5a2a,0x6b5a1a,0x4a1a4a];
+
+/* ── Ground ── */
+const ground=new THREE.Mesh(new THREE.CircleGeometry(12,64),
+  new THREE.MeshStandardMaterial({color:0x3a3a35,roughness:0.9}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+/* ── Water (Reflector) ── */
+const water=new Reflector(new THREE.PlaneGeometry(22,22),{
+  color:0x1a3040,textureWidth:512,textureHeight:512});
+water.rotation.x=-Math.PI/2;water.position.y=0.02;scene.add(water);
+
+/* ── Geodesic Dome ── */
+function buildDome(){
+  const g=new THREE.Group();
+  const ico=new THREE.IcosahedronGeometry(10,2);
+  const pos=ico.attributes.position;
+  const edges=new Set();
+  for(let i=0;i<pos.count;i+=3){
+    for(let j=0;j<3;j++){
+      const a=new THREE.Vector3().fromBufferAttribute(pos,i+j);
+      const b=new THREE.Vector3().fromBufferAttribute(pos,i+(j+1)%3);
+      if(a.y<0||b.y<0)continue;
+      const ka=[Math.round(a.x*10),Math.round(a.y*10),Math.round(a.z*10)];
+      const kb=[Math.round(b.x*10),Math.round(b.y*10),Math.round(b.z*10)];
+      const ekey=ka.sort().join(',');
+      if(!edges.has(ekey)){edges.add(ekey);
+        g.add(makeRib(a,b));}
+    }
+  }
+  const glass=new THREE.Mesh(new THREE.SphereGeometry(9.9,48,24,0,Math.PI*2,0,Math.PI/2),glassMat);
+  g.add(glass);
+  return g;
+}
+function makeRib(a,b){
+  const dir=new THREE.Vector3().subVectors(b,a);
+  const len=dir.length();
+  const geo=new THREE.CylinderGeometry(0.04,0.04,len,6);
+  const m=new THREE.Mesh(geo,darkIron);
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+  return m;
+}
+scene.add(buildDome());
+
+/* ── Orrery ── */
+const orreryGroup=new THREE.Group();
+scene.add(orreryGroup);
+// Central column (LatheGeometry)
+const colPts=[new THREE.Vector2(0.15,0),new THREE.Vector2(0.15,0.3),new THREE.Vector2(0.08,0.5),
+  new THREE.Vector2(0.08,3.5),new THREE.Vector2(0.12,3.6),new THREE.Vector2(0.12,3.8),
+  new THREE.Vector2(0.06,4.0),new THREE.Vector2(0,4.1)];
+const col=new THREE.Mesh(new THREE.LatheGeometry(colPts,48),brass);
+col.castShadow=true;orreryGroup.add(col);
+// Base platform
+const basePlat=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.4,0.15,48),brass);
+basePlat.position.y=0.075;basePlat.receiveShadow=true;orreryGroup.add(basePlat);
+
+/* ── Gear Builder ── */
+function makeGearGeo(r,teeth,depth){
+  const shapes=[];
+  const inner=r*0.7;
+  const shape=new THREE.Shape();
+  const toothH=r-inner;
+  const steps=teeth*2;
+  for(let i=0;i<=steps;i++){
+    const a=(i/steps)*Math.PI*2;
+    const rad=(i%2===0)?r:inner+toothH*0.3;
+    const x=Math.cos(a)*rad,y=Math.sin(a)*rad;
+    i===0?shape.moveTo(x,y):shape.lineTo(x,y);
+  }
+  // Center hole
+  const hole=new THREE.Path();
+  const hr=r*0.2;
+  for(let i=0;i<=32;i++){
+    const a=(i/32)*Math.PI*2;
+    i===0?hole.moveTo(Math.cos(a)*hr,Math.sin(a)*hr):hole.lineTo(Math.cos(a)*hr,Math.sin(a)*hr);
+  }
+  shape.holes.push(hole);
+  return new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSize:0.015,bevelThickness:0.01,bevelSegments:2});
+}
+const gearMeshes=[];
+function addGear(r,teeth,depth,px,py,pz,speed){
+  const geo=makeGearGeo(r,teeth,depth);
+  geo.center();
+  const m=new THREE.Mesh(geo,brass);
+  m.position.set(px,py,pz);
+  m.rotation.x=Math.PI/2;
+  m.castShadow=true;
+  orreryGroup.add(m);
+  gearMeshes.push({mesh:m,speed});
+  return m;
+}
+// Interlocking gear cluster
+addGear(0.6,20,0.08,0,1.0,0,0.3);
+addGear(0.35,12,0.08,0.95,1.0,0,-0.5);
+addGear(0.45,16,0.08,0,1.0,0.95,0.4);
+addGear(0.3,10,0.08,0.65,1.0,0.65,-0.6);
+addGear(0.5,18,0.08,0,2.0,0,0.25);
+addGear(0.3,12,0.08,0.8,2.0,0,-0.42);
+addGear(0.35,14,0.08,0,2.0,0.8,0.36);
+
+/* ── Orrery Planets (LatheGeometry) ── */
+const planetArms=[];
+function addPlanetArm(radius,planetR,y,speed,color){
+  const arm=new THREE.Group();
+  // Orbit ring
+  const ringGeo=new THREE.TorusGeometry(radius,0.015,8,64);
+  const ring=new THREE.Mesh(ringGeo,brass);
+  ring.rotation.x=Math.PI/2;
+  arm.add(ring);
+  // Support rod
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(0.01,0.01,radius,6),brass);
+  rod.position.set(radius/2,0,0);
+  rod.rotation.z=Math.PI/2;
+  arm.add(rod);
+  // Planet (LatheGeometry)
+  const pts=[];
+  for(let i=0;i<=12;i++){
+    const a=(i/12)*Math.PI;
+    const r2=planetR*(0.8+0.2*Math.sin(a*3));
+    pts.push(new THREE.Vector2(Math.sin(a)*r2,Math.cos(a)*planetR));
+  }
+  const planet=new THREE.Mesh(new THREE.LatheGeometry(pts,24),
+    new THREE.MeshStandardMaterial({color,metalness:0.7,roughness:0.3}));
+  planet.position.set(radius,0,0);
+  planet.castShadow=true;
+  arm.add(planet);
+  arm.position.y=y;
+  orreryGroup.add(arm);
+  planetArms.push({group:arm,speed});
+}
+addPlanetArm(1.8,0.12,2.8,0.15,0xc4956a);
+addPlanetArm(2.5,0.18,3.2,0.1,0x6a8fc4);
+addPlanetArm(3.2,0.15,3.6,0.07,0xc46a6a);
+addPlanetArm(4.0,0.22,3.9,0.05,0x8ac46a);
+
+/* ── Spiral Staircase ── */
+function buildSpiralStairs(){
+  const g=new THREE.Group();
+  const steps=36;
+  for(let i=0;i<steps;i++){
+    const a=(i/steps)*Math.PI*2.2;
+    const y=i*0.18;
+    const r=3.5;
+    // Tread
+    const tread=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.04,0.3),wood);
+    tread.position.set(Math.cos(a)*r,y,Math.sin(a)*r);
+    tread.rotation.y=-a;
+    tread.castShadow=true;tread.receiveShadow=true;
+    g.add(tread);
+    // Railing post every 4 steps
+    if(i%4===0){
+      const post=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.9,6),darkIron);
+      post.position.set(Math.cos(a)*(r+0.35),y+0.45,Math.sin(a)*(r+0.35));
+      g.add(post);
+    }
+  }
+  // Railing rail (TubeGeometry)
+  const railPts=[];
+  for(let i=0;i<=60;i++){
+    const a=(i/60)*Math.PI*2.2;
+    const y=i/60*steps*0.18+0.9;
+    railPts.push(new THREE.Vector3(Math.cos(a)*3.85,y,Math.sin(a)*3.85));
+  }
+  const railCurve=new THREE.CatmullRomCurve3(railPts);
+  const rail=new THREE.Mesh(new THREE.TubeGeometry(railCurve,60,0.02,8,false),darkIron);
+  g.add(rail);
+  // Central pole
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,steps*0.18+1,12),darkIron);
+  pole.position.y=steps*0.09;
+  g.add(pole);
+  return g;
+}
+const stairs=buildSpiralStairs();
+stairs.position.set(5,0,0);
+scene.add(stairs);
+
+/* ── Balcony ── */
+const balconyGeo=new THREE.TorusGeometry(3.5,0.6,4,48);
+const balcony=new THREE.Mesh(balconyGeo,wood);
+balcony.rotation.x=Math.PI/2;
+balcony.position.set(5,steps_y(),0);
+function steps_y(){return 36*0.18;}
+scene.add(balcony);
+// Balcony floor
+const bFloor=new THREE.Mesh(new THREE.RingGeometry(2.9,4.1,48),wood);
+bFloor.rotation.x=-Math.PI/2;
+bFloor.position.set(5,steps_y(),0);
+scene.add(bFloor);
+
+/* ── Instanced Botanical Ferns ── */
+function buildFerns(){
+  const count=150;
+  // Simple fern frond shape
+  const frondShape=new THREE.Shape();
+  frondShape.moveTo(0,0);
+  frondShape.lineTo(0.03,0.3);frondShape.lineTo(0.06,0.15);
+  frondShape.lineTo(0.1,0.4);frondShape.lineTo(0.14,0.2);
+  frondShape.lineTo(0.2,0.5);frondShape.lineTo(0.12,0.55);
+  frondShape.lineTo(0.06,0.45);frondShape.lineTo(0,0.5);
+  frondShape.lineTo(-0.06,0.45);frondShape.lineTo(-0.12,0.55);
+  frondShape.lineTo(-0.2,0.5);frondShape.lineTo(-0.14,0.2);
+  frondShape.lineTo(-0.1,0.4);frondShape.lineTo(-0.06,0.15);
+  frondShape.lineTo(-0.03,0.3);frondShape.lineTo(0,0);
+  const frondGeo=new THREE.ShapeGeometry(frondShape);
+  const instMesh=new THREE.InstancedMesh(frondGeo,leafMat,count);
+  instMesh.castShadow=true;
+  const dummy=new THREE.Object3D();
+  const rng=()=>(Math.random()-0.5);
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2;
+    const r=4+Math.random()*5;
+    const x=Math.cos(a)*r;
+    const z=Math.sin(a)*r;
+    const s=0.5+Math.random()*1.5;
+    dummy.position.set(x,0.1+Math.random()*0.3,z);
+    dummy.rotation.set(rng()*0.3,Math.random()*Math.PI*2,rng()*0.2);
+    dummy.scale.setScalar(s);
+    dummy.updateMatrix();
+    instMesh.setMatrixAt(i,dummy.matrix);
+    instMesh.setColorAt(i,new THREE.Color().setHSL(0.28+Math.random()*0.08,0.6+Math.random()*0.3,0.25+Math.random()*0.15));
+  }
+  instMesh.instanceMatrix.needsUpdate=true;
+  instMesh.instanceColor.needsUpdate=true;
+  return instMesh;
+}
+scene.add(buildFerns());
+
+/* ── Instanced Trees ── */
+function buildTrees(){
+  const count=20;
+  // Trunk
+  const trunkGeo=new THREE.CylinderGeometry(0.06,0.1,1.5,8);
+  const trunkMat=new THREE.MeshStandardMaterial({color:0x4a3520,roughness:0.85});
+  const trunkInst=new THREE.InstancedMesh(trunkGeo,trunkMat,count);
+  // Canopy (icosahedron for organic look)
+  const canopyGeo=new THREE.IcosahedronGeometry(0.6,1);
+  const canopyInst=new THREE.InstancedMesh(canopyGeo,leafMat,count);
+  canopyInst.castShadow=true;
+  const dummy=new THREE.Object3D();
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2;
+    const r=5+Math.random()*4;
+    const x=Math.cos(a)*r,z=Math.sin(a)*r;
+    const s=0.8+Math.random()*1.2;
+    dummy.position.set(x,0.75*s,z);
+    dummy.scale.set(s,s,s);
+    dummy.rotation.set(0,Math.random()*6.28,0);
+    dummy.updateMatrix();
+    trunkInst.setMatrixAt(i,dummy.matrix);
+    dummy.position.y=1.8*s;
+    dummy.scale.set(s*1.2,s*0.9,s*1.2);
+    dummy.updateMatrix();
+    canopyInst.setMatrixAt(i,dummy.matrix);
+    canopyInst.setColorAt(i,new THREE.Color().setHSL(0.25+Math.random()*0.1,0.5+Math.random()*0.3,0.2+Math.random()*0.2));
+  }
+  trunkInst.instanceMatrix.needsUpdate=true;
+  canopyInst.instanceMatrix.needsUpdate=true;
+  canopyInst.instanceColor.needsUpdate=true;
+  return[trunkInst,canopyInst];
+}
+buildTrees().forEach(m=>scene.add(m));
+
+/* ── Stone Planter Beds ── */
+function addPlanter(x,z){
+  const pts=[new THREE.Vector2(0.6,0),new THREE.Vector2(0.65,0.05),new THREE.Vector2(0.6,0.35),
+    new THREE.Vector2(0.55,0.4),new THREE.Vector2(0.5,0.38),new THREE.Vector2(0.5,0.05),new THREE.Vector2(0.55,0)];
+  const m=new THREE.Mesh(new THREE.LatheGeometry(pts,24),stone);
+  m.position.set(x,0,z);m.castShadow=true;m.receiveShadow=true;
+  scene.add(m);
+}
+for(let i=0;i<8;i++){
+  const a=i/8*Math.PI*2+0.3;
+  addPlanter(Math.cos(a)*6,Math.sin(a)*6);
+}
+
+/* ── Study Desks with Telescopes & Books ── */
+function addDesk(x,z,rotY){
+  const g=new THREE.Group();
+  // Desk top
+  const top=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.06,0.6),wood);
+  top.position.y=0.75;top.castShadow=true;top.receiveShadow=true;
+  g.add(top);
+  // Legs
+  for(let lx of[-0.5,0.5])for(let lz of[-0.22,0.22]){
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.72,6),wood);
+    leg.position.set(lx,0.37,lz);g.add(leg);
+  }
+  // Telescope (LatheGeometry)
+  const telPts=[new THREE.Vector2(0.04,0),new THREE.Vector2(0.05,0.02),new THREE.Vector2(0.035,0.15),
+    new THREE.Vector2(0.05,0.3),new THREE.Vector2(0.06,0.32),new THREE.Vector2(0.065,0.5),
+    new THREE.Vector2(0.04,0.52),new THREE.Vector2(0,0.52)];
+  const tel=new THREE.Mesh(new THREE.LatheGeometry(telPts,24),brass);
+  tel.position.set(0.2,0.78,0);
+  tel.rotation.z=-0.4;tel.rotation.x=0.3;
+  tel.castShadow=true;
+  g.add(tel);
+  // Books
+  for(let b=0;b<4;b++){
+    const bw=0.15+Math.random()*0.1,bh=0.03+Math.random()*0.02,bd=0.2;
+    const book=new THREE.Mesh(new THREE.BoxGeometry(bw,bh,bd),
+      new THREE.MeshStandardMaterial({color:bookColors[b%5],roughness:0.7}));
+    book.position.set(-0.3+b*0.02,0.78+b*0.035,-0.1);
+    book.rotation.y=0.1*b;
+    g.add(book);
+  }
+  // Filament lamp (LatheGeometry shade + point light)
+  const shadePts=[new THREE.Vector2(0,0),new THREE.Vector2(0.08,0),new THREE.Vector2(0.12,0.08),
+    new THREE.Vector2(0.1,0.15),new THREE.Vector2(0.02,0.18),new THREE.Vector2(0.02,0.25),
+    new THREE.Vector2(0.06,0.25),new THREE.Vector2(0.06,0.22)];
+  const shade=new THREE.Mesh(new THREE.LatheGeometry(shadePts,24),
+    new THREE.MeshStandardMaterial({color:0xffeebb,roughness:0.5,metalness:0.3,
+      emissive:0xffe0a0,emissiveIntensity:0.5,side:THREE.DoubleSide}));
+  shade.position.set(-0.1,0.78,0.15);
+  g.add(shade);
+  const lampLight=new THREE.PointLight(0xffd080,3,4,1.5);
+  lampLight.position.set(-0.1,1.0,0.15);
+  g.add(lampLight);
+  g.position.set(x,0,z);
+  g.rotation.y=rotY;
+  return g;
+}
+scene.add(addDesk(-4,3,0.5));
+scene.add(addDesk(-3,-4,-0.8));
+scene.add(addDesk(2,-5,1.2));
+
+/* ── Volumetric Sunbeams ── */
+function addSunbeam(x,z){
+  const geo=new THREE.CylinderGeometry(0.1,1.5,10,8,1,true);
+  const mat=new THREE.MeshBasicMaterial({color:0xfff8e0,transparent:true,opacity:0.04,
+    side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
+  const beam=new THREE.Mesh(geo,mat);
+  beam.position.set(x,5,z);
+  beam.rotation.x=0.1;beam.rotation.z=0.15;
+  scene.add(beam);
+}
+addSunbeam(2,3);addSunbeam(-3,2);addSunbeam(0,-4);addSunbeam(4,-1);
+
+/* ── Box3 Y=0 Grounding ── */
+function groundToY0(obj){
+  const box=new THREE.Box3().setFromObject(obj);
+  obj.position.y-=box.min.y;
+}
+groundToY0(orreryGroup);
+
+/* ── Camera Presets ── */
+const presets=[
+  {pos:new THREE.Vector3(14,8,14),target:new THREE.Vector3(0,2.5,0)},
+  {pos:new THREE.Vector3(2,3.5,3),target:new THREE.Vector3(0,2.5,0)},
+  {pos:new THREE.Vector3(7,7.5,2),target:new THREE.Vector3(5,5,0)}
+];
+window.goPreset=function(i){
+  const p=presets[i];
+  animateCam(p.pos,p.target);
+};
+function animateCam(toPos,toTarget){
+  const fromPos=camera.position.clone();
+  const fromTarget=controls.target.clone();
+  const dur=1000;const start=performance.now();
+  function step(now){
+    let t=Math.min((now-start)/dur,1);
+    t=t*t*(3-2*t); // smoothstep
+    camera.position.lerpVectors(fromPos,toPos,t);
+    controls.target.lerpVectors(fromTarget,toTarget,t);
+    controls.update();
+    if(t<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ── Animation Loop ── */
+const clock=new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
+  // Rotate gears
+  for(const g of gearMeshes){
+    g.mesh.rotation.z=t*g.speed;
+  }
+  // Rotate orrery planet arms
+  for(const p of planetArms){
+    p.group.rotation.y=t*p.speed;
+  }
+  // Gentle water bob
+  water.position.y=0.02+Math.sin(t*0.5)*0.01;
+  controls.update();
+  renderer.render(scene,camera);
+}
+animate();
+
+/* ── Resize ── */
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
