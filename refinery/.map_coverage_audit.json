@@ -1,6 +1,6 @@
 {
-  "version": "4.6.31",
-  "total_capabilities": 440,
+  "version": "4.6.32",
+  "total_capabilities": 533,
   "subdomains": {
     "ai_3d_gen": [
       "partcrafter-compositional-3d-mesh",
@@ -47,7 +47,8 @@
       "maxliebscher-wateryjs-threejs-water",
       "luigi-rosso-cloud-lab-rive",
       "dominonotesexpert-pixel-summer-sky",
-      "leanentropy-cozywater-tsl"
+      "leanentropy-cozywater-tsl",
+      "jeantimex-intertidal-webgpu-whitewater"
     ],
     "spatial_proc_audio": [
       "tonejs-procedural-adaptive-music",
@@ -62,7 +63,9 @@
       "ace-music-ace-step-15-music",
       "resemble-ai-chatterbox-tts",
       "hkchengrex-mmaudio-video-foley",
-      "mirli-ai-soundbox-audio-mcp"
+      "mirli-ai-soundbox-audio-mcp",
+      "vovanphuc-harmochrono-webgpu-audio",
+      "a-cordier-wasm-audio-synth"
     ],
     "postfx_gi_lighting": [
       "normalmap-canvas-pbr",
@@ -78,7 +81,8 @@
       "voxel-cone-tracing-gi-ref",
       "mjp-realtime-shadows-ref",
       "radiance-cascades-gi-reference",
-      "jordan-gibbs-quasiray-webgpu-gi"
+      "jordan-gibbs-quasiray-webgpu-gi",
+      "fand-vfx-js-webgl-dom-effects"
     ],
     "gpu_particles_vfx": [
       "event-horizon-overdrive-wgsl",
@@ -98,7 +102,9 @@
       "opencodepers-openember-fire-smoke",
       "dxu-wobble-fx-threejs-labs",
       "kevintngo-vfx-forge-webgl2",
-      "maxliebscher-fireyjs-threejs-fire"
+      "maxliebscher-fireyjs-threejs-fire",
+      "iyinchao-liquid-glass-studio-webgpu",
+      "00vchannel-00gamedevs-vfx-library"
     ],
     "pbr_fonts_atlases": [
       "recipe-supercar-clearcoat-neon-hdri",
@@ -112,7 +118,8 @@
       "corysimmons-pbr-surface-library",
       "gokayfem-caldera-pbr-bathhouse",
       "aimrdy-dotta-experiments-hibit",
-      "iancadle-synth-6k-neural-pbr"
+      "iancadle-synth-6k-neural-pbr",
+      "wrong-nebula-afntc-neural-textures"
     ],
     "cinematics_lookdev": [
       "open-3d-skills-exploded-view",
@@ -127,7 +134,9 @@
       "gokayfem-silverscreen-webgl-films",
       "ilkerzg-retake-video-3d-blender",
       "andymlandai-relut-3d-lut-mcp",
-      "nkieswetter-ashen-engine-3d-film"
+      "nkieswetter-ashen-engine-3d-film",
+      "patriciogonzalezvivo-glslviewer-sandbox",
+      "gmidave-ai-motion-studio-toolkit"
     ],
     "web_3d_engines": [
       "three-webgpu-tsl-core",
@@ -146,7 +155,18 @@
       "littlejs-2d-3d-html5-engine",
       "samg-coder-iso-rpg-engine",
       "iancadle-gelatin-webgpu-engine",
-      "kevinke93-hqrender-js-webgl2"
+      "kevinke93-hqrender-js-webgl2",
+      "vercel-labs-vgpu-webgpu-library",
+      "playcanvas-visual-webgpu-editor",
+      "esengine-estella-ts-wasm-engine",
+      "meshy-dev-threert-native-runtime",
+      "14islands-r3f-scroll-rig-dom-sync",
+      "milos-agathon-forge3d-rust-python-wgpu",
+      "instructa-viber3d-r3f-starter",
+      "dylanebert-shallot-webgpu-engine",
+      "forgeax-ai-native-webgpu-engine",
+      "pixijs-3d-web-rendering-engine",
+      "gavinyork-zephyr3d-ts-engine"
     ],
     "native_cpp_rust": [
       "godot-v4-mit-native-3d-engine",
@@ -168,7 +188,9 @@
       "itsthisjustin-threefold-defold",
       "samg-coder-englandrpg-rust-vulkan",
       "zedarvates-warion-godot-addons",
-      "baylel-games-susuki-webgpu"
+      "baylel-games-susuki-webgpu",
+      "webgpu-tools-wesl-rs-shader-compiler",
+      "eugenehp-threers-rust-threejs"
     ],
     "gpu_debug_opt": [
       "gltf-transform-optimizer",
@@ -179,7 +201,10 @@
       "webgpu-official-wgsl-samples",
       "pmndrs-gltfjsx-cli",
       "khronos-gltf-blender-io",
-      "hamsterjiang23-reseam-uv-skill"
+      "hamsterjiang23-reseam-uv-skill",
+      "crossgl-crosstl-shader-translator",
+      "pmndrs-detect-gpu-tier-classifier",
+      "ericflo-webgpu-virtual-mesh-nanite"
     ],
     "agent_mcp_tools": [
       "three-browser-studio-mcp",
@@ -211,7 +236,18 @@
       "nvlabs-nanolize-code2video",
       "felixpy-vitrine-webgpu-gallery",
       "marginsystems-threejs-game-skills",
-      "heavenfyoumissed-nock3d-agent-engine"
+      "heavenfyoumissed-nock3d-agent-engine",
+      "ivanmurzak-unity-mcp-ai-game-dev",
+      "sixtysevenlf-dsh-blender-mcp-plugin",
+      "el4cteo-rust-blender-mcp-fast",
+      "genex-games-desktop-ai-gamedev",
+      "hatayama-unity-cli-loop-agent",
+      "instruktlabs-kiln-procedural-3d-mcp",
+      "isuzu-shiranui-unity-in-editor-mcp",
+      "alphadl-mesh-repair-mcp-cad-qa",
+      "glade-tool-glade-mcp-unity-godot",
+      "ifbars-blender-agent-studio-mcp",
+      "dcc-mcp-blender-typed-tools"
     ],
     "navmesh_crowds": [
       "threejs-procedural-animals",
@@ -257,7 +293,14 @@
       "ubaada-kimodo-qwen-adapter",
       "mateus-az-nara-motion-threejs",
       "na-bey-gait-motion-lab",
-      "cihataykas-talktofit-3d-exercises"
+      "cihataykas-talktofit-3d-exercises",
+      "open-mmlab-mmpose-pose-toolbox",
+      "guytevet-motion-diffusion-model-mdm",
+      "ericguo5513-humanml3d-motion-dataset",
+      "perfanalytics-pose2sim-multicam-kinematics",
+      "flyaurelien-kinesia-cc0-video-mocap",
+      "ozbrett-handhold-prop-grip-rigging",
+      "pekeps-handworks-anatomical-3d-hands"
     ],
     "avatars_hair_cloth": [
       "dermis-cuda-hair-sss",
@@ -280,7 +323,13 @@
       "sanjiayi314-nedo-character-physics",
       "google-gnm-head-prediction",
       "ig-shadow-walker-openclothsim",
-      "baitouwuya-any-hair-volumetric-groom"
+      "baitouwuya-any-hair-volumetric-groom",
+      "pengx17-live2d-forge-webgpu-pipeline",
+      "opopina-fashioncraft-rust-gpu-cloth",
+      "maravillalabs-mazat-vrm-avatar-editor",
+      "bakboem-ai-3d-character-pipeline-glb",
+      "linzhouli-realdenseface-3d-face",
+      "had0yun-cozyclay-browser-previs"
     ],
     "multiplayer_netcode": [
       "colyseus-authoritative-multiplayer-3d",
@@ -291,14 +340,19 @@
       "nakama-multiplayer-game-server",
       "lightyear-bevy-multiplayer-netcode",
       "yojimbo-cpp-reliable-udp-netcode",
-      "mirror-unity-multiplayer-netcode"
+      "mirror-unity-multiplayer-netcode",
+      "andygura-gg-web-engine-p2p-physics"
     ],
     "hud_2d_spatial_ui": [
       "troika-three-text-zzfx",
       "pmndrs-uikit-spatial-flexbox",
       "pixijs-v8-webgpu-2d-hud",
       "accesskit-crossplatform-ui-a11y",
-      "opengame-io-gui-reference-mcp"
+      "opengame-io-gui-reference-mcp",
+      "konvajs-konva-2d-canvas-scene-graph",
+      "berkantay-gpucanvas-gpu-dom-infinite-canvas",
+      "artemtsitronov-glacex-rust-sdf-gui",
+      "makio64-ultra-text-threejs-webgpu"
     ],
     "debug_gui_cameras": [
       "yomotsu-camera-controls",
@@ -328,7 +382,11 @@
       "directed-desert-tsl-clipmap",
       "godot-voxel-volumetric-terrain",
       "flowith-openshanshui-blender",
-      "maxliebscher-geolojs-rock-formations"
+      "maxliebscher-geolojs-rock-formations",
+      "kpreid-all-is-cubes-recursive-voxels",
+      "cyanfish-x-tellux-threejs-earth-engine",
+      "matthewthedude-rallybench-webgpu-rally",
+      "nikkiluzader-mapng-osm-terrain-levels"
     ],
     "foliage_fauna": [
       "ez-tree-esm",
@@ -357,7 +415,9 @@
       "maxliebscher-fachwerk3d-houses",
       "kevinxu02-aha3d-indoor-worlds",
       "furkancavlak-planfilm-blender",
-      "aimrdy-pixel-worlds-webgpu"
+      "aimrdy-pixel-worlds-webgpu",
+      "nim442-cdmx-eagle-tenochtitlan-webgpu",
+      "billpwchan-neon-zenith-cyberpunk-webgpu"
     ],
     "cc0_models_chars": [
       "api-3dassets-dev",
@@ -374,7 +434,11 @@
       "api-gobkit-453-cc0-rigged-cors",
       "api-polymolly-2245-metric-glbs",
       "freegame3d-cc0-game-assets-cli",
-      "lucas-martinic-polyfork-catalog"
+      "lucas-martinic-polyfork-catalog",
+      "agmmnn-awesome-blender-cc0-mcp",
+      "playcanvas-awesome-playcanvas-cc0-index",
+      "rare-works-game-assets-cc0-mcp",
+      "lucas-martinic-polyfork-agents-mcp"
     ],
     "cc0_pbr_hdri": [
       "api-ambientcg-v2",
@@ -390,7 +454,9 @@
       "apekshik-three-nanite-cluster-lod",
       "joaovbs96-prism-rt-pathtracer",
       "samg-coder-iso-native-vulkan",
-      "loreglow-agentrender-roi-pathtracer"
+      "loreglow-agentrender-roi-pathtracer",
+      "renderkit-oidn-open-image-denoise",
+      "lampmaker-shadytracer-webgpu-optics"
     ],
     "offline_ai_3d_pbr": [
       "triposr-mit-local",
@@ -402,7 +468,10 @@
       "comfy-org-tatami-pbr-estimation",
       "microsoft-trellis-2-mit",
       "depthanything-depth-anything-v2",
-      "joaquimlegal-drakemesh-blender"
+      "joaquimlegal-drakemesh-blender",
+      "amap-cvlab-abot-recon-streaming-3d",
+      "ammarkov-sam3dbody-cpp-bvh",
+      "cvg-dmap-dense-matching-ba"
     ],
     "gaussian_splats": [
       "sparkjs-3d-gaussian-splatting",
@@ -421,7 +490,14 @@
       "gokayfem-spectral-splat-glsl",
       "draftmode25-feedforward-lichtfeld",
       "justianbuilds-openpersongs-avatar",
-      "fabric-project-gossamer-metal-3dgs"
+      "fabric-project-gossamer-metal-3dgs",
+      "playcanvas-supersplat-viewer-3dgs",
+      "nvidia-instant-nurec-driving-3dgs",
+      "egeozin-open-scenes-single-image-webgpu",
+      "michaelrubloff-splat-walkthrough-skill",
+      "williamliu-3dtiles-3dgs-plugin",
+      "lioqing-wgpu-3dgs-viewer-rust",
+      "nerficg-efficient-gaussian-appearance"
     ],
     "r187_packaging": [
       "blueprint-three-r187-webgpu-migration",
@@ -429,7 +505,8 @@
       "blueprint-greedy-meshing-voxel-chunks",
       "blueprint-procedural-lathe-extrude-objects",
       "micro-single-file-html-packaging",
-      "micro-true-3d-geometry-validator"
+      "micro-true-3d-geometry-validator",
+      "mintdotgg-mint-threejs-skills-glb"
     ],
     "grounding_qa": [
       "blueprint-spatial-grounding",
@@ -444,7 +521,9 @@
       "micro-camera-visibility",
       "micro-world-label-size",
       "micro-adaptive-budget",
-      "hypercho-game-dev-dictionary-mcp"
+      "hypercho-game-dev-dictionary-mcp",
+      "starknightt-world-taste-3d-art-qa",
+      "chingswy-unrender-photo-to-blender-code"
     ],
     "wasm_cad_csg": [
       "three-bvh-csg",
@@ -460,7 +539,14 @@
       "wrong-nebula-sculta-rust-modeling",
       "amirmahdi-abd-circuitloft-3d-pcb",
       "zalo-fieldkit-implicit-cad",
-      "uverselabs-crater-rust-mesh"
+      "uverselabs-crater-rust-mesh",
+      "isl-org-open3d-mesh-processing",
+      "3dneweraai-rust-home-floorplan-mcp",
+      "bitbybit-dev-browser-cad-algorithms",
+      "icg-triangle-mesh-distance-sdf",
+      "ramtype0-meshia-burst-simplification",
+      "crisprintsstuff-oxybrush-rust-sculpt",
+      "mkeeter-halfspace-sdf-cad-ide"
     ],
     "robotics_gpu_sim": [
       "urdf-loaders-articulated-robotics",
@@ -486,7 +572,9 @@
       "overture-maps-global-buildings-parquet",
       "potree-billion-point-lidar-octree",
       "felispimeja-osm-simple3d-editor",
-      "felixpy-tailfin-webgpu-flight-sim"
+      "felixpy-tailfin-webgpu-flight-sim",
+      "maplibre-navara-3d-map-engine",
+      "dengxiaoning-cesium-dev-kit-3d-gis"
     ],
     "astro_molecules": [
       "api-rcsb-pdb-pubchem-3d-molecules",
@@ -499,7 +587,8 @@
       "dgreenheck-three-pinata-fracture",
       "three-ez-instanced-mesh2-bvh",
       "tinybvh-header-only-bvh",
-      "voyager-physika-destruction-physics"
+      "voyager-physika-destruction-physics",
+      "metavert-io-daedala-agent-physics"
     ],
     "rigid_soft_2d": [
       "rapier3d-wasm",
@@ -514,7 +603,11 @@
       "loth-phy-unified-threejs-physics",
       "ycwdjb599-threadfit-wasm-cloth",
       "jyarljung-mlbd-neural-soft-tissue",
-      "matsuoka-601-particles4all-webgpu-pbd"
+      "matsuoka-601-particles4all-webgpu-pbd",
+      "dartsim-dart-multibody-robotics-physics",
+      "wrong-nebula-tinynedo-webgpu-neural-physics",
+      "software-mansion-typegpu-kit-webgpu",
+      "guillochon-shaderous-webgpu-hydrodynamics"
     ]
   }
 }

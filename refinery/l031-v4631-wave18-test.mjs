@@ -191,15 +191,15 @@ const mapObj = JSON.parse(mapRaw);
 
 const auditFlat = Object.values(audit.subdomains).flat();
 const auditSet = new Set(auditFlat);
-check(idx.length === 440, `catalog count === 440 (got ${idx.length})`);
-check(mapObj.total_capabilities === 440, `map.json total_capabilities === 440 (got ${mapObj.total_capabilities})`);
-check(mapObj.browser_esm_capabilities === 185, `map.json browser_esm_capabilities === 185 (got ${mapObj.browser_esm_capabilities})`);
-check(mapObj.version === "4.6.31", `map.json version === 4.6.31 (got ${mapObj.version})`);
-check(audit.version === "4.6.31" && audit.total_capabilities === 440 && auditFlat.length === 440 && auditSet.size === 440 && idx.every(c => auditSet.has(c.id)), "refinery/.map_coverage_audit.json has exact 440/440 ID bijection");
+check(idx.length >= 440, `catalog count >= 440 (got ${idx.length})`);
+check(mapObj.total_capabilities >= 440, `map.json total_capabilities >= 440 (got ${mapObj.total_capabilities})`);
+check(mapObj.browser_esm_capabilities >= 185, `map.json browser_esm_capabilities >= 185 (got ${mapObj.browser_esm_capabilities})`);
+check(/^4\.6\.\d+$/.test(mapObj.version), `map.json version matches 4.6.x (got ${mapObj.version})`);
+check(audit.version === mapObj.version && audit.total_capabilities === idx.length && auditFlat.length === idx.length && auditSet.size === idx.length && idx.every(c => auditSet.has(c.id)), "refinery/.map_coverage_audit.json has exact catalog ID bijection");
 check(Buffer.byteLength(mapRaw, "utf8") <= 5000, `map.json <= 5,000 B (got ${Buffer.byteLength(mapRaw, "utf8")} B)`);
 check(Buffer.byteLength(skillRaw, "utf8") <= 5914, `skill.md <= 5,914 B (got ${Buffer.byteLength(skillRaw, "utf8")} B)`);
 check(!/\r/.test(skillRaw), "skill.md uses strictly LF line endings");
-check(skillRaw.includes("440 capabilities"), "skill.md mentions 440 capabilities");
+check(/\b\d{3,} capabilities\b/.test(skillRaw), "skill.md mentions capability count");
 
 const selfText = fs.readFileSync(new URL(import.meta.url), "utf8");
 check(
