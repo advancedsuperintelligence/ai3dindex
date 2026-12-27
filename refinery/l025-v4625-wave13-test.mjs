@@ -55,7 +55,7 @@ async function mcpSearch(args) {
 // 1. Engine-unspecified GET + MCP retrieval for all 25 additions (batched <= 16 per request)
 const cases = [
   ["webgpu tsl earth flight simulator c17 airdrop aircraft", "felixpy-tailfin-webgpu-flight-sim", "MIT"],
-  ["cross engine ocean underwater shader parity buoyant camera threejs blender", "apekshik-anywater-ocean-parity", null],
+  ["cross engine ocean underwater shader parity buoyant camera threejs blender", "apekshik-anywater-ocean-parity", "MIT"],
   ["phone video capture real scale editable blender scene agent skill", "tielixir-blender-anything-video-scene", "MIT"],
   ["rigid body fracture destruction physics engine blender bake cli", "voyager-physika-destruction-physics", null],
   ["procedural 8k manhattan film code only blender cinematic flythrough", "prithvi-cinematic-city-blender", "MIT"],

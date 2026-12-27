@@ -1,6 +1,6 @@
 {
-  "version": "4.6.30",
-  "total_capabilities": 418,
+  "version": "4.6.31",
+  "total_capabilities": 440,
   "subdomains": {
     "ai_3d_gen": [
       "partcrafter-compositional-3d-mesh",
@@ -46,7 +46,8 @@
       "zicore-swash-webgpu-surf",
       "maxliebscher-wateryjs-threejs-water",
       "luigi-rosso-cloud-lab-rive",
-      "dominonotesexpert-pixel-summer-sky"
+      "dominonotesexpert-pixel-summer-sky",
+      "leanentropy-cozywater-tsl"
     ],
     "spatial_proc_audio": [
       "tonejs-procedural-adaptive-music",
@@ -94,7 +95,10 @@
       "patriciogonzalezvivo-lygia-shaders",
       "sunnev-eteru-threejs-vfx",
       "harukiexplorer-tsubunova-vfx-editor",
-      "opencodepers-openember-fire-smoke"
+      "opencodepers-openember-fire-smoke",
+      "dxu-wobble-fx-threejs-labs",
+      "kevintngo-vfx-forge-webgl2",
+      "maxliebscher-fireyjs-threejs-fire"
     ],
     "pbr_fonts_atlases": [
       "recipe-supercar-clearcoat-neon-hdri",
@@ -106,7 +110,9 @@
       "danielwh2-sprite-stacking-3d",
       "patch-gg-pixelfx-pixel-vfx",
       "corysimmons-pbr-surface-library",
-      "gokayfem-caldera-pbr-bathhouse"
+      "gokayfem-caldera-pbr-bathhouse",
+      "aimrdy-dotta-experiments-hibit",
+      "iancadle-synth-6k-neural-pbr"
     ],
     "cinematics_lookdev": [
       "open-3d-skills-exploded-view",
@@ -120,7 +126,8 @@
       "zubair-trabzada-cinebox-cpp",
       "gokayfem-silverscreen-webgl-films",
       "ilkerzg-retake-video-3d-blender",
-      "andymlandai-relut-3d-lut-mcp"
+      "andymlandai-relut-3d-lut-mcp",
+      "nkieswetter-ashen-engine-3d-film"
     ],
     "web_3d_engines": [
       "three-webgpu-tsl-core",
@@ -160,7 +167,8 @@
       "georgevibing-raysynapse-cpp-renderer",
       "itsthisjustin-threefold-defold",
       "samg-coder-englandrpg-rust-vulkan",
-      "zedarvates-warion-godot-addons"
+      "zedarvates-warion-godot-addons",
+      "baylel-games-susuki-webgpu"
     ],
     "gpu_debug_opt": [
       "gltf-transform-optimizer",
@@ -199,7 +207,11 @@
       "nirholas-three-ws-3d-toolkit",
       "scenario-labs-3d-agent-skills",
       "nvidia-noca-computer-agent",
-      "mohammadfarooqi-veltris-studio"
+      "mohammadfarooqi-veltris-studio",
+      "nvlabs-nanolize-code2video",
+      "felixpy-vitrine-webgpu-gallery",
+      "marginsystems-threejs-game-skills",
+      "heavenfyoumissed-nock3d-agent-engine"
     ],
     "navmesh_crowds": [
       "threejs-procedural-animals",
@@ -244,7 +256,8 @@
       "na-bey-gait-motion-bvh",
       "ubaada-kimodo-qwen-adapter",
       "mateus-az-nara-motion-threejs",
-      "na-bey-gait-motion-lab"
+      "na-bey-gait-motion-lab",
+      "cihataykas-talktofit-3d-exercises"
     ],
     "avatars_hair_cloth": [
       "dermis-cuda-hair-sss",
@@ -265,7 +278,9 @@
       "naruya-gvrm-gaussian-avatars",
       "ch-bas-rocketbox-threejs",
       "sanjiayi314-nedo-character-physics",
-      "google-gnm-head-prediction"
+      "google-gnm-head-prediction",
+      "ig-shadow-walker-openclothsim",
+      "baitouwuya-any-hair-volumetric-groom"
     ],
     "multiplayer_netcode": [
       "colyseus-authoritative-multiplayer-3d",
@@ -299,7 +314,8 @@
       "pmndrs-glyph-webgpu-typography",
       "three-headview",
       "obraia-gnm-live-openxr-face",
-      "sootboot12-bibojs-webar-vio"
+      "sootboot12-bibojs-webar-vio",
+      "neokrasav4ik-tab2vr-pcvr-injector"
     ],
     "terrain_voxels": [
       "seedrock-cliffs",
@@ -325,7 +341,8 @@
       "maxliebscher-weedsjs-webgpu-foliage",
       "blendi-tree-lab-patch",
       "maxliebscher-animajs-animated-animals",
-      "adamjsturrock-astrobotanyjs"
+      "adamjsturrock-astrobotanyjs",
+      "leonxlnx-komorebi-procedural-forest"
     ],
     "cities_splines_sdf": [
       "threejs-procedural-dungeon",
@@ -339,7 +356,8 @@
       "simon8425-bacuch-1565-village",
       "maxliebscher-fachwerk3d-houses",
       "kevinxu02-aha3d-indoor-worlds",
-      "furkancavlak-planfilm-blender"
+      "furkancavlak-planfilm-blender",
+      "aimrdy-pixel-worlds-webgpu"
     ],
     "cc0_models_chars": [
       "api-3dassets-dev",
@@ -401,7 +419,9 @@
       "latrixlabs-obs-splat-video-sr",
       "3merillon-mote-webgpu-splats",
       "gokayfem-spectral-splat-glsl",
-      "draftmode25-feedforward-lichtfeld"
+      "draftmode25-feedforward-lichtfeld",
+      "justianbuilds-openpersongs-avatar",
+      "fabric-project-gossamer-metal-3dgs"
     ],
     "r187_packaging": [
       "blueprint-three-r187-webgpu-migration",
@@ -439,7 +459,8 @@
       "mikedh-trimesh-python-3d",
       "wrong-nebula-sculta-rust-modeling",
       "amirmahdi-abd-circuitloft-3d-pcb",
-      "zalo-fieldkit-implicit-cad"
+      "zalo-fieldkit-implicit-cad",
+      "uverselabs-crater-rust-mesh"
     ],
     "robotics_gpu_sim": [
       "urdf-loaders-articulated-robotics",
@@ -492,7 +513,8 @@
       "box2d-2d-rigid-body-physics",
       "loth-phy-unified-threejs-physics",
       "ycwdjb599-threadfit-wasm-cloth",
-      "jyarljung-mlbd-neural-soft-tissue"
+      "jyarljung-mlbd-neural-soft-tissue",
+      "matsuoka-601-particles4all-webgpu-pbd"
     ]
   }
 }

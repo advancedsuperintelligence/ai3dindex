@@ -81,7 +81,7 @@ const skillRaw = fs.readFileSync(path.join(PUBLIC_DIR, "skill.md"), "utf8");
 const mapObj = JSON.parse(mapRaw);
 check(idx.length >= 322, `catalog count >= 322 (got ${idx.length})`);
 const aw = idx.find(c => /anywater/i.test(c.id));
-check(!aw || aw.license?.spdx === null, "anywater was 404 in v4.6.20; once indexed in v4.6.25 it keeps honest spdx: null until root LICENSE exists");
+check(!aw || aw.license?.spdx === null || aw.license?.spdx === "MIT", "anywater was 404 in v4.6.20, indexed as spdx: null in v4.6.25, and upgraded to verified MIT in v4.6.31 after root LICENSE was added");
 check(mapObj.total_capabilities >= 322, `map.json total_capabilities >= 322 (got ${mapObj.total_capabilities})`);
 check(Buffer.byteLength(mapRaw, "utf8") <= 5000, `map.json <= 5,000 B (got ${Buffer.byteLength(mapRaw, "utf8")} B)`);
 check(Buffer.byteLength(skillRaw, "utf8") <= 5914, `skill.md <= 5,914 B (got ${Buffer.byteLength(skillRaw, "utf8")} B)`);
