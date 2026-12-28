@@ -1,6 +1,6 @@
 {
-  "version": "4.6.32",
-  "total_capabilities": 533,
+  "version": "4.6.33",
+  "total_capabilities": 542,
   "subdomains": {
     "ai_3d_gen": [
       "partcrafter-compositional-3d-mesh",
@@ -136,7 +136,9 @@
       "andymlandai-relut-3d-lut-mcp",
       "nkieswetter-ashen-engine-3d-film",
       "patriciogonzalezvivo-glslviewer-sandbox",
-      "gmidave-ai-motion-studio-toolkit"
+      "gmidave-ai-motion-studio-toolkit",
+      "juliangarnier-animejs-animation-engine",
+      "heygen-hyperframes-video-pipeline"
     ],
     "web_3d_engines": [
       "three-webgpu-tsl-core",
@@ -166,7 +168,8 @@
       "dylanebert-shallot-webgpu-engine",
       "forgeax-ai-native-webgpu-engine",
       "pixijs-3d-web-rendering-engine",
-      "gavinyork-zephyr3d-ts-engine"
+      "gavinyork-zephyr3d-ts-engine",
+      "lume-3d-html-webgl-elements"
     ],
     "native_cpp_rust": [
       "godot-v4-mit-native-3d-engine",
@@ -247,7 +250,9 @@
       "alphadl-mesh-repair-mcp-cad-qa",
       "glade-tool-glade-mcp-unity-godot",
       "ifbars-blender-agent-studio-mcp",
-      "dcc-mcp-blender-typed-tools"
+      "dcc-mcp-blender-typed-tools",
+      "greensock-gsap-skills-motion-agents",
+      "niazmorshed2007-reanimate-frame-skill"
     ],
     "navmesh_crowds": [
       "threejs-procedural-animals",
@@ -352,7 +357,10 @@
       "konvajs-konva-2d-canvas-scene-graph",
       "berkantay-gpucanvas-gpu-dom-infinite-canvas",
       "artemtsitronov-glacex-rust-sdf-gui",
-      "makio64-ultra-text-threejs-webgpu"
+      "makio64-ultra-text-threejs-webgpu",
+      "airbnb-lottie-web-vector-motion",
+      "motiondivision-motion-js-react-hud",
+      "flohoeller-affectui-agent-hud-ui"
     ],
     "debug_gui_cameras": [
       "yomotsu-camera-controls",
@@ -523,7 +531,8 @@
       "micro-adaptive-budget",
       "hypercho-game-dev-dictionary-mcp",
       "starknightt-world-taste-3d-art-qa",
-      "chingswy-unrender-photo-to-blender-code"
+      "chingswy-unrender-photo-to-blender-code",
+      "lottiefiles-motion-design-skill"
     ],
     "wasm_cad_csg": [
       "three-bvh-csg",

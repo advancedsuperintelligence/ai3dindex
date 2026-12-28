@@ -13,7 +13,7 @@ Short phrases; URL-encode, comma-join (<=16 each). `code`=methods, `assets`=mode
 4. Compose compatible assets and methods into the requested effect; test together, defining effect first. True 3D: inspect side view, wireframe, parallax. Fixed-screen window: head translation + asymmetric projection. Check pivots, contacts, bounds. Light metals with an environment; sRGB color, linear normals/roughness.
 5. Inspect pixels, errors, controls, resize, load failures, frame time. Bundle/test offline builds disconnected. Fix, retest; state what ran and what remains unverified.
 
-## Domain hints (samples of 533 capabilities & 3,402 assets; search any 3D need)
+## Domain hints (samples of 542 capabilities & 3,402 assets; search any 3D need)
 | **Core Engines, WebGPU & Export** | `engines_and_compilers` | Three.js `r188` WebGL2/WebGPU + TSL/WGSL, R3F, Babylon, PlayCanvas, `PixiJS`, `LittleJS`, `Bevy`/`Filament`/`raylib`/`wgpu`/`bgfx`, ECS (`bitecs`/`EnTT`), meshlets, glTF-Transform, `Draco`, OpenUSD |
 | **Worlds, Terrain & Foliage** | `procedural_worlds_and_nature` | Ridged/hydraulic terrain, `FastNoiseLite`, `Mapgen4`, `MarkovJunior`/WFC, `tsl-hex-tiling`, `ez-tree`, `ProcThreeTree`, `SmartImposter`, `godot_voxel`, `LDtk`, `Material Maker`, RMF splines |
 | **CAD, NURBS & Robotics** | `cad_robotics_and_fabrication` | `SolidCraft` CAD MCP, WASM B-Rep/CSG (`manifold-3d`, `replicad`, `three-bvh-csg`), `verb-nurbs`, Loop subdivision, `urdf-loader`, `NVIDIA Warp`, `Newton` robotics physics |
