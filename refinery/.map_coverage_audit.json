@@ -1,6 +1,6 @@
 {
-  "version": "4.6.33",
-  "total_capabilities": 542,
+  "version": "4.6.34",
+  "total_capabilities": 557,
   "subdomains": {
     "ai_3d_gen": [
       "partcrafter-compositional-3d-mesh",
@@ -104,7 +104,9 @@
       "kevintngo-vfx-forge-webgl2",
       "maxliebscher-fireyjs-threejs-fire",
       "iyinchao-liquid-glass-studio-webgpu",
-      "00vchannel-00gamedevs-vfx-library"
+      "00vchannel-00gamedevs-vfx-library",
+      "qwinty-aventador-svj-webgpu-car",
+      "antfu-vgpu-fluted-glass-webgpu-refraction"
     ],
     "pbr_fonts_atlases": [
       "recipe-supercar-clearcoat-neon-hdri",
@@ -138,7 +140,9 @@
       "patriciogonzalezvivo-glslviewer-sandbox",
       "gmidave-ai-motion-studio-toolkit",
       "juliangarnier-animejs-animation-engine",
-      "heygen-hyperframes-video-pipeline"
+      "heygen-hyperframes-video-pipeline",
+      "r44vc0rp-bleed-webgpu-shader-canvas",
+      "marcelinobudiman-make-disney-animation-skill"
     ],
     "web_3d_engines": [
       "three-webgpu-tsl-core",
@@ -193,7 +197,8 @@
       "zedarvates-warion-godot-addons",
       "baylel-games-susuki-webgpu",
       "webgpu-tools-wesl-rs-shader-compiler",
-      "eugenehp-threers-rust-threejs"
+      "eugenehp-threers-rust-threejs",
+      "tuzuminami-symplect3d-rust-wgpu-engine"
     ],
     "gpu_debug_opt": [
       "gltf-transform-optimizer",
@@ -252,7 +257,9 @@
       "ifbars-blender-agent-studio-mcp",
       "dcc-mcp-blender-typed-tools",
       "greensock-gsap-skills-motion-agents",
-      "niazmorshed2007-reanimate-frame-skill"
+      "niazmorshed2007-reanimate-frame-skill",
+      "iprotsiuk-garage-agent-3d-repair-guides",
+      "qwinty-rea-car-webgpu-vehicle-skill"
     ],
     "navmesh_crowds": [
       "threejs-procedural-animals",
@@ -305,7 +312,8 @@
       "perfanalytics-pose2sim-multicam-kinematics",
       "flyaurelien-kinesia-cc0-video-mocap",
       "ozbrett-handhold-prop-grip-rigging",
-      "pekeps-handworks-anatomical-3d-hands"
+      "pekeps-handworks-anatomical-3d-hands",
+      "petergpt-astra-hand-procedural-hands"
     ],
     "avatars_hair_cloth": [
       "dermis-cuda-hair-sss",
@@ -334,7 +342,9 @@
       "maravillalabs-mazat-vrm-avatar-editor",
       "bakboem-ai-3d-character-pipeline-glb",
       "linzhouli-realdenseface-3d-face",
-      "had0yun-cozyclay-browser-previs"
+      "had0yun-cozyclay-browser-previs",
+      "eddizege-nobody-webgpu-procedural-face",
+      "f-face-3d-skill-video-to-head"
     ],
     "multiplayer_netcode": [
       "colyseus-authoritative-multiplayer-3d",
@@ -360,7 +370,8 @@
       "makio64-ultra-text-threejs-webgpu",
       "airbnb-lottie-web-vector-motion",
       "motiondivision-motion-js-react-hud",
-      "flohoeller-affectui-agent-hud-ui"
+      "flohoeller-affectui-agent-hud-ui",
+      "iskandarputra-agents-office-3d-virtual"
     ],
     "debug_gui_cameras": [
       "yomotsu-camera-controls",
@@ -394,7 +405,9 @@
       "kpreid-all-is-cubes-recursive-voxels",
       "cyanfish-x-tellux-threejs-earth-engine",
       "matthewthedude-rallybench-webgpu-rally",
-      "nikkiluzader-mapng-osm-terrain-levels"
+      "nikkiluzader-mapng-osm-terrain-levels",
+      "maxliebscher-groundsjs-deformable-ground",
+      "proyecto26-procedural-island-skills-threejs"
     ],
     "foliage_fauna": [
       "ez-tree-esm",
@@ -583,7 +596,8 @@
       "felispimeja-osm-simple3d-editor",
       "felixpy-tailfin-webgpu-flight-sim",
       "maplibre-navara-3d-map-engine",
-      "dengxiaoning-cesium-dev-kit-3d-gis"
+      "dengxiaoning-cesium-dev-kit-3d-gis",
+      "darthmentat-voxbuildings-osm-lidar-3dgs"
     ],
     "astro_molecules": [
       "api-rcsb-pdb-pubchem-3d-molecules",
@@ -616,7 +630,8 @@
       "dartsim-dart-multibody-robotics-physics",
       "wrong-nebula-tinynedo-webgpu-neural-physics",
       "software-mansion-typegpu-kit-webgpu",
-      "guillochon-shaderous-webgpu-hydrodynamics"
+      "guillochon-shaderous-webgpu-hydrodynamics",
+      "justianbuilds-hand-atlas-webgl2-xpbd"
     ]
   }
 }
