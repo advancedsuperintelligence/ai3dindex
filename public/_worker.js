@@ -125,7 +125,7 @@ function jsonResponse(obj, status = 200, extraHeaders = {}) {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "X-AI3DIndex-Version": "4.6.34",
+      "X-AI3DIndex-Version": "4.6.35",
       ...CORS_HEADERS,
       ...extraHeaders
     }
@@ -295,11 +295,11 @@ function normalizeAssetFast(a) {
   if (!pitfall) {
     if (type === "hdri") pitfall = "Load with HDRLoader (Three.js r187+) and set tex.mapping = THREE.EquirectangularReflectionMapping.";
     else if (type === "pbr" && provider === "polyhaven") pitfall = "Direct CORS 1K JPG maps in `maps` (diffuse, normal_gl, arm, roughness). Set colorSpace = THREE.SRGBColorSpace on diffuse only.";
-    else if (type === "gltf" && provider === "polyhaven") pitfall = "Edge-rewritten Poly Haven 1K .gltf with absolute dl.polyhaven.org buffer & texture URIs — loads in 1-line GLTFLoader.load(url).";
-    else if (dracoRequired) pitfall = "Uses KHR_draco_mesh_compression — attach DRACOLoader ('https://www.gstatic.com/draco/versioned/decoders/1.5.7/') to GLTFLoader before loading.";
+    else if (type === "gltf" && provider === "polyhaven") pitfall = "Edge-rewritten Poly Haven 1K .gltf with absolute dl.polyhaven.org buffer & texture URIs - loads in 1-line GLTFLoader.load(url).";
+    else if (dracoRequired) pitfall = "Uses KHR_draco_mesh_compression - attach DRACOLoader ('https://www.gstatic.com/draco/versioned/decoders/1.5.7/') to GLTFLoader before loading.";
     else if (type === "glb" && rigged) pitfall = animations?.length
-      ? `Rigged GLB (clips: ${animations.slice(0, 6).join(", ")}) — drive via THREE.AnimationMixer and measure runtime Box3 for meter grounding.`
-      : "Rigged GLB — inspect gltf.animations clips with THREE.AnimationMixer and measure runtime Box3 bounds for meter grounding.";
+      ? `Rigged GLB (clips: ${animations.slice(0, 6).join(", ")}) - drive via THREE.AnimationMixer and measure runtime Box3 for meter grounding.`
+      : "Rigged GLB - inspect gltf.animations clips with THREE.AnimationMixer and measure runtime Box3 bounds for meter grounding.";
     else if (type === "glb") pitfall = "Measure imported gltf.scene with THREE.Box3().setFromObject() to normalize scale and align min.y contact.";
   }
 
@@ -1221,7 +1221,7 @@ async function federateAmbientCG(queryText) {
           spdx: "CC0-1.0",
           score: 5.0,
           url: zipUrl,
-          pitfall: "ZIP archive (`1K-JPG.zip`) containing NormalGL + Color + Roughness maps—extract offline or in build steps; for direct browser TextureLoader.load(), prefer Poly Haven `type: \"pbr\"` `.jpg` `maps`."
+          pitfall: "ZIP archive (`1K-JPG.zip`) containing NormalGL + Color + Roughness maps - extract offline or in build steps; for direct browser TextureLoader.load(), prefer Poly Haven `type: \"pbr\"` `.jpg` `maps`."
         });
       }
     }
@@ -1332,7 +1332,7 @@ async function handlePolyHavenGltfRewrite(slugRaw) {
     headers: {
       "Content-Type": "model/gltf+json; charset=utf-8",
       "Cache-Control": "public, max-age=86400",
-      "X-AI3DIndex-Version": "4.6.34",
+      "X-AI3DIndex-Version": "4.6.35",
       ...CORS_HEADERS
     }
   });
@@ -1707,7 +1707,7 @@ async function handleMcpRpc(rpc, request, env, ctx) {
           },
           {
             name: "list_3d_domains",
-            description: "Return compact ~4.5KB outcome-oriented map of all 557 capabilities across 11 categories and 37 subdomains, plus asset summary, for upfront project discovery.",
+            description: "Return compact ~4.5KB outcome-oriented map of all 589 capabilities across 11 categories and 37 subdomains, plus asset summary, for upfront project discovery.",
             inputSchema: { type: "object", properties: {} }
           },
           {
@@ -1991,7 +1991,7 @@ export default {
           env.DB.prepare("SELECT intent_norm, raw_sample, hit_count, best_score FROM missed_intents ORDER BY hit_count DESC, last_seen_at DESC LIMIT 10").all()
         ]);
         return jsonResponse({
-          version: "4.6.34",
+          version: "4.6.35",
           quarantined_discoveries: inboxCnt?.c || 0,
           pending_triage: pendingCnt?.c || 0,
           empirical_health_signals: sigCnt?.c || 0,
@@ -2003,7 +2003,7 @@ export default {
           }))
         });
       } catch (e) {
-        return jsonResponse({ version: "4.6.34", error: "flywheel_query_failed", note: e.message }, 500);
+        return jsonResponse({ version: "4.6.35", error: "flywheel_query_failed", note: e.message }, 500);
       }
     }
 
@@ -2073,7 +2073,7 @@ export default {
             status: 200,
             headers: {
               "Content-Type": "text/markdown; charset=utf-8",
-              "X-AI3DIndex-Version": "4.6.34",
+              "X-AI3DIndex-Version": "4.6.35",
               ...CORS_HEADERS
             }
           });
