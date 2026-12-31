@@ -1,6 +1,6 @@
 {
-  "version": "4.6.35",
-  "total_capabilities": 589,
+  "version": "4.6.36",
+  "total_capabilities": 611,
   "subdomains": {
     "ai_3d_gen": [
       "partcrafter-compositional-3d-mesh",
@@ -110,7 +110,8 @@
       "iyinchao-liquid-glass-studio-webgpu",
       "00vchannel-00gamedevs-vfx-library",
       "qwinty-aventador-svj-webgpu-car",
-      "antfu-vgpu-fluted-glass-webgpu-refraction"
+      "antfu-vgpu-fluted-glass-webgpu-refraction",
+      "azakhary-knit-hand-threejs-textile-shader"
     ],
     "pbr_fonts_atlases": [
       "recipe-supercar-clearcoat-neon-hdri",
@@ -125,7 +126,8 @@
       "gokayfem-caldera-pbr-bathhouse",
       "aimrdy-dotta-experiments-hibit",
       "iancadle-synth-6k-neural-pbr",
-      "wrong-nebula-afntc-neural-textures"
+      "wrong-nebula-afntc-neural-textures",
+      "eddizege-photoskin-procedural-surface-skill"
     ],
     "cinematics_lookdev": [
       "open-3d-skills-exploded-view",
@@ -149,7 +151,9 @@
       "marcelinobudiman-make-disney-animation-skill",
       "sarpstar-anything-anywhere-webgl2-film",
       "doorlessai-explainer-video-threejs-skill",
-      "yimu-vidgen-interactive-video-model"
+      "yimu-vidgen-interactive-video-model",
+      "michaelheina-threejs-cinematic-agent-skill",
+      "turyon-winqpen-webgl-explainer-canvas"
     ],
     "web_3d_engines": [
       "three-webgpu-tsl-core",
@@ -209,7 +213,8 @@
       "eugenehp-threers-rust-threejs",
       "tuzuminami-symplect3d-rust-wgpu-engine",
       "chenlizhe-infernux-neural-native-engine",
-      "thorvg-cpp-webgpu-vector-engine"
+      "thorvg-cpp-webgpu-vector-engine",
+      "igorkonovalov-svet-rust-wgpu-voxel-engine"
     ],
     "gpu_debug_opt": [
       "gltf-transform-optimizer",
@@ -275,7 +280,8 @@
       "theorcdev-orc-blood-agent-3d-engine",
       "walmfml-paper2lab-manim-threejs-mcp",
       "gamedev-skills-awesome-agent-skills",
-      "scottstts-threejs-awesome-graphics-skills"
+      "scottstts-threejs-awesome-graphics-skills",
+      "raananw-web3dskills-babylon-webgpu-agents"
     ],
     "navmesh_crowds": [
       "threejs-procedural-animals",
@@ -331,7 +337,9 @@
       "pekeps-handworks-anatomical-3d-hands",
       "petergpt-astra-hand-procedural-hands",
       "marcohildebrand-booca-3d-biomechanics-mcp",
-      "mangerik-bonekit-vector-character-rig"
+      "mangerik-bonekit-vector-character-rig",
+      "ajian-motion-procedural-human-animation",
+      "sstobo-bloodlathe-image-to-rigged-3d"
     ],
     "avatars_hair_cloth": [
       "dermis-cuda-hair-sss",
@@ -365,7 +373,9 @@
       "f-face-3d-skill-video-to-head",
       "ahmetdoogan-headkit-threejs-portraits",
       "toyxyz-anime-character-ai-guide-facelab",
-      "dashdashdesign-kara-comfyui-character"
+      "dashdashdesign-kara-comfyui-character",
+      "kerpopule-pocket-avatar-browser-talking-head",
+      "aimrdy-anime-characters-cel-shaded-skill"
     ],
     "multiplayer_netcode": [
       "colyseus-authoritative-multiplayer-3d",
@@ -392,7 +402,8 @@
       "airbnb-lottie-web-vector-motion",
       "motiondivision-motion-js-react-hud",
       "flohoeller-affectui-agent-hud-ui",
-      "iskandarputra-agents-office-3d-virtual"
+      "iskandarputra-agents-office-3d-virtual",
+      "govizlora-oyn-webgpu-ui-materials"
     ],
     "debug_gui_cameras": [
       "yomotsu-camera-controls",
@@ -430,7 +441,8 @@
       "maxliebscher-groundsjs-deformable-ground",
       "proyecto26-procedural-island-skills-threejs",
       "xikhar-shadeland-webgl2-island",
-      "www222fff-changthang-drive-tibetan-threejs"
+      "www222fff-changthang-drive-tibetan-threejs",
+      "lewodro-fieldwork-browser-island-glb"
     ],
     "foliage_fauna": [
       "ez-tree-esm",
@@ -444,7 +456,9 @@
       "blendi-tree-lab-patch",
       "maxliebscher-animajs-animated-animals",
       "adamjsturrock-astrobotanyjs",
-      "leonxlnx-komorebi-procedural-forest"
+      "leonxlnx-komorebi-procedural-forest",
+      "petergpt-london-fox-procedural-webgpu",
+      "hexjasur-three-buta-procedural-bush"
     ],
     "cities_splines_sdf": [
       "threejs-procedural-dungeon",
@@ -545,7 +559,12 @@
       "lioqing-wgpu-3dgs-viewer-rust",
       "nerficg-efficient-gaussian-appearance",
       "waltwildwest-wind-splat-animated-3dgs-codec",
-      "skeegan-bloodspatial-fisheye-3dgs-slam"
+      "skeegan-bloodspatial-fisheye-3dgs-slam",
+      "jonggul2-instantgs-subsecond-3dgs",
+      "bincver-flash4dgs-dynamic-4d-splatting",
+      "gokayfem-gaussian-splat-to-blender-nodes",
+      "mistale-gausswerk-wgpu-splat-editor",
+      "cskrren-instant2dgs-mesh-reconstruction"
     ],
     "r187_packaging": [
       "blueprint-three-r187-webgpu-migration",
@@ -596,7 +615,8 @@
       "ramtype0-meshia-burst-simplification",
       "crisprintsstuff-oxybrush-rust-sculpt",
       "mkeeter-halfspace-sdf-cad-ide",
-      "open3dbuilds-parametric-cad-mujoco"
+      "open3dbuilds-parametric-cad-mujoco",
+      "gokayfem-flux-topology-optimization-cad"
     ],
     "robotics_gpu_sim": [
       "urdf-loaders-articulated-robotics",
@@ -626,7 +646,8 @@
       "felixpy-tailfin-webgpu-flight-sim",
       "maplibre-navara-3d-map-engine",
       "dengxiaoning-cesium-dev-kit-3d-gis",
-      "darthmentat-voxbuildings-osm-lidar-3dgs"
+      "darthmentat-voxbuildings-osm-lidar-3dgs",
+      "layne1202-pelagic-webgpu-ocean-science"
     ],
     "astro_molecules": [
       "api-rcsb-pdb-pubchem-3d-molecules",
@@ -663,7 +684,8 @@
       "justianbuilds-hand-atlas-webgl2-xpbd",
       "erincatto-box3d-c-physics-engine",
       "sttech-ppf-contact-solver-physics",
-      "jrouwe-joltphysics-cpp-multicore-engine"
+      "jrouwe-joltphysics-cpp-multicore-engine",
+      "akikurisu-illusioncloth-unity-gpu-xpbd"
     ]
   }
 }
