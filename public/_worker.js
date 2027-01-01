@@ -125,7 +125,7 @@ function jsonResponse(obj, status = 200, extraHeaders = {}) {
     status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
-      "X-AI3DIndex-Version": "4.6.36",
+      "X-AI3DIndex-Version": "4.6.37",
       ...CORS_HEADERS,
       ...extraHeaders
     }
@@ -1332,7 +1332,7 @@ async function handlePolyHavenGltfRewrite(slugRaw) {
     headers: {
       "Content-Type": "model/gltf+json; charset=utf-8",
       "Cache-Control": "public, max-age=86400",
-      "X-AI3DIndex-Version": "4.6.36",
+      "X-AI3DIndex-Version": "4.6.37",
       ...CORS_HEADERS
     }
   });
@@ -1707,7 +1707,7 @@ async function handleMcpRpc(rpc, request, env, ctx) {
           },
           {
             name: "list_3d_domains",
-            description: "Return compact ~4.5KB outcome-oriented map of all 611 capabilities across 11 categories and 37 subdomains, plus asset summary, for upfront project discovery.",
+            description: "Return compact ~4.5KB outcome-oriented map of all 637 capabilities across 11 categories and 37 subdomains, plus asset summary, for upfront project discovery.",
             inputSchema: { type: "object", properties: {} }
           },
           {
@@ -1991,7 +1991,7 @@ export default {
           env.DB.prepare("SELECT intent_norm, raw_sample, hit_count, best_score FROM missed_intents ORDER BY hit_count DESC, last_seen_at DESC LIMIT 10").all()
         ]);
         return jsonResponse({
-          version: "4.6.36",
+          version: "4.6.37",
           quarantined_discoveries: inboxCnt?.c || 0,
           pending_triage: pendingCnt?.c || 0,
           empirical_health_signals: sigCnt?.c || 0,
@@ -2003,7 +2003,7 @@ export default {
           }))
         });
       } catch (e) {
-        return jsonResponse({ version: "4.6.36", error: "flywheel_query_failed", note: e.message }, 500);
+        return jsonResponse({ version: "4.6.37", error: "flywheel_query_failed", note: e.message }, 500);
       }
     }
 
@@ -2073,7 +2073,7 @@ export default {
             status: 200,
             headers: {
               "Content-Type": "text/markdown; charset=utf-8",
-              "X-AI3DIndex-Version": "4.6.36",
+              "X-AI3DIndex-Version": "4.6.37",
               ...CORS_HEADERS
             }
           });
